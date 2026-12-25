@@ -1,0 +1,103 @@
+:root {
+  /* Cyanotype instrument — same family, richer surfaces */
+  --paper: #e8eef4;
+  --paper-mid: #dce5ee;
+  --paper-lift: #f5f8fb;
+  --navy: #0a1c2c;
+  --navy-soft: #152a3a;
+  --navy-panel: #0d2233;
+  --navy-panel-edge: #1a3a4f;
+  --mute: #3a4d5c;
+  --faint: #4a5f70;
+  --cyanotype: #0f5678;
+  --cyanotype-deep: #0b3f59;
+  --cyanotype-glow: #2a8bb4;
+  --scope-green: #3d9e8f;
+  --scope-amber: #c4a35a;
+  --scope-ch1: #5eb8d9;
+  --scope-ch2: #d4b06a;
+  --scope-ch3: #6ec4a8;
+  --warn-bg: #f3ebe0;
+  --warn-ink: #5c3d12;
+  --warn-edge: #a67c2d;
+  --rule: rgba(10, 28, 44, 0.1);
+  --rule-strong: rgba(15, 86, 120, 0.28);
+  --shadow-soft: 0 12px 40px rgba(10, 28, 44, 0.08);
+  --shadow-lift: 0 20px 50px rgba(10, 28, 44, 0.12);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --focus: #0f5678;
+  --radius: 4px;
+  --radius-lg: 10px;
+  --font-latin: 'Bricolage Grotesque', 'Avenir Next', sans-serif;
+  --font-title: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-copy: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
+  --motion: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+  font-family: var(--font-copy);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--navy);
+  background: var(--paper);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(15, 86, 120, 0.22);
+  color: var(--navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
