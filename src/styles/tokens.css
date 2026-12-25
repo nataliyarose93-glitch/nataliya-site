@@ -1,0 +1,69 @@
+:root {
+  /* Cyanotype bench — cool paper, navy ink, deep cyanotype accent */
+  --paper: #edf2f7;
+  --paper-lift: #f8fafc;
+  --navy: #0a1c2c;
+  --navy-soft: #243b4d;
+  --mute: #5a6f80;
+  --faint: #8aa0b0;
+  --cyanotype: #17648a;
+  --cyanotype-deep: #0e4663;
+  --rule: rgba(10, 28, 44, 0.1);
+  --rule-bold: rgba(23, 100, 138, 0.35);
+  --font-latin: 'Bricolage Grotesque', 'Avenir Next', sans-serif;
+  --font-title: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-copy: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --motion: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+  font-family: var(--font-copy);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--navy);
+  background: var(--paper);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: rgba(23, 100, 138, 0.2);
+  color: var(--navy);
+}
