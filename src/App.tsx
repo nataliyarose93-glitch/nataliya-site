@@ -35,20 +35,27 @@ export default function App() {
           ref={benchRef}
           aria-labelledby="bench-title"
         >
-          <div className="bench-head">
-            <h2 id="bench-title" className="bench-title">
-              测试索引
-            </h2>
-            <p className="bench-note">
-              点选一项即可展开知识条目：目的、对象、设备、选型、接线、步骤、指标、注意与常见错误。
-            </p>
+          <div className="bench-band">
+            <div className="bench-head">
+              <p className="bench-kicker">CATALOGUE · 台架</p>
+              <h2 id="bench-title" className="bench-title">
+                测试目录
+              </h2>
+              <p className="bench-note">
+                每张卡片对应一类台架测试：点选查看目的、设备、接线、步骤、指标与安全注意。
+              </p>
+            </div>
           </div>
 
           <IndexBench activeId={active?.id ?? null} onPick={setActive} />
 
           <div ref={deckRef}>
             {active ? (
-              <ReadingDeck test={active} onDismiss={() => setActive(null)} />
+              <ReadingDeck
+                key={active.id}
+                test={active}
+                onDismiss={() => setActive(null)}
+              />
             ) : null}
           </div>
         </section>
