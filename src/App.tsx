@@ -37,7 +37,7 @@ export default function App() {
         >
           <div className="bench-band">
             <div className="bench-head">
-              <p className="bench-kicker">CATALOGUE · 台架</p>
+              <p className="bench-kicker">目录 · 台架</p>
               <h2 id="bench-title" className="bench-title">
                 测试目录
               </h2>

@@ -96,11 +96,12 @@ export function ScopeScreen() {
               strokeLinejoin="round"
               strokeLinecap="round"
             />
-            {/* CH3 IL */}
+            {/* CH3 IL: ramp on pulse1, freewheel plateau (slow decay) between pulses,
+                continue ramp on pulse2, freewheel again after turn-off — never drops to zero */}
             <path
               className="scope-beam scope-beam--ch3"
               filter="url(#beamSoft)"
-              d="M24 336 H96 L168 288 H280 L286 292 H280 L420 220 L426 336 H696"
+              d="M24 350 H96 L168 300 H280 L288 304 H280 L420 240 H520 L696 252"
               fill="none"
               strokeWidth="1.9"
               strokeLinejoin="round"

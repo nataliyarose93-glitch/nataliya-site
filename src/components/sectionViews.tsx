@@ -16,9 +16,17 @@ import {
 } from './icons'
 import { WiringSchematic } from './WiringSchematic'
 
+/** Prefer ；/; as item breaks. Fall back to 、 only when no semicolons present. */
 function splitList(text: string): string[] {
-  return text
-    .split(/[、，,；;]/)
+  const normalized = text.trim().replace(/。$/, '')
+  if (/[；;]/.test(normalized)) {
+    return normalized
+      .split(/[；;]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+  }
+  return normalized
+    .split(/[、，,]/)
     .map((s) => s.trim())
     .filter(Boolean)
 }
