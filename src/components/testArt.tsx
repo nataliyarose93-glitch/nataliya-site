@@ -50,55 +50,34 @@ export function ArtDoublePulse({ className }: ArtProps) {
 }
 
 /** Driver → Rg → MOSFET (G/D/S). */
+/** Gate drive: Vgs with Miller plateau (outline waveform only). */
 export function ArtGateDrive({ className }: ArtProps) {
   return frame(
     <>
-      <rect
-        x="10"
-        y="30"
-        width="32"
-        height="36"
-        rx="2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <text x="16" y="52" fontSize="8" fill="currentColor">
-        DRV
-      </text>
-      <path d="M42 48 H58" stroke="currentColor" strokeWidth="1.4" />
-      {/* Gate resistor */}
+      {/* Baseline */}
       <path
-        d="M58 48 l4-6 4 12 4-12 4 12 4-6 H86"
+        d="M12 78 H148"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.3"
+        strokeWidth="1"
+        opacity="0.25"
       />
-      <text x="62" y="28" fontSize="8" fill="currentColor">
-        Rg
-      </text>
-      {/* MOSFET symbol */}
-      <path d="M86 30 V66" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M86 40 H96 M86 48 H96 M86 56 H96" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M96 36 V60" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M96 48 H108" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M96 36 H108 V24" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M96 60 H108 V72" stroke="currentColor" strokeWidth="1.3" />
-      <text x="112" y="28" fontSize="8" fill="currentColor">
-        D
-      </text>
-      <text x="112" y="52" fontSize="8" fill="currentColor">
-        G
-      </text>
-      <text x="112" y="76" fontSize="8" fill="currentColor">
-        S
-      </text>
+      {/* Vgs: rise → Miller plateau → finish rise → hold → fall with Miller */}
       <path
-        d="M128 28 H150 V18 H136 V40 H150"
+        d="M12 78 L28 78 L40 42 L52 42 L68 18 L108 18 L120 42 L132 42 L148 78"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.3"
-        opacity="0.65"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      {/* Plateau tick marks */}
+      <path
+        d="M40 42 H52 M120 42 H132"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        opacity="0.45"
       />
     </>,
     className,

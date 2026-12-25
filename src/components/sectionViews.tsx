@@ -14,8 +14,6 @@ import {
   IconWarn,
   iconForEquipment,
 } from './icons'
-import { WiringSchematic } from './WiringSchematic'
-
 /** Prefer ；/; as item breaks. Fall back to 、 only when no semicolons present. */
 function splitList(text: string): string[] {
   const normalized = text.trim().replace(/。$/, '')
@@ -136,14 +134,11 @@ export function renderSection(
       const notes = splitList(text)
       return (
         <SectionShell index={n} label={label} icon={<IconProbe />} tone="navy">
-          <div className="wiring-layout">
-            <WiringSchematic testId={test.id} />
-            <ul className="note-list">
-              {notes.map((item) => (
-                <li key={item}>{item.replace(/。$/, '')}</li>
-              ))}
-            </ul>
-          </div>
+          <ul className="note-list note-list--wiring">
+            {notes.map((item) => (
+              <li key={item}>{item.replace(/。$/, '')}</li>
+            ))}
+          </ul>
         </SectionShell>
       )
     }

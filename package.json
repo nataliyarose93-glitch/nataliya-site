@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "schematics": "python3 scripts/schematics/generate.py"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "^19.3.1",
