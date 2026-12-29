@@ -105,7 +105,7 @@ export function OverviewGallery({
           <h1 className="gallery-title">功率与安规测试总览</h1>
           <p className="gallery-desc">
             共收录 {TESTS.length}{' '}
-            项常用台架测试，涵盖开关动态、电源质量、整机验证与保护安规。点击任意卡片进入工作台查看接线图、选型依据与交互式测试步骤。
+            项常用台架测试，涵盖开关动态、电源质量、整机验证与保护安规。点击任意卡片进入工作台查看接线方法、选型依据与交互式测试步骤。
           </p>
         </div>
 

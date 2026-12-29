@@ -14,7 +14,6 @@ import {
   IconWarn,
   iconForEquipment,
 } from './icons'
-import { WiringSchematic } from './WiringSchematic'
 
 /** Prefer ；/; as item breaks. Fall back to 、 only when no semicolons present. */
 export function splitList(text: string): string[] {
@@ -166,19 +165,16 @@ export function renderSection(
       const notes = splitList(text)
       return (
         <CardShell index={n} label={label} icon={<IconProbe />} tone="oled">
-          <div className="wiring-layout">
-            <WiringSchematic testId={test.id} />
-            <ol className="wiring-notes">
-              {notes.map((item, i) => (
-                <li key={item} className="wiring-note">
-                  <span className="wiring-note-idx">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span>{item.replace(/。$/, '')}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="wiring-notes">
+            {notes.map((item, i) => (
+              <li key={item} className="wiring-note">
+                <span className="wiring-note-idx">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span>{item.replace(/。$/, '')}</span>
+              </li>
+            ))}
+          </ol>
         </CardShell>
       )
     }
