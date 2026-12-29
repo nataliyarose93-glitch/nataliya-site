@@ -1,43 +1,170 @@
-:root {
-  /* Cyanotype instrument — same family, richer surfaces */
-  --paper: #e8eef4;
-  --paper-mid: #dce5ee;
-  --paper-lift: #f5f8fb;
-  --navy: #0a1c2c;
-  --navy-soft: #152a3a;
-  --navy-panel: #0d2233;
-  --navy-panel-edge: #1a3a4f;
-  --mute: #3a4d5c;
-  --faint: #4a5f70;
-  --cyanotype: #0f5678;
-  --cyanotype-deep: #0b3f59;
-  --cyanotype-glow: #2a8bb4;
-  --scope-green: #3d9e8f;
-  --scope-amber: #c4a35a;
-  --scope-ch1: #5eb8d9;
-  --scope-ch2: #d4b06a;
-  --scope-ch3: #6ec4a8;
-  --warn-bg: #f3ebe0;
-  --warn-ink: #5c3d12;
-  --warn-edge: #a67c2d;
-  --rule: rgba(10, 28, 44, 0.1);
-  --rule-strong: rgba(15, 86, 120, 0.28);
-  --shadow-soft: 0 12px 40px rgba(10, 28, 44, 0.08);
-  --shadow-lift: 0 20px 50px rgba(10, 28, 44, 0.12);
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  --focus: #0f5678;
-  --radius: 4px;
-  --radius-lg: 10px;
-  --font-latin: 'Bricolage Grotesque', 'Avenir Next', sans-serif;
-  --font-title: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --font-copy: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+:root,
+:root[data-theme='dark'] {
+  /* High-Voltage Power Grid × Substation Dispatch Console (Dark) */
+  --bg-canvas: #090f18;
+  --bg-surface: #101927;
+  --bg-subtle: #162235;
+  --bg-hover: #1b2a41;
+
+  --topbar-bg: rgba(9, 15, 24, 0.88);
+  --rail-bg: rgba(13, 21, 34, 0.82);
+  --rail-foot-bg: rgba(7, 12, 20, 0.72);
+  --strip-bg: rgba(16, 25, 39, 0.92);
+
+  --canvas-bg-image:
+    radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.06), transparent 42%),
+    radial-gradient(circle at 86% 8%, rgba(245, 183, 0, 0.05), transparent 36%),
+    linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+
+  --ink-primary: #eef4fc;
+  --ink-secondary: #a5b8d0;
+  --ink-muted: #6e84a3;
+  --ink-inverse: #090f18;
+
+  /* High-Voltage Electric Gold / Live Busbar */
+  --accent: #f5b700;
+  --accent-bar: #f5b700;
+  --accent-hover: #ffca28;
+  --accent-soft: rgba(245, 183, 0, 0.13);
+  --accent-border: rgba(245, 183, 0, 0.38);
+  --accent-glow: rgba(245, 183, 0, 0.25);
+  --accent-on: #090f18;
+
+  /* Electric Arc Cyan (Secondary Power Trace) */
+  --electric: #22d3ee;
+  --electric-soft: rgba(34, 211, 238, 0.12);
+  --electric-border: rgba(34, 211, 238, 0.34);
+
+  /* Recessed OLED Instrument & Schematic Screen */
+  --oled-bg: #050a12;
+  --oled-surface: #0b1320;
+  --oled-border: #1d2e47;
+  --oled-grid: rgba(34, 211, 238, 0.08);
+  --oled-text: #eef4fc;
+  --oled-muted: rgba(238, 244, 252, 0.65);
+  --scope-ch1: #22d3ee;
+  --scope-ch2: #f5b700;
+  --scope-ch3: #34d399;
+
+  /* High-Voltage Safety / Hazard */
+  --warn-bg: #1c1608;
+  --warn-card-bg: linear-gradient(180deg, rgba(245, 183, 0, 0.08) 0%, #1c1608 100%);
+  --warn-border: rgba(245, 183, 0, 0.42);
+  --warn-ink: #fde68a;
+  --warn-accent: #f5b700;
+  --warn-stripe-dark: #11151d;
+  --caution-btn-bg: rgba(245, 183, 0, 0.06);
+  --caution-btn-hover: rgba(245, 183, 0, 0.12);
+
+  /* Ground / PE Verified */
+  --ok-bg: rgba(16, 185, 129, 0.12);
+  --ok-border: rgba(52, 211, 153, 0.38);
+  --ok-ink: #4ade80;
+  --ok-check-ink: #090f18;
+
+  /* Switchgear Metallic Borders & Depth */
+  --border: #1e2e45;
+  --border-strong: #2d4363;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5);
+
+  --selection-bg: rgba(245, 183, 0, 0.28);
+  --selection-ink: #ffffff;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --font-display: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
-  --motion: cubic-bezier(0.16, 1, 0.3, 1);
-  color-scheme: light;
-  font-family: var(--font-copy);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: dark;
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='light'] {
+  /* Power Grid Blueprint × High-Voltage Lab Bench (Light) */
+  --bg-canvas: #eef3f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e2eaf2;
+  --bg-hover: #f5f8fc;
+
+  --topbar-bg: rgba(238, 243, 248, 0.9);
+  --rail-bg: rgba(255, 255, 255, 0.84);
+  --rail-foot-bg: rgba(226, 234, 242, 0.72);
+  --strip-bg: rgba(255, 255, 255, 0.92);
+
+  --canvas-bg-image:
+    radial-gradient(circle at 16% 0%, rgba(2, 132, 199, 0.06), transparent 40%),
+    radial-gradient(circle at 86% 6%, rgba(245, 183, 0, 0.07), transparent 36%),
+    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --ink-inverse: #ffffff;
+
+  /* High-Voltage Amber & Grid Blue */
+  --accent: #c47f00;
+  --accent-bar: #eab308;
+  --accent-hover: #a16207;
+  --accent-soft: rgba(234, 179, 8, 0.14);
+  --accent-border: rgba(196, 127, 0, 0.36);
+  --accent-glow: rgba(234, 179, 8, 0.35);
+  --accent-on: #0f172a;
+
+  /* Power Grid Electric Blue */
+  --electric: #0369a1;
+  --electric-soft: rgba(2, 132, 199, 0.1);
+  --electric-border: rgba(2, 132, 199, 0.3);
+
+  /* Recessed OLED Instrument & Schematic Screen (stays dark like real benchtop gear) */
+  --oled-bg: #08121f;
+  --oled-surface: #0f1d30;
+  --oled-border: #20344f;
+  --oled-grid: rgba(34, 211, 238, 0.09);
+  --oled-text: #eef4fc;
+  --oled-muted: rgba(238, 244, 252, 0.68);
+  --scope-ch1: #22d3ee;
+  --scope-ch2: #f5b700;
+  --scope-ch3: #34d399;
+
+  /* High-Voltage Safety / Hazard */
+  --warn-bg: #fefce8;
+  --warn-card-bg: linear-gradient(180deg, #fef9c3 0%, #fefce8 100%);
+  --warn-border: #e5b82e;
+  --warn-ink: #713f12;
+  --warn-accent: #ca8a04;
+  --warn-stripe-dark: #18181b;
+  --caution-btn-bg: rgba(255, 255, 255, 0.72);
+  --caution-btn-hover: rgba(255, 255, 255, 0.96);
+
+  /* Ground / PE Verified */
+  --ok-bg: #ecfdf5;
+  --ok-border: #86efac;
+  --ok-ink: #15803d;
+  --ok-check-ink: #ffffff;
+
+  /* Industrial Steel Borders & Depth */
+  --border: #d4dfe9;
+  --border-strong: #b6c6d6;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.1);
+
+  --selection-bg: rgba(234, 179, 8, 0.28);
+  --selection-ink: #0f172a;
+
+  color-scheme: light;
 }
 
 *,
@@ -54,8 +181,12 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  color: var(--navy);
-  background: var(--paper);
+  color: var(--ink-primary);
+  background-color: var(--bg-canvas);
+  background-image: var(--canvas-bg-image);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+  background-attachment: fixed;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root {
@@ -67,12 +198,17 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input {
   font: inherit;
   color: inherit;
+}
+
+button {
   cursor: pointer;
   border: none;
   background: none;
+  padding: 0;
 }
 
 ol,
@@ -83,13 +219,13 @@ ul {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(15, 86, 120, 0.22);
-  color: var(--navy);
+  background: var(--selection-bg);
+  color: var(--selection-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -99,5 +235,6 @@ ul {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
