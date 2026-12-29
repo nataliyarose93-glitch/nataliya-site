@@ -101,7 +101,7 @@ export function ScopeScreen() {
             <path
               className="scope-beam scope-beam--ch3"
               filter="url(#beamSoft)"
-              d="M24 350 H96 L168 300 H280 L288 304 H280 L420 240 H520 L696 252"
+              d="M24 350 H96 L168 318 L280 321 L420 258 L696 265"
               fill="none"
               strokeWidth="1.9"
               strokeLinejoin="round"
