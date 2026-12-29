@@ -20,6 +20,12 @@ npm run build
 npm run preview
 ```
 
+## Deploy
+
+- `main` deploys to the live site automatically
+- Pull requests get a Cloudflare preview URL
+- `wrangler.jsonc` controls both
+
 ## Content
 
 - `src/data/workflow.ts`: 8 stages, review gates, cross-links to tests, failure-to-stage table
