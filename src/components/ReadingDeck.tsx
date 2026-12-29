@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { safetyOf } from '../data/safety'
 import {
   SECTION_LABELS,
   SECTION_ORDER,
@@ -40,6 +41,7 @@ export function ReadingDeck({
   >({})
 
   const code = testCode(test)
+  const safety = safetyOf(test.id)
   const equipCount = splitList(test.sections.equipment).length
   const stepCount = splitFlow(test.sections.steps).length
   const metricCount = splitList(test.sections.metrics).length
@@ -66,6 +68,10 @@ export function ReadingDeck({
               {test.name}
             </h1>
             <p className="sheet-subtitle">{test.short}</p>
+            <p className={`safety-banner safety-tag--${safety.level}`}>
+              <strong>{safety.label}</strong>
+              {safety.note}
+            </p>
           </div>
 
           <div className="sheet-hero-bar">

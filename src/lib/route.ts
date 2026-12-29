@@ -1,9 +1,14 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { LESSON_BY_ID, type Lesson } from '../data/course'
 import { TESTS, type TestCard } from '../data/tests'
 import { STAGE_BY_ID, type Stage } from '../data/workflow'
 
 export type Route =
   | { view: 'home'; section?: string }
+  | { view: 'lesson'; lesson: Lesson; section?: string }
+  | { view: 'start' }
+  | { view: 'glossary'; section?: string }
+  | { view: 'workflow' }
   | { view: 'tests' }
   | { view: 'stage'; stage: Stage; section?: string }
   | { view: 'test'; test: TestCard; section?: string }
@@ -11,13 +16,17 @@ export type Route =
 
 export const href = {
   home: '#/',
+  learn: '#/learn',
+  lesson: (id: string, section?: string) => `#/learn/${id}${section ? `/${section}` : ''}`,
+  start: '#/start',
+  glossary: (term?: string) => `#/glossary${term ? `/${term}` : ''}`,
   workflow: '#/workflow',
   tests: '#/tests',
   stage: (id: string, section?: string) => `#/stage/${id}${section ? `/${section}` : ''}`,
   test: (id: string, section?: string) => `#/test/${id}${section ? `/${section}` : ''}`,
 }
 
-function parse(hash: string): Route {
+export function parse(hash: string): Route {
   // `#bench` was the catalogue anchor before routing existed; other bare anchors have no page.
   if (hash === '#bench') return { view: 'tests' }
   if (!hash.startsWith('#/')) return { view: 'home' }
@@ -26,8 +35,17 @@ function parse(hash: string): Route {
   switch (kind) {
     case undefined:
       return { view: 'home' }
+    case 'learn': {
+      if (!id) return { view: 'home', section: 'course' }
+      const lesson = LESSON_BY_ID.get(id)
+      return lesson ? { view: 'lesson', lesson, section } : { view: 'missing' }
+    }
+    case 'start':
+      return { view: 'start' }
+    case 'glossary':
+      return { view: 'glossary', section: id }
     case 'workflow':
-      return { view: 'home', section: 'workflow' }
+      return { view: 'workflow' }
     case 'tests':
       return { view: 'tests' }
     case 'stage': {

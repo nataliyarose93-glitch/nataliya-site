@@ -1,4 +1,10 @@
 import { CALCULATORS } from '../data/calculators'
+import {
+  LESSONS,
+  LESSON_SECTION_ORDER,
+  type Lesson,
+  type LessonSectionKey,
+} from '../data/course'
 import { TESTS, type TestCard } from '../data/tests'
 import { STAGES, type Stage, type StageSectionKey } from '../data/workflow'
 
@@ -71,6 +77,21 @@ export function searchStages(q: string): StageHit[] {
   return tiers.flat()
 }
 
+export type LessonHit = { lesson: Lesson; section?: LessonSectionKey; text?: string }
+
+/** Lessons whose title or goal matches come before those matching only in a section plan. */
+export function searchLessons(q: string): LessonHit[] {
+  if (!q) return LESSONS.map((lesson) => ({ lesson }))
+  const named: LessonHit[] = []
+  const planned: LessonHit[] = []
+  for (const lesson of LESSONS) {
+    const section = LESSON_SECTION_ORDER.find((key) => includes(lesson.outline[key], q))
+    if (includes(lesson.title, q) || includes(lesson.can, q)) named.push({ lesson })
+    else if (section) planned.push({ lesson, section, text: lesson.outline[section] })
+  }
+  return [...named, ...planned]
+}
+
 function matchesTest(test: TestCard, q: string): boolean {
   const { purpose, targets, equipment, metrics } = test.sections
   return includes([test.name, test.short, test.tag, purpose, targets, equipment, metrics].join(' '), q)
@@ -80,12 +101,17 @@ export function searchTests(q: string): TestCard[] {
   return q ? TESTS.filter((t) => matchesTest(t, q)) : TESTS
 }
 
-/** Which kind to list first: the one the reader is in, unless only the other is named by the query. */
-export function preferredKind(q: string, own: 'stage' | 'test'): 'stage' | 'test' {
-  const named = {
-    stage: STAGES.some((s) => includes(s.name, q)),
-    test: TESTS.some((t) => includes(t.name, q)),
-  }
-  const other = own === 'stage' ? 'test' : 'stage'
-  return !named[own] && named[other] ? other : own
+export type Kind = 'lesson' | 'stage' | 'test'
+
+const NAMES: Record<Kind, string[]> = {
+  lesson: LESSONS.map((l) => l.title),
+  stage: STAGES.map((s) => s.name),
+  test: TESTS.map((t) => t.name),
+}
+
+/** The reader's own kind first, unless only another kind is named by the query. */
+export function kindOrder(q: string, own: Kind): Kind[] {
+  const kinds: Kind[] = [own, ...(['lesson', 'stage', 'test'] as const).filter((k) => k !== own)]
+  const first = kinds.find((k) => NAMES[k].some((name) => includes(name, q))) ?? own
+  return [first, ...kinds.filter((k) => k !== first)]
 }

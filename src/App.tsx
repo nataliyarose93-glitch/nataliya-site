@@ -6,30 +6,45 @@ import {
   useState,
   type MouseEvent,
 } from 'react'
+import { CourseHome } from './components/CourseHome'
+import { GlossaryPage, StartPage } from './components/CourseShells'
 import {
   ALL_CATEGORY,
   DirectoryRail,
   OverviewGallery,
   SearchResults,
+  lessonRailItem,
   stageRailItem,
   testRailItem,
 } from './components/IndexBench'
+import { LessonPage } from './components/LessonPage'
 import { ReadingDeck } from './components/ReadingDeck'
 import { StageSheet } from './components/StageSheet'
 import { WorkflowHome } from './components/WorkflowHome'
+import { COURSE, LESSONS, partOf } from './data/course'
 import { TESTS } from './data/tests'
 import { PHASES, PHASE_BY_ID, STAGES } from './data/workflow'
+import { useDoneLessons } from './lib/progress'
 import {
   applyScroll,
   href,
+  parse,
   replaceRoute,
   scrollToSection,
   useRoute,
   type Route,
 } from './lib/route'
-import { normalizeQuery, preferredKind, searchStages, searchTests } from './lib/search'
+import {
+  kindOrder,
+  normalizeQuery,
+  searchLessons,
+  searchStages,
+  searchTests,
+  type Kind,
+} from './lib/search'
 import './styles/lab.css'
 import './styles/workflow.css'
+import './styles/course.css'
 
 type ThemeMode = 'dark' | 'light'
 
@@ -48,6 +63,14 @@ function getInitialTheme(): ThemeMode {
 
 function titleOf(route: Route) {
   switch (route.view) {
+    case 'lesson':
+      return `${route.lesson.title} · 新手教程 · Nataliya`
+    case 'start':
+      return '开始前 · 新手教程 · Nataliya'
+    case 'glossary':
+      return '术语表 · 新手教程 · Nataliya'
+    case 'workflow':
+      return '硬件工作流程 · Nataliya'
     case 'stage':
       return `${route.stage.name} · 硬件工作流程 · Nataliya`
     case 'test':
@@ -57,12 +80,13 @@ function titleOf(route: Route) {
     case 'missing':
       return '页面不存在 · Nataliya'
     default:
-      return 'Nataliya · 硬件工程师工作流程与测试工作台'
+      return 'Nataliya · 硬件入门教程与工作台'
   }
 }
 
 /** Identifies the open page: section links within it keep the same key. */
 function pageKeyOf(route: Route) {
+  if (route.view === 'lesson') return `lesson/${route.lesson.id}`
   if (route.view === 'stage') return `stage/${route.stage.id}`
   if (route.view === 'test') return `test/${route.test.id}`
   return route.view
@@ -77,6 +101,20 @@ const countBy = (names: string[]) => {
   ]
 }
 
+const KIND_OF_VIEW: Partial<Record<Route['view'], Kind>> = {
+  stage: 'stage',
+  workflow: 'stage',
+  test: 'test',
+  tests: 'test',
+}
+
+const KIND_TITLES: Record<Kind, string> = { lesson: '教程', stage: '工作流程', test: '台架测试' }
+const RAIL_LABELS: Record<Kind, string> = { lesson: '课程目录', stage: '工作流程目录', test: '测试目录' }
+
+const PART_PILLS = [
+  { name: ALL_CATEGORY, count: LESSONS.length },
+  ...COURSE.map((p) => ({ name: p.name, count: p.lessons.length })),
+]
 const CATEGORIES = countBy(TESTS.map((t) => t.tag))
 const PHASE_PILLS = [
   { name: ALL_CATEGORY, count: STAGES.length },
@@ -91,9 +129,12 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
   const [category, setCategory] = useState<string>(ALL_CATEGORY)
   const [phase, setPhase] = useState<string>(ALL_CATEGORY)
+  const [part, setPart] = useState<string>(ALL_CATEGORY)
   const [query, setQuery] = useState<string>('')
   const [lastTestId, setLastTestId] = useState<string>(TESTS[0].id)
   const searchRef = useRef<HTMLInputElement>(null)
+
+  const done = useDoneLessons()
 
   const page = pageKeyOf(route)
   const title = titleOf(route)
@@ -127,11 +168,19 @@ export default function App() {
   }, [page, title])
 
   const q = normalizeQuery(query)
-  const own = route.view === 'test' || route.view === 'tests' ? 'test' : 'stage'
-  const testsFirst = (q ? preferredKind(q, own) : own) === 'test'
+  const own = KIND_OF_VIEW[route.view] ?? 'lesson'
+  const order = useMemo(() => (q ? kindOrder(q, own) : [own]), [q, own])
+  const lessonHits = useMemo(() => searchLessons(q), [q])
   const stageHits = useMemo(() => searchStages(q), [q])
   const testHits = useMemo(() => searchTests(q), [q])
 
+  const shownLessons = useMemo(
+    () =>
+      lessonHits.filter(
+        ({ lesson }) => own !== 'lesson' || part === ALL_CATEGORY || partOf(lesson).name === part,
+      ),
+    [lessonHits, own, part],
+  )
   const shownStages = useMemo(
     () =>
       stageHits.filter(
@@ -148,15 +197,24 @@ export default function App() {
     [testHits, own, category],
   )
 
-  // The rail lists its own kind, plus the other kind while searching.
+  // The rail lists its own kind, plus the other kinds while searching.
   const groups = useMemo(() => {
-    const stages = { title: '工作流程', items: shownStages.map(stageRailItem) }
-    const tests = { title: '台架测试', items: shownTests.map(testRailItem) }
-    if (!q) return [own === 'stage' ? stages : tests]
-    return testsFirst ? [tests, stages] : [stages, tests]
-  }, [q, own, testsFirst, shownStages, shownTests])
+    const items = {
+      lesson: shownLessons.map((hit) => lessonRailItem(hit, done.has(hit.lesson.id))),
+      stage: shownStages.map(stageRailItem),
+      test: shownTests.map(testRailItem),
+    }
+    return order.map((kind) => ({ title: KIND_TITLES[kind], items: items[kind] }))
+  }, [order, shownLessons, shownStages, shownTests, done])
 
-  const inWorkbench = route.view === 'stage' || route.view === 'test'
+  const rail = {
+    lesson: { pills: PART_PILLS, pill: part, onPill: setPart },
+    stage: { pills: PHASE_PILLS, pill: phase, onPill: setPhase },
+    test: { pills: CATEGORIES, pill: category, onPill: setCategory },
+  }[own]
+
+  const inWorkbench =
+    route.view === 'lesson' || route.view === 'stage' || route.view === 'test'
   const railItems = useMemo(() => groups.flatMap((g) => g.items), [groups])
 
   // ← → on a test follow the filtered list, or the full one when it is filtered out.
@@ -169,12 +227,7 @@ export default function App() {
 
   const openFirstResult = () => {
     if (!q) return
-    const first =
-      route.view === 'home' || route.view === 'missing'
-        ? testsFirst
-          ? [...testHits.map(testRailItem), ...stageHits.map(stageRailItem)][0]
-          : [...stageHits.map(stageRailItem), ...testHits.map(testRailItem)][0]
-        : railItems[0]
+    const first = railItems[0]
     if (!first) return
     searchRef.current?.blur()
     window.location.hash = first.href
@@ -183,8 +236,9 @@ export default function App() {
   const onClick = (e: MouseEvent) => {
     const link = (e.target as Element).closest('a')
     if (!link?.hash.startsWith('#/')) return
-    // Going home means leaving the search, not seeing its results there.
-    if (link.hash === href.home || link.hash === href.workflow) setQuery('')
+    // These pages would otherwise be replaced by the search results.
+    const next = parse(link.hash).view
+    if (!['lesson', 'stage', 'test', 'tests'].includes(next)) setQuery('')
     // Re-clicking the current link fires no hashchange, so scroll explicitly.
     if (link.hash === window.location.hash) scrollToSection(section)
   }
@@ -239,7 +293,7 @@ export default function App() {
             <span className="brand-led" aria-hidden="true" />
             <span>Nataliya</span>
           </a>
-          <span className="brand-sub">硬件工作流程与测试</span>
+          <span className="brand-sub">硬件入门教程与工作台</span>
         </div>
 
         <div className="topbar-search">
@@ -262,8 +316,8 @@ export default function App() {
             ref={searchRef}
             type="search"
             className="search-input"
-            placeholder="搜索阶段、测试、公式或器件…"
-            aria-label="搜索流程阶段与测试条目"
+            placeholder="搜索课程、阶段、测试或公式…"
+            aria-label="搜索课程、流程阶段与测试条目"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -329,7 +383,16 @@ export default function App() {
 
           <nav className="segmented" aria-label="主导航">
             {[
-              { label: '工作流程', to: href.home, on: route.view === 'home' || route.view === 'stage' },
+              {
+                label: '新手教程',
+                to: href.home,
+                on: ['home', 'lesson', 'start', 'glossary'].includes(route.view),
+              },
+              {
+                label: '工作流程',
+                to: href.workflow,
+                on: route.view === 'workflow' || route.view === 'stage',
+              },
               { label: '台架工作台', to: href.test(lastTestId), on: route.view === 'test' },
               { label: '测试总览', to: href.tests, on: route.view === 'tests' },
             ].map(({ label, to, on }) => (
@@ -349,14 +412,13 @@ export default function App() {
       {inWorkbench ? (
         <div className="workbench">
           <DirectoryRail
-            label={own === 'stage' ? '工作流程目录' : '测试目录'}
-            pills={own === 'stage' ? PHASE_PILLS : CATEGORIES}
-            pill={own === 'stage' ? phase : category}
-            onPill={own === 'stage' ? setPhase : setCategory}
+            label={RAIL_LABELS[own]}
+            {...rail}
             groups={groups}
             activeId={page}
             query={q}
           />
+          {route.view === 'lesson' ? <LessonPage key={route.lesson.id} lesson={route.lesson} /> : null}
           {route.view === 'stage' ? <StageSheet key={route.stage.id} stage={route.stage} /> : null}
           {route.view === 'test' ? (
             <ReadingDeck
@@ -377,6 +439,7 @@ export default function App() {
           category={category}
           onCategory={setCategory}
           items={shownTests}
+          lessonHits={q ? lessonHits : []}
           stageHits={q ? stageHits : []}
           activeId={lastTestId}
         />
@@ -385,12 +448,16 @@ export default function App() {
       {!inWorkbench && route.view !== 'tests' && q ? (
         <SearchResults
           query={query}
+          order={order}
+          lessons={lessonHits}
           stages={stageHits}
           tests={testHits}
-          testsFirst={testsFirst}
         />
       ) : null}
-      {route.view === 'home' && !q ? <WorkflowHome /> : null}
+      {route.view === 'home' && !q ? <CourseHome /> : null}
+      {route.view === 'start' && !q ? <StartPage /> : null}
+      {route.view === 'glossary' && !q ? <GlossaryPage active={route.section} /> : null}
+      {route.view === 'workflow' && !q ? <WorkflowHome /> : null}
       {route.view === 'missing' && !q ? (
         <main className="gallery-wrap missing">
           <h1 className="gallery-title" data-page-title tabIndex={-1}>
@@ -399,10 +466,10 @@ export default function App() {
           <p className="gallery-desc">链接可能写错了，或者条目已经改名。</p>
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.home}>
-              查看工作流程
+              回到教程首页
             </a>
-            <a className="btn-outline" href={href.tests}>
-              查看测试总览
+            <a className="btn-outline" href={href.workflow}>
+              查看工作流程
             </a>
           </div>
         </main>

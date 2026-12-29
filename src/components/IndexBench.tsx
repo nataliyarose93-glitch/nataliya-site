@@ -1,8 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { LESSON_SECTION_LABELS, lessonCode, partOf } from '../data/course'
+import { safetyOf } from '../data/safety'
 import { TESTS, type TestCard } from '../data/tests'
 import { PHASE_BY_ID, STAGE_SECTION_LABELS, stageCode, type Stage } from '../data/workflow'
 import { href } from '../lib/route'
-import type { StageHit } from '../lib/search'
+import type { Kind, LessonHit, StageHit } from '../lib/search'
+import { LessonArt } from './lessonArt'
 import { splitFlow, splitList } from './sectionViews'
 import { StageArt } from './stageArt'
 import { TestArt } from './testArt'
@@ -72,6 +75,18 @@ export function stageRailItem({ stage, section, text }: StageHit): RailItem {
   }
 }
 
+export function lessonRailItem({ lesson, section, text }: LessonHit, done: boolean): RailItem {
+  return {
+    id: `lesson/${lesson.id}`,
+    href: href.lesson(lesson.id, section),
+    code: lessonCode(lesson),
+    tag: section ? LESSON_SECTION_LABELS[section] : done ? '✓ 已学完' : '',
+    name: lesson.title,
+    short: text ?? lesson.can,
+    art: <LessonArt lesson={lesson} className="rail-thumb-svg" />,
+  }
+}
+
 export function testRailItem(test: TestCard): RailItem {
   return {
     id: `test/${test.id}`,
@@ -135,7 +150,7 @@ export function DirectoryRail({
       />
 
       <div className="rail-list" ref={listRef}>
-        {filled.length === 0 ? <div className="rail-empty">没有匹配的阶段或测试</div> : null}
+        {filled.length === 0 ? <div className="rail-empty">没有匹配的条目</div> : null}
         {filled.map((group) => (
           <section key={group.title} className="rail-group" aria-label={group.title}>
             {groups.length > 1 ? (
@@ -216,6 +231,32 @@ const outputsLine = (stage: Stage) =>
     .map((o) => o.replace(/（.+）/, ''))
     .join(' · ')
 
+export function SafetyTag({ testId }: { testId: string }) {
+  const { level, label } = safetyOf(testId)
+  return <p className={`safety-tag safety-tag--${level}`}>{label}</p>
+}
+
+function LessonCard({ lesson, section, text }: LessonHit) {
+  return (
+    <a className="gallery-card" href={href.lesson(lesson.id, section)}>
+      <div className="gallery-card-screen" aria-hidden="true">
+        <LessonArt lesson={lesson} className="gallery-card-svg" />
+      </div>
+      <div className="gallery-card-body">
+        <div className="gallery-card-top">
+          <span className="code-badge">{lessonCode(lesson)}</span>
+          <span className="tag-badge">{partOf(lesson).name}</span>
+        </div>
+        <h3 className="gallery-card-name">{lesson.title}</h3>
+        <p className="gallery-card-short">
+          {section ? <span className="hit-where">{LESSON_SECTION_LABELS[section]}</span> : '学完你能'}
+          {text ?? lesson.can}
+        </p>
+      </div>
+    </a>
+  )
+}
+
 function TestCardLink({ test, active }: { test: TestCard; active?: boolean }) {
   return (
     <a className={`gallery-card${active ? ' is-active' : ''}`} href={href.test(test.id)}>
@@ -228,6 +269,7 @@ function TestCardLink({ test, active }: { test: TestCard; active?: boolean }) {
           <span className="tag-badge">{test.tag}</span>
         </div>
         <h3 className="gallery-card-name">{test.name}</h3>
+        <SafetyTag testId={test.id} />
         <p className="gallery-card-short">{test.short}</p>
         <div className="gallery-card-foot">
           <span>
@@ -241,11 +283,24 @@ function TestCardLink({ test, active }: { test: TestCard; active?: boolean }) {
   )
 }
 
+function ResultBlock({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+  if (count === 0) return null
+  return (
+    <section className="result-block">
+      <h2 className="result-title">
+        {title} <span>{count}</span>
+      </h2>
+      <div className="gallery-grid">{children}</div>
+    </section>
+  )
+}
+
 export function OverviewGallery({
   categories,
   category,
   onCategory,
   items,
+  lessonHits,
   stageHits,
   activeId,
 }: {
@@ -253,7 +308,8 @@ export function OverviewGallery({
   category: string
   onCategory: (cat: string) => void
   items: TestCard[]
-  /** Stages matching the search box; empty when nothing is being searched. */
+  /** Lessons and stages matching the search box; empty when nothing is being searched. */
+  lessonHits: LessonHit[]
   stageHits: StageHit[]
   activeId: string
 }) {
@@ -294,47 +350,48 @@ export function OverviewGallery({
         </div>
       )}
 
-      {stageHits.length > 0 ? (
-        <section className="result-block">
-          <h2 className="result-title">
-            工作流程中的相关阶段 <span>{stageHits.length}</span>
-          </h2>
-          <div className="gallery-grid">
-            {stageHits.map((hit) => (
-              <StageCard key={hit.stage.id} {...hit} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <ResultBlock title="相关课程" count={lessonHits.length}>
+        {lessonHits.map((hit) => (
+          <LessonCard key={hit.lesson.id} {...hit} />
+        ))}
+      </ResultBlock>
+      <ResultBlock title="工作流程中的相关阶段" count={stageHits.length}>
+        {stageHits.map((hit) => (
+          <StageCard key={hit.stage.id} {...hit} />
+        ))}
+      </ResultBlock>
     </main>
   )
 }
 
-/** Replaces the home page while something is typed in the search box. */
+/** Replaces the page while something is typed in the search box, outside the workbench. */
 export function SearchResults({
   query,
+  order,
+  lessons,
   stages,
   tests,
-  testsFirst,
 }: {
   query: string
+  order: Kind[]
+  lessons: LessonHit[]
   stages: StageHit[]
   tests: TestCard[]
-  testsFirst: boolean
 }) {
-  const blocks = [
-    {
+  const blocks: Record<Kind, { title: string; cards: ReactNode[] }> = {
+    lesson: {
+      title: '课程',
+      cards: lessons.map((hit) => <LessonCard key={hit.lesson.id} {...hit} />),
+    },
+    stage: {
       title: '工作流程阶段',
-      count: stages.length,
       cards: stages.map((hit) => <StageCard key={hit.stage.id} {...hit} />),
     },
-    {
+    test: {
       title: '测试条目',
-      count: tests.length,
       cards: tests.map((test) => <TestCardLink key={test.id} test={test} />),
     },
-  ]
-  if (testsFirst) blocks.reverse()
+  }
 
   return (
     <main className="gallery-wrap">
@@ -345,22 +402,18 @@ export function SearchResults({
             “{query.trim()}”
           </h1>
           <p className="gallery-desc" aria-live="polite">
-            找到 {stages.length} 个阶段、{tests.length} 项测试。按 Enter 打开第一条，按 Esc 清除搜索。
+            找到 {lessons.length} 节课、{stages.length} 个阶段、{tests.length} 项测试。按 Enter
+            打开第一条，按 Esc 清除搜索。
           </p>
         </div>
       </header>
-      {blocks.map((block) =>
-        block.count > 0 ? (
-          <section key={block.title} className="result-block">
-            <h2 className="result-title">
-              {block.title} <span>{block.count}</span>
-            </h2>
-            <div className="gallery-grid">{block.cards}</div>
-          </section>
-        ) : null,
-      )}
-      {stages.length + tests.length === 0 ? (
-        <div className="rail-empty">没有匹配的阶段或测试，换一个关键词试试</div>
+      {order.map((kind) => (
+        <ResultBlock key={kind} title={blocks[kind].title} count={blocks[kind].cards.length}>
+          {blocks[kind].cards}
+        </ResultBlock>
+      ))}
+      {lessons.length + stages.length + tests.length === 0 ? (
+        <div className="rail-empty">没有匹配的内容，换一个关键词试试</div>
       ) : null}
     </main>
   )

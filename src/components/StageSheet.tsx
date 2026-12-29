@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { CALCULATORS } from '../data/calculators'
+import { lessonCode, lessonsForStage } from '../data/course'
 import { TESTS } from '../data/tests'
 import {
   LOOP,
@@ -260,6 +261,14 @@ export function StageSheet({ stage }: { stage: Stage }) {
               {stage.name}
             </h1>
             <p className="sheet-subtitle">{stage.summary}</p>
+            <div className="lesson-stages">
+              <span>新手先看</span>
+              {lessonsForStage(stage.id).map((lesson) => (
+                <a key={lesson.id} className="tag-badge tag-badge--link" href={href.lesson(lesson.id)}>
+                  {lessonCode(lesson)} {lesson.title}
+                </a>
+              ))}
+            </div>
           </div>
 
           <ol className="stage-track" aria-label={`第 ${at + 1} 阶段，共 ${STAGES.length} 阶段`}>
@@ -285,10 +294,10 @@ export function StageSheet({ stage }: { stage: Stage }) {
               </span>
             </div>
             <div className="sheet-pager">
-              <a className="btn-outline" href={prev ? href.stage(prev.id) : href.home}>
+              <a className="btn-outline" href={prev ? href.stage(prev.id) : href.workflow}>
                 ← {prev ? prev.name : '流程总览'}
               </a>
-              <a className="btn-outline" href={next ? href.stage(next.id) : href.home}>
+              <a className="btn-outline" href={next ? href.stage(next.id) : href.workflow}>
                 {next ? next.name : '流程总览'} →
               </a>
             </div>
