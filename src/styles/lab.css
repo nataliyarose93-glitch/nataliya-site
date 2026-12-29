@@ -945,77 +945,7 @@
   padding-top: 0.1rem;
 }
 
-/* 05 Wiring Blueprint (Dark OLED) */
-.wiring-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 1.15rem;
-  align-items: start;
-}
-
-.schematic {
-  margin: 0;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--oled-border);
-  background: #040810;
-  background-image:
-    linear-gradient(var(--oled-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--oled-grid) 1px, transparent 1px);
-  background-size: 20px 20px;
-  overflow: hidden;
-}
-
-.schematic-caption {
-  margin: 0;
-  padding: 0.5rem 0.8rem;
-  border-bottom: 1px solid var(--oled-border);
-  background: rgba(11, 19, 32, 0.9);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
-  color: var(--oled-muted);
-}
-
-.schematic-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.sch-wire {
-  fill: none;
-  stroke: rgba(244, 245, 247, 0.82);
-  stroke-width: 1.5;
-}
-
-.sch-probe {
-  fill: none;
-  stroke: var(--scope-ch1);
-  stroke-width: 1.35;
-}
-
-.sch-box {
-  fill: rgba(34, 211, 238, 0.09);
-  stroke: rgba(34, 211, 238, 0.58);
-  stroke-width: 1.4;
-}
-
-.sch-fill {
-  fill: var(--scope-ch2);
-  stroke: none;
-}
-
-.sch-label {
-  fill: rgba(238, 244, 252, 0.84);
-  font-family: var(--font-sans);
-  font-size: 11px;
-}
-
-.sch-label--accent {
-  fill: var(--scope-ch2);
-  font-size: 10px;
-}
-
+/* 05 Wiring Notes (Dark OLED) */
 .wiring-notes {
   display: flex;
   flex-direction: column;
@@ -1398,10 +1328,6 @@
     grid-template-columns: minmax(0, 1.05fr) minmax(240px, 0.95fr);
     gap: 1.15rem;
     padding: 1.25rem;
-  }
-
-  .wiring-layout {
-    grid-template-columns: 1fr;
   }
 }
 
