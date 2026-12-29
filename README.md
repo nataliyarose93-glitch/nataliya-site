@@ -20,10 +20,6 @@ npm run build
 npm run preview
 ```
 
-## Deploy
-
-`main` deploys automatically. `wrangler.jsonc` is what Cloudflare uses to build pull request previews.
-
 ## Content
 
 - `src/data/workflow.ts`: 8 stages, review gates, cross-links to tests, failure-to-stage table
