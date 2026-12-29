@@ -9,7 +9,16 @@ export type StageHit = {
   text?: string
 }
 
-type Entry = { section?: StageSectionKey; text: string }
+type Entry = {
+  section?: StageSectionKey
+  text: string
+  /** What to match when it differs from what is shown. */
+  match?: string
+}
+
+/** `C_{pk}` is typed as `Cpk`. */
+const plainFormula = (formula: string) =>
+  formula.replace(/[_^]\{([^}]*)\}/g, '$1').replace(/\[\[|\]\]/g, '').replace(/\|\|/g, '/')
 
 /** Per stage, best evidence first: the first entry that matches is the one shown. */
 const STAGE_INDEX = STAGES.map((stage) => {
@@ -24,6 +33,11 @@ const STAGE_INDEX = STAGES.map((stage) => {
     ...at('overview', [stage.goal, ...stage.inputs, ...stage.outputs]),
     ...at('work', stage.work.flatMap((w) => [w.lead, ...w.points])),
     ...at('calc', stage.rules.map((r) => r.condition)),
+    ...stage.rules.map((r): Entry => ({
+      section: 'calc',
+      text: r.name,
+      match: plainFormula(r.formula),
+    })),
     ...at('checklist', stage.checklist),
     ...at('mistakes', stage.mistakes.flatMap((m) => [m.wrong, m.result, m.fix])),
   ]
@@ -31,6 +45,7 @@ const STAGE_INDEX = STAGES.map((stage) => {
 })
 
 const includes = (text: string, q: string) => text.toLowerCase().includes(q)
+const matches = (e: Entry, q: string) => includes(e.match ?? e.text, q)
 
 export function normalizeQuery(raw: string) {
   return raw.trim().toLowerCase()
@@ -45,8 +60,8 @@ export function searchStages(q: string): StageHit[] {
       tiers[0].push({ stage })
       continue
     }
-    const heading = headings.find((e) => includes(e.text, q))
-    const hit = heading ?? body.find((e) => includes(e.text, q))
+    const heading = headings.find((e) => matches(e, q))
+    const hit = heading ?? body.find((e) => matches(e, q))
     if (hit) {
       tiers[heading ? 1 : 2].push(
         hit.section ? { stage, section: hit.section, text: hit.text } : { stage },

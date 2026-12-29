@@ -53,6 +53,17 @@
   color: var(--accent);
 }
 
+/* Muted ink falls under 4.5:1 on raised rail rows and on the scope footer. */
+.rail-item:hover :is(.rail-idx, .rail-tag, .rail-short),
+.rail-item.is-active :is(.rail-tag, .rail-short),
+.link-card .rail-idx {
+  color: var(--ink-secondary);
+}
+
+.scope-ch--meta {
+  color: var(--oled-muted);
+}
+
 /* Rail groups, shown while searching */
 .rail-group {
   display: flex;
@@ -524,7 +535,7 @@
 }
 
 .io .io-side--out h4 {
-  color: var(--ok-ink);
+  color: color-mix(in srgb, var(--ok-ink), var(--ink-primary) 15%);
 }
 
 .io-side li {
@@ -548,7 +559,7 @@
 }
 
 .io .io-goal h4 {
-  color: var(--accent);
+  color: var(--warn-ink);
 }
 
 .io-goal p {
@@ -910,7 +921,7 @@
 }
 
 .fault dt.is-fix {
-  color: var(--ok-ink);
+  color: color-mix(in srgb, var(--ok-ink), var(--ink-primary) 15%);
 }
 
 .fault dd {
