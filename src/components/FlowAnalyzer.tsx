@@ -48,82 +48,74 @@ export function FlowAnalyzer() {
 
   return (
     <div
-      className="scope analyzer"
+      className="oled-monitor analyzer"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <div className="scope-bezel">
-        <div className="scope-chrome">
-          <span className="scope-brand">硬件开发流程 · 8 通道</span>
-          <button
-            type="button"
-            className={`analyzer-run${running ? ' is-on' : ''}`}
-            aria-label={running ? '暂停自动播放' : '开始自动播放'}
-            onClick={() => setRunning((r) => !r)}
-          >
-            {running ? 'RUN' : 'STOP'}
-          </button>
-        </div>
+      <div className="oled-header">
+        <span>硬件开发流程 · {STAGES.length} CH</span>
+        <button
+          type="button"
+          className={`analyzer-run${running ? ' is-on' : ''}`}
+          aria-label={running ? '暂停自动播放' : '开始自动播放'}
+          onClick={() => setRunning((r) => !r)}
+        >
+          {running ? 'RUN' : 'STOP'}
+        </button>
+      </div>
 
-        <div className="scope-glass">
-          <ol className="analyzer-rows">
-            {STAGES.map((s, i) => {
-              const timing = TIMING[s.id]
-              return (
-                <li key={s.id}>
-                  <a
-                    className={`analyzer-row${i === active ? ' is-on' : ''}`}
-                    href={href.stage(s.id)}
-                    onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
-                    onFocus={() => setActive(i)}
-                  >
-                    <span className="analyzer-idx">{stageNumber(s.id)}</span>
-                    <span className="analyzer-name">{s.name}</span>
-                    <svg
-                      className="analyzer-trace"
-                      viewBox="0 0 100 30"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <rect
-                        x={timing.first[0]}
-                        y={HIGH}
-                        width={timing.first[1] - timing.first[0]}
-                        height={LOW - HIGH}
-                        className="analyzer-fill"
-                      />
-                      <path d={baseline(timing)} className="analyzer-low" />
-                      <path d={trace(timing.first)} className="analyzer-first" />
-                      {timing.rework ? (
-                        <path d={trace(timing.rework)} className="analyzer-rework" />
-                      ) : null}
-                    </svg>
-                  </a>
-                </li>
-              )
-            })}
-          </ol>
+      <ol className="analyzer-rows">
+        {STAGES.map((s, i) => {
+          const timing = TIMING[s.id]
+          return (
+            <li key={s.id}>
+              <a
+                className={`analyzer-row${i === active ? ' is-on' : ''}`}
+                href={href.stage(s.id)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
+                onFocus={() => setActive(i)}
+              >
+                <span className="analyzer-idx">{stageNumber(s.id)}</span>
+                <span className="analyzer-name">{s.name}</span>
+                <svg
+                  className="analyzer-trace"
+                  viewBox="0 0 100 30"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x={timing.first[0]}
+                    y={HIGH}
+                    width={timing.first[1] - timing.first[0]}
+                    height={LOW - HIGH}
+                    className="analyzer-fill"
+                  />
+                  <path d={baseline(timing)} className="analyzer-low" />
+                  <path d={trace(timing.first)} className="analyzer-first" />
+                  {timing.rework ? (
+                    <path d={trace(timing.rework)} className="analyzer-rework" />
+                  ) : null}
+                </svg>
+              </a>
+            </li>
+          )
+        })}
+      </ol>
 
-          <div className="analyzer-readout">
-            <p className="analyzer-now">
-              <span>{stageNumber(stage.id)}</span>
-              {stage.name}
-            </p>
-            <p className="analyzer-sum">{stage.summary}</p>
-            <p className="analyzer-out">
-              <span>输出</span>
-              {stage.outputs.slice(0, 3).join(' · ')}
-            </p>
-          </div>
-        </div>
+      <div className="analyzer-readout">
+        <p className="analyzer-now">
+          <span>{stageNumber(stage.id)}</span>
+          {stage.name}
+        </p>
+        <p className="analyzer-sum">{stage.summary}</p>
+      </div>
 
-        <div className="analyzer-legend">
-          <span className="is-first">首轮设计</span>
-          <span className="is-rework">测试后改版</span>
-          <span className="is-note">示意图，时长不成比例</span>
-        </div>
+      <div className="scope-readout">
+        <span className="scope-ch--1">首轮设计</span>
+        <span className="scope-ch--2">测试后改版</span>
+        <span className="scope-ch--meta">示意图，时长不成比例</span>
       </div>
     </div>
   )

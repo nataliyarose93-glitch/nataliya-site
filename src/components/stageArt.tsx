@@ -9,7 +9,7 @@ import type { StageId } from '../data/workflow'
 const LINE = 'var(--scope-ch1)'
 const AMBER = 'var(--scope-ch2)'
 const GREEN = 'var(--scope-ch3)'
-const DIM = 'rgba(94,184,217,0.32)'
+const DIM = 'rgba(126,160,196,0.42)'
 
 const label = {
   fontFamily: 'var(--font-mono)',
@@ -34,7 +34,7 @@ const requirements = (
     {[
       [44, 92], [84, 80], [124, 88], [164, 70], [204, 84], [244, 76], [276, 90],
     ].map(([x, y]) => (
-      <circle key={x} cx={x} cy={y} r="3.4" fill="#0b1f2e" stroke={LINE} strokeWidth="1.6" />
+      <circle key={x} cx={x} cy={y} r="3.4" fill="var(--oled-bg)" stroke={LINE} strokeWidth="1.6" />
     ))}
   </>
 )
@@ -47,7 +47,7 @@ const circuitDesign = (
     <path d="M30 26 L236 112 L290 146" fill="none" stroke={LINE} strokeWidth="2" />
     <path d="M30 104 H112 C176 104 206 114 238 134 C258 146 274 150 290 152" fill="none" stroke={AMBER} strokeWidth="1.8" />
     <path d="M154.6 20 V158" stroke="rgba(110,196,168,0.55)" strokeDasharray="3 3" />
-    <circle cx="154.6" cy="78" r="4" fill="#0b1f2e" stroke={GREEN} strokeWidth="1.8" />
+    <circle cx="154.6" cy="78" r="4" fill="var(--oled-bg)" stroke={GREEN} strokeWidth="1.8" />
     <text x="162" y="68" {...label}>穿越频率</text>
     <text x="254" y="106" {...label} fill={LINE}>增益</text>
     <text x="36" y="118" {...label} fill={AMBER}>相位</text>
@@ -84,7 +84,7 @@ const schematic = (
       { x: 226, y: 98, t: '控制与接口', c: DIM },
     ].map(({ x, y, t, c }) => (
       <g key={t}>
-        <rect x={x} y={y} width="68" height="50" rx="2" fill="#0c2435" stroke={c} strokeWidth="1.4" />
+        <rect x={x} y={y} width="68" height="50" rx="2" fill="var(--oled-surface)" stroke={c} strokeWidth="1.4" />
         <path d={`M${x + 8} ${y + 14} H${x + 44} M${x + 8} ${y + 22} H${x + 34}`} stroke={DIM} strokeWidth="1.4" />
         <rect x={x + 42} y={y + 38} width="26" height="12" fill="none" stroke={DIM} />
         <text x={x + 34} y={y + 64} {...label} textAnchor="middle">{t}</text>
@@ -106,7 +106,7 @@ const pcbLayout = (
       <g key={y}>
         <path
           d={`M44 ${y + 22} L98 ${y} H238 L184 ${y + 22} Z`}
-          fill="#0c2435"
+          fill="var(--oled-surface)"
           fillOpacity="0.88"
           stroke={c}
           strokeWidth="1.5"
@@ -140,7 +140,7 @@ const bringUp = (
       [83, 126], [133, 100], [183, 72], [250, 34],
     ].map(([x, y]) => (
       <g key={x}>
-        <circle cx={x} cy={y} r="8" fill="#0b1f2e" stroke={GREEN} strokeWidth="1.5" />
+        <circle cx={x} cy={y} r="8" fill="var(--oled-bg)" stroke={GREEN} strokeWidth="1.5" />
         <path d={`M${x - 3.5} ${y} l2.6 2.8 l4.6 -5.4`} fill="none" stroke={GREEN} strokeWidth="1.7" />
       </g>
     ))}

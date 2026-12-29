@@ -4,6 +4,7 @@ import { STAGE_BY_ID, type Stage } from '../data/workflow'
 
 export type Route =
   | { view: 'home'; section?: string }
+  | { view: 'tests' }
   | { view: 'stage'; stage: Stage; section?: string }
   | { view: 'test'; test: TestCard; section?: string }
   | { view: 'missing' }
@@ -17,16 +18,18 @@ export const href = {
 }
 
 function parse(hash: string): Route {
-  const [kind, id, section] = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
+  // `#bench` was the catalogue anchor before routing existed; other bare anchors have no page.
+  if (hash === '#bench') return { view: 'tests' }
+  if (!hash.startsWith('#/')) return { view: 'home' }
+
+  const [kind, id, section] = hash.slice(2).split('/').filter(Boolean)
   switch (kind) {
     case undefined:
       return { view: 'home' }
     case 'workflow':
       return { view: 'home', section: 'workflow' }
     case 'tests':
-    // `#bench` was the catalogue anchor before routing existed.
-    case 'bench':
-      return { view: 'home', section: 'tests' }
+      return { view: 'tests' }
     case 'stage': {
       const stage = STAGE_BY_ID.get(id)
       return stage ? { view: 'stage', stage, section } : { view: 'missing' }
@@ -97,17 +100,23 @@ export function useRoute() {
   return { route, hash: current }
 }
 
+/** Swaps the current history entry, so stepping through a list does not fill up Back. */
+export function replaceRoute(target: string) {
+  window.location.replace(target)
+}
+
 /** Scrolls to the remembered position, the routed section, or the top. */
-export function applyScroll(section?: string) {
+export function applyScroll(section: string | undefined, behavior: ScrollBehavior) {
   const saved = entry.known ? positions.get(entry.key) : undefined
   if (saved !== undefined) {
     window.scrollTo({ top: saved, behavior: 'instant' })
     return
   }
-  scrollToSection(section, 'instant')
+  scrollToSection(section, behavior)
 }
 
-export function scrollToSection(section: string | undefined, behavior: ScrollBehavior) {
+/** `auto` follows the stylesheet: smooth, or instant under reduced motion. */
+export function scrollToSection(section: string | undefined, behavior: ScrollBehavior = 'auto') {
   const target = section ? document.getElementById(`section-${section}`) : null
   if (target) target.scrollIntoView({ behavior, block: 'start' })
   else window.scrollTo({ top: 0, behavior })

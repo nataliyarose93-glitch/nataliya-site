@@ -14,8 +14,10 @@ import {
   IconWarn,
   iconForEquipment,
 } from './icons'
+import { WiringSchematic } from './WiringSchematic'
+
 /** Prefer ；/; as item breaks. Fall back to 、 only when no semicolons present. */
-function splitList(text: string): string[] {
+export function splitList(text: string): string[] {
   const normalized = text.trim().replace(/。$/, '')
   if (/[；;]/.test(normalized)) {
     return normalized
@@ -29,44 +31,70 @@ function splitList(text: string): string[] {
     .filter(Boolean)
 }
 
-function splitFlow(text: string): string[] {
+export function splitFlow(text: string): string[] {
   return text
     .split(/\s*→\s*/)
     .map((s) => s.trim())
     .filter(Boolean)
 }
 
-function SectionShell({
+export const SECTION_SPAN: Record<CardSectionKey, string> = {
+  purpose: 'span-7',
+  targets: 'span-5',
+  equipment: 'span-6',
+  selection: 'span-6',
+  wiring: 'span-12',
+  steps: 'span-12',
+  metrics: 'span-12',
+  cautions: 'span-6',
+  mistakes: 'span-6',
+}
+
+export function CardShell({
   index,
   label,
   icon,
   tone = 'default',
+  extra,
   children,
 }: {
   index: number
   label: string
   icon: ReactNode
-  tone?: 'default' | 'navy' | 'warn'
+  tone?: 'default' | 'oled' | 'warn'
+  extra?: ReactNode
   children: ReactNode
 }) {
   return (
-    <article className={`block block--${tone}`}>
-      <header className="block-head">
-        <span className="block-idx">{String(index).padStart(2, '0')}</span>
-        <span className="block-icon" aria-hidden="true">
-          {icon}
-        </span>
-        <h3 className="block-title">{label}</h3>
+    <article className={`spec-card spec-card--${tone}`}>
+      <header className="spec-card-head">
+        <div className="spec-card-title-wrap">
+          <span className="spec-card-idx">{String(index).padStart(2, '0')}</span>
+          <span className="spec-card-icon" aria-hidden="true">
+            {icon}
+          </span>
+          <h3 className="spec-card-title">{label}</h3>
+        </div>
+        {extra}
       </header>
-      <div className="block-body">{children}</div>
+      <div className="spec-card-body">{children}</div>
     </article>
   )
+}
+
+export type ChecklistApi = {
+  checkedSteps: Record<number, boolean>
+  onToggleStep: (idx: number) => void
+  onResetSteps: () => void
+  checkedCautions: Record<number, boolean>
+  onToggleCaution: (idx: number) => void
 }
 
 export function renderSection(
   key: CardSectionKey,
   index: number,
   test: TestCard,
+  checklist: ChecklistApi,
 ) {
   const label = SECTION_LABELS[key]
   const text = test.sections[key]
@@ -75,34 +103,36 @@ export function renderSection(
   switch (key) {
     case 'purpose':
       return (
-        <SectionShell index={n} label={label} icon={<IconList />} tone="navy">
-          <p className="block-lead">{text}</p>
-        </SectionShell>
+        <CardShell index={n} label={label} icon={<IconList />}>
+          <p className="purpose-lead">{text}</p>
+        </CardShell>
       )
+
     case 'targets': {
       const items = splitList(text)
       return (
-        <SectionShell index={n} label={label} icon={<IconProbe />}>
-          <ul className="chip-row">
+        <CardShell index={n} label={label} icon={<IconProbe />}>
+          <ul className="target-chips">
             {items.map((item) => (
-              <li key={item} className="chip">
+              <li key={item} className="target-chip">
                 {item.replace(/。$/, '')}
               </li>
             ))}
           </ul>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     case 'equipment': {
       const items = splitList(text)
       return (
-        <SectionShell index={n} label={label} icon={<IconGear />}>
-          <ul className="spec-list">
+        <CardShell index={n} label={label} icon={<IconGear />}>
+          <ul className="equip-grid">
             {items.map((item) => {
               const Icon = iconForEquipment(item)
               return (
-                <li key={item} className="spec-item">
-                  <span className="spec-icon" aria-hidden="true">
+                <li key={item} className="equip-item">
+                  <span className="equip-icon" aria-hidden="true">
                     <Icon />
                   </span>
                   <span>{item.replace(/。$/, '')}</span>
@@ -110,16 +140,17 @@ export function renderSection(
               )
             })}
           </ul>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     case 'selection': {
       const items = splitList(text)
       return (
-        <SectionShell index={n} label={label} icon={<IconMeter />}>
+        <CardShell index={n} label={label} icon={<IconMeter />}>
           <ol className="rule-list">
             {items.map((item, i) => (
-              <li key={item}>
+              <li key={item} className="rule-item">
                 <span className="rule-num">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -127,88 +158,155 @@ export function renderSection(
               </li>
             ))}
           </ol>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     case 'wiring': {
       const notes = splitList(text)
       return (
-        <SectionShell index={n} label={label} icon={<IconProbe />} tone="navy">
-          <ul className="note-list note-list--wiring">
-            {notes.map((item) => (
-              <li key={item}>{item.replace(/。$/, '')}</li>
-            ))}
-          </ul>
-        </SectionShell>
+        <CardShell index={n} label={label} icon={<IconProbe />} tone="oled">
+          <div className="wiring-layout">
+            <WiringSchematic testId={test.id} />
+            <ol className="wiring-notes">
+              {notes.map((item, i) => (
+                <li key={item} className="wiring-note">
+                  <span className="wiring-note-idx">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span>{item.replace(/。$/, '')}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </CardShell>
       )
     }
+
     case 'steps': {
       const steps = splitFlow(text)
+      const doneCount = steps.filter((_, i) => checklist.checkedSteps[i]).length
       return (
-        <SectionShell index={n} label={label} icon={<IconFlow />}>
-          <ol className="flow">
-            {steps.map((step, i) => (
-              <li key={step} className="flow-step">
-                <span className="flow-num">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="flow-text">{step.replace(/。$/, '')}</span>
-                {i < steps.length - 1 ? (
-                  <span className="flow-arrow" aria-hidden="true">
-                    →
-                  </span>
-                ) : null}
-              </li>
-            ))}
+        <CardShell
+          index={n}
+          label={label}
+          icon={<IconFlow />}
+          extra={
+            <div className="check-progress">
+              <span>
+                {doneCount} / {steps.length} 完成
+              </span>
+              {doneCount > 0 ? (
+                <button
+                  type="button"
+                  className="check-reset"
+                  onClick={checklist.onResetSteps}
+                >
+                  重置
+                </button>
+              ) : null}
+            </div>
+          }
+        >
+          <ol className="step-grid">
+            {steps.map((step, i) => {
+              const done = Boolean(checklist.checkedSteps[i])
+              return (
+                <li key={step}>
+                  <button
+                    type="button"
+                    className={`step-btn${done ? ' is-done' : ''}`}
+                    aria-pressed={done}
+                    onClick={() => checklist.onToggleStep(i)}
+                  >
+                    <span className="step-check" aria-hidden="true">
+                      {done ? '✓' : String(i + 1)}
+                    </span>
+                    <span className="step-text">{step.replace(/。$/, '')}</span>
+                  </button>
+                </li>
+              )
+            })}
           </ol>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     case 'metrics': {
       const items = splitList(text)
       return (
-        <SectionShell index={n} label={label} icon={<IconMeter />} tone="navy">
-          <ul className="readout-grid">
+        <CardShell index={n} label={label} icon={<IconMeter />} tone="oled">
+          <ul className="metric-rack">
             {items.map((item) => (
-              <li key={item} className="readout">
-                <span className="readout-label">{item.replace(/。$/, '')}</span>
-                <span className="readout-bar" aria-hidden="true" />
+              <li key={item} className="metric-tile">
+                <span className="metric-name">{item.replace(/。$/, '')}</span>
+                <span className="metric-bar" aria-hidden="true" />
               </li>
             ))}
           </ul>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     case 'cautions': {
       const items = splitList(text)
+      const doneCount = items.filter(
+        (_, i) => checklist.checkedCautions[i],
+      ).length
       return (
-        <SectionShell index={n} label={label} icon={<IconWarn />} tone="warn">
-          <ul className="warn-list">
-            {items.map((item) => (
-              <li key={item}>
-                <IconWarn className="warn-bullet" />
-                <span>{item.replace(/。$/, '')}</span>
-              </li>
-            ))}
+        <CardShell
+          index={n}
+          label={label}
+          icon={<IconWarn />}
+          tone="warn"
+          extra={
+            <span className="check-progress">
+              安全确认 {doneCount}/{items.length}
+            </span>
+          }
+        >
+          <ul className="caution-list">
+            {items.map((item, i) => {
+              const done = Boolean(checklist.checkedCautions[i])
+              return (
+                <li key={item}>
+                  <button
+                    type="button"
+                    className={`caution-btn${done ? ' is-done' : ''}`}
+                    aria-pressed={done}
+                    onClick={() => checklist.onToggleCaution(i)}
+                  >
+                    <span className="caution-box" aria-hidden="true">
+                      {done ? '✓' : ''}
+                    </span>
+                    <span>{item.replace(/。$/, '')}</span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     case 'mistakes': {
       const items = splitList(text)
       return (
-        <SectionShell index={n} label={label} icon={<IconCross />}>
+        <CardShell index={n} label={label} icon={<IconCross />}>
           <ul className="mistake-list">
             {items.map((item) => (
-              <li key={item}>
-                <IconCross className="mistake-bullet" />
+              <li key={item} className="mistake-item">
+                <span className="mistake-icon" aria-hidden="true">
+                  <IconCross />
+                </span>
                 <span>{item.replace(/。$/, '')}</span>
               </li>
             ))}
           </ul>
-        </SectionShell>
+        </CardShell>
       )
     }
+
     default:
       return null
   }

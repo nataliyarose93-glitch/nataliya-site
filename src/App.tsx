@@ -1,133 +1,412 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { BrandMast } from './components/BrandMast'
-import { Colophon } from './components/Colophon'
-import { ALL, IndexBench } from './components/IndexBench'
-import { IntroStage } from './components/IntroStage'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react'
+import {
+  ALL_CATEGORY,
+  DirectoryRail,
+  OverviewGallery,
+  SearchResults,
+  stageRailItem,
+  testRailItem,
+} from './components/IndexBench'
 import { ReadingDeck } from './components/ReadingDeck'
-import { StagePage } from './components/StagePage'
-import { WorkflowBoard } from './components/WorkflowBoard'
-import { stageNumber } from './data/workflow'
-import { applyScroll, href, scrollToSection, useRoute, type Route } from './lib/route'
+import { StageSheet } from './components/StageSheet'
+import { WorkflowHome } from './components/WorkflowHome'
+import { TESTS } from './data/tests'
+import { PHASES, PHASE_BY_ID, STAGES } from './data/workflow'
+import {
+  applyScroll,
+  href,
+  replaceRoute,
+  scrollToSection,
+  useRoute,
+  type Route,
+} from './lib/route'
+import { normalizeQuery, preferredKind, searchStages, searchTests } from './lib/search'
 import './styles/lab.css'
 import './styles/workflow.css'
 
-const SITE_TITLE = 'Nataliya · 硬件工程师工作流程与测试手册'
+type ThemeMode = 'dark' | 'light'
+
+const THEME_STORAGE_KEY = 'nataliya-theme'
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark'
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark'
+}
 
 function titleOf(route: Route) {
   switch (route.view) {
     case 'stage':
       return `${route.stage.name} · 硬件工作流程 · Nataliya`
     case 'test':
-      return `${route.test.name} · 测试目录 · Nataliya`
+      return `${route.test.name} · 台架测试 · Nataliya`
+    case 'tests':
+      return '测试总览 · Nataliya'
     case 'missing':
       return '页面不存在 · Nataliya'
     default:
-      return SITE_TITLE
+      return 'Nataliya · 硬件工程师工作流程与测试工作台'
   }
 }
 
+/** Identifies the open page: section links within it keep the same key. */
 function pageKeyOf(route: Route) {
   if (route.view === 'stage') return `stage/${route.stage.id}`
   if (route.view === 'test') return `test/${route.test.id}`
   return route.view
 }
 
+const countBy = (names: string[]) => {
+  const counts = new Map<string, number>()
+  for (const n of names) counts.set(n, (counts.get(n) ?? 0) + 1)
+  return [
+    { name: ALL_CATEGORY, count: names.length },
+    ...Array.from(counts, ([name, count]) => ({ name, count })),
+  ]
+}
+
+const CATEGORIES = countBy(TESTS.map((t) => t.tag))
+const PHASE_PILLS = [
+  { name: ALL_CATEGORY, count: STAGES.length },
+  ...PHASES.map((p) => ({
+    name: p.name,
+    count: STAGES.filter((s) => s.phase === p.id).length,
+  })),
+]
+
 export default function App() {
   const { route, hash } = useRoute()
-  const [filter, setFilter] = useState(ALL)
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
+  const [category, setCategory] = useState<string>(ALL_CATEGORY)
+  const [phase, setPhase] = useState<string>(ALL_CATEGORY)
+  const [query, setQuery] = useState<string>('')
+  const [lastTestId, setLastTestId] = useState<string>(TESTS[0].id)
+  const searchRef = useRef<HTMLInputElement>(null)
+
   const page = pageKeyOf(route)
   const title = titleOf(route)
   const section = 'section' in route ? route.section : undefined
-  const lastPage = useRef(page)
+  const lastPage = useRef<string | null>(null)
+
+  if (route.view === 'test' && route.test.id !== lastTestId) setLastTestId(route.test.id)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme])
 
   useLayoutEffect(() => {
-    applyScroll(section)
-  }, [hash, section])
+    applyScroll(section, lastPage.current === page ? 'auto' : 'instant')
+  }, [hash, section, page])
 
   useEffect(() => {
     document.title = title
-    if (lastPage.current === page) return
+    const changed = lastPage.current !== null && lastPage.current !== page
     lastPage.current = page
-    document
-      .querySelector<HTMLElement>('[data-page-title]')
-      ?.focus({ preventScroll: true })
+    if (changed) {
+      document
+        .querySelector<HTMLElement>('[data-page-title]')
+        ?.focus({ preventScroll: true })
+    }
   }, [page, title])
 
-  // Re-clicking the current link fires no hashchange, so scroll explicitly.
-  const onClick = (e: MouseEvent) => {
-    const link = (e.target as Element).closest('a')
-    if (link?.hash.startsWith('#/') && link.hash === window.location.hash) {
-      scrollToSection(section, 'smooth')
-    }
+  const q = normalizeQuery(query)
+  const own = route.view === 'test' || route.view === 'tests' ? 'test' : 'stage'
+  const testsFirst = (q ? preferredKind(q, own) : own) === 'test'
+  const stageHits = useMemo(() => searchStages(q), [q])
+  const testHits = useMemo(() => searchTests(q), [q])
+
+  const shownStages = useMemo(
+    () =>
+      stageHits.filter(
+        ({ stage }) =>
+          own !== 'stage' ||
+          phase === ALL_CATEGORY ||
+          PHASE_BY_ID.get(stage.phase)?.name === phase,
+      ),
+    [stageHits, own, phase],
+  )
+  const shownTests = useMemo(
+    () =>
+      testHits.filter((t) => own !== 'test' || category === ALL_CATEGORY || t.tag === category),
+    [testHits, own, category],
+  )
+
+  // The rail lists its own kind, plus the other kind while searching.
+  const groups = useMemo(() => {
+    const stages = { title: '工作流程', items: shownStages.map(stageRailItem) }
+    const tests = { title: '台架测试', items: shownTests.map(testRailItem) }
+    if (!q) return [own === 'stage' ? stages : tests]
+    return testsFirst ? [tests, stages] : [stages, tests]
+  }, [q, own, testsFirst, shownStages, shownTests])
+
+  const inWorkbench = route.view === 'stage' || route.view === 'test'
+  const railItems = useMemo(() => groups.flatMap((g) => g.items), [groups])
+
+  // ← → on a test follow the filtered list, or the full one when it is filtered out.
+  const activeTest = route.view === 'test' ? route.test : undefined
+  const pagerTests = activeTest && shownTests.includes(activeTest) ? shownTests : TESTS
+  const testIndex = activeTest ? pagerTests.indexOf(activeTest) : -1
+  const openTest = (index: number) => {
+    window.location.hash = href.test(pagerTests[index].id)
   }
 
-  const area =
-    route.view === 'stage' || section === 'workflow'
-      ? 'workflow'
-      : route.view === 'test' || section === 'tests'
-        ? 'tests'
-        : undefined
+  const openFirstResult = () => {
+    if (!q) return
+    const first =
+      route.view === 'home' || route.view === 'missing'
+        ? testsFirst
+          ? [...testHits.map(testRailItem), ...stageHits.map(stageRailItem)][0]
+          : [...stageHits.map(stageRailItem), ...testHits.map(testRailItem)][0]
+        : railItems[0]
+    if (!first) return
+    searchRef.current?.blur()
+    window.location.hash = first.href
+  }
+
+  const onClick = (e: MouseEvent) => {
+    const link = (e.target as Element).closest('a')
+    if (!link?.hash.startsWith('#/')) return
+    // Going home means leaving the search, not seeing its results there.
+    if (link.hash === href.home || link.hash === href.workflow) setQuery('')
+    // Re-clicking the current link fires no hashchange, so scroll explicitly.
+    if (link.hash === window.location.hash) scrollToSection(section)
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const inInput =
+        target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchRef.current?.focus()
+        return
+      }
+
+      if (e.key === '/' && !inInput) {
+        e.preventDefault()
+        searchRef.current?.focus()
+        return
+      }
+
+      if (e.key === 'Escape' && target === searchRef.current) {
+        if (query) {
+          setQuery('')
+        } else {
+          searchRef.current?.blur()
+        }
+        return
+      }
+
+      if (!inInput && inWorkbench && railItems.length > 0) {
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+        if (step === 0) return
+        e.preventDefault()
+        const at = railItems.findIndex((item) => item.id === page)
+        const next =
+          at < 0 ? (step > 0 ? 0 : railItems.length - 1) : (at + step + railItems.length) % railItems.length
+        replaceRoute(railItems[next].href)
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [inWorkbench, page, query, railItems])
 
   return (
-    <div className="lab" onClick={onClick}>
-      <div className="lab-field" aria-hidden="true" />
-      <BrandMast area={area} />
-      <main className="lab-inner">
-        {route.view === 'home' ? (
-          <>
-            <IntroStage />
+    <div className="app-shell" onClick={onClick}>
+      <header className="topbar">
+        <div className="topbar-brand">
+          <a className="brand-mark" href={href.home}>
+            <span className="brand-led" aria-hidden="true" />
+            <span>Nataliya</span>
+          </a>
+          <span className="brand-sub">硬件工作流程与测试</span>
+        </div>
 
-            <section id="section-workflow" className="bench" aria-labelledby="flow-title">
-              <div className="flow-intro">
-                <h2 id="flow-title">工作流程</h2>
-                <p>
-                  八个阶段分成三段，每段以一次评审收尾。评审没通过，就回到对应阶段修改，不带着问题往下走。
-                </p>
-              </div>
-              <WorkflowBoard />
-            </section>
+        <div className="topbar-search">
+          <span className="search-icon" aria-hidden="true">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            ref={searchRef}
+            type="search"
+            className="search-input"
+            placeholder="搜索阶段、测试、公式或器件…"
+            aria-label="搜索流程阶段与测试条目"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) openFirstResult()
+            }}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="search-clear"
+              aria-label="清除搜索"
+              onClick={() => setQuery('')}
+            >
+              ESC
+            </button>
+          ) : (
+            <kbd className="search-kbd">/</kbd>
+          )}
+        </div>
 
-            <section id="section-tests" className="bench" aria-labelledby="bench-title">
-              <div className="bench-band">
-                <div className="bench-head">
-                  <p className="bench-kicker">阶段 {stageNumber('validation')} · 测试验证</p>
-                  <h2 id="bench-title" className="bench-title">
-                    测试目录
-                  </h2>
-                  <p className="bench-note">
-                    每个条目对应一类台架测试：目的、设备、接线、步骤、指标与安全注意，并注明它和哪些设计阶段有关。
-                  </p>
-                </div>
-                <a className="control control--ghost" href={href.stage('validation')}>
-                  看测试如何安排
-                </a>
-              </div>
-              <IndexBench filter={filter} onFilter={setFilter} />
-            </section>
-          </>
-        ) : null}
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
+            title={theme === 'dark' ? '切换到浅色实验室主题' : '切换到深色调度台主题'}
+            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          >
+            <span className="theme-toggle-icon" aria-hidden="true">
+              {theme === 'dark' ? (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              )}
+            </span>
+            <span className="theme-toggle-label">
+              {theme === 'dark' ? '浅色' : '深色'}
+            </span>
+          </button>
 
-        {route.view === 'stage' ? <StagePage key={route.stage.id} stage={route.stage} /> : null}
-        {route.view === 'test' ? <ReadingDeck key={route.test.id} test={route.test} /> : null}
-        {route.view === 'missing' ? (
-          <section className="missing">
-            <h1 data-page-title tabIndex={-1}>
-              没有找到这个页面
-            </h1>
-            <p>链接可能写错了，或者条目已经改名。</p>
-            <div className="stage-ctas">
-              <a className="control control--solid" href={href.workflow}>
-                查看工作流程
+          <nav className="segmented" aria-label="主导航">
+            {[
+              { label: '工作流程', to: href.home, on: route.view === 'home' || route.view === 'stage' },
+              { label: '台架工作台', to: href.test(lastTestId), on: route.view === 'test' },
+              { label: '测试总览', to: href.tests, on: route.view === 'tests' },
+            ].map(({ label, to, on }) => (
+              <a
+                key={label}
+                href={to}
+                className={`segmented-btn${on ? ' is-active' : ''}`}
+                aria-current={on ? 'page' : undefined}
+              >
+                {label}
               </a>
-              <a className="control control--ghost" href={href.tests}>
-                查看测试目录
-              </a>
-            </div>
-          </section>
-        ) : null}
+            ))}
+          </nav>
+        </div>
+      </header>
 
-        <Colophon />
-      </main>
+      {inWorkbench ? (
+        <div className="workbench">
+          <DirectoryRail
+            label={own === 'stage' ? '工作流程目录' : '测试目录'}
+            pills={own === 'stage' ? PHASE_PILLS : CATEGORIES}
+            pill={own === 'stage' ? phase : category}
+            onPill={own === 'stage' ? setPhase : setCategory}
+            groups={groups}
+            activeId={page}
+            query={q}
+          />
+          {route.view === 'stage' ? <StageSheet key={route.stage.id} stage={route.stage} /> : null}
+          {route.view === 'test' ? (
+            <ReadingDeck
+              key={route.test.id}
+              test={route.test}
+              hasPrev={testIndex > 0}
+              hasNext={testIndex < pagerTests.length - 1}
+              onPrev={() => openTest(testIndex - 1)}
+              onNext={() => openTest(testIndex + 1)}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {route.view === 'tests' ? (
+        <OverviewGallery
+          categories={CATEGORIES}
+          category={category}
+          onCategory={setCategory}
+          items={shownTests}
+          stageHits={q ? stageHits : []}
+          activeId={lastTestId}
+        />
+      ) : null}
+
+      {!inWorkbench && route.view !== 'tests' && q ? (
+        <SearchResults
+          query={query}
+          stages={stageHits}
+          tests={testHits}
+          testsFirst={testsFirst}
+        />
+      ) : null}
+      {route.view === 'home' && !q ? <WorkflowHome /> : null}
+      {route.view === 'missing' && !q ? (
+        <main className="gallery-wrap missing">
+          <h1 className="gallery-title" data-page-title tabIndex={-1}>
+            没有找到这个页面
+          </h1>
+          <p className="gallery-desc">链接可能写错了，或者条目已经改名。</p>
+          <div className="flow-ctas">
+            <a className="btn-outline btn-solid" href={href.home}>
+              查看工作流程
+            </a>
+            <a className="btn-outline" href={href.tests}>
+              查看测试总览
+            </a>
+          </div>
+        </main>
+      ) : null}
     </div>
   )
 }

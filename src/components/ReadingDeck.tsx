@@ -1,79 +1,172 @@
-import { SECTION_LABELS, SECTION_ORDER, type TestCard } from '../data/tests'
-import { stageNumber, stagesForTest } from '../data/workflow'
+import { useId, useState } from 'react'
+import {
+  SECTION_LABELS,
+  SECTION_ORDER,
+  type TestCard,
+} from '../data/tests'
+import { stageCode, stagesForTest } from '../data/workflow'
 import { href } from '../lib/route'
-import { SectionNav } from './SectionNav'
-import { renderSection } from './sectionViews'
+import { IconFlow } from './icons'
+import { testCode } from './IndexBench'
+import { ScopeScreen } from './ScopeScreen'
+import { SectionStrip } from './SectionStrip'
+import {
+  CardShell,
+  SECTION_SPAN,
+  renderSection,
+  splitFlow,
+  splitList,
+} from './sectionViews'
+import { StageArt } from './stageArt'
 import { TestArt } from './testArt'
 
-export function ReadingDeck({ test }: { test: TestCard }) {
-  return (
-    <article className="deck">
-      <nav className="crumbs" aria-label="当前位置">
-        <a href={href.workflow}>工作流程</a>
-        <a href={href.stage('validation')}>{stageNumber('validation')} 测试验证</a>
-        <span aria-current="page">{test.name}</span>
-      </nav>
+export function ReadingDeck({
+  test,
+  hasPrev,
+  hasNext,
+  onPrev,
+  onNext,
+}: {
+  test: TestCard
+  hasPrev: boolean
+  hasNext: boolean
+  onPrev: () => void
+  onNext: () => void
+}) {
+  const titleId = useId()
+  const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({})
+  const [checkedCautions, setCheckedCautions] = useState<
+    Record<number, boolean>
+  >({})
 
-      <header className="deck-hero">
-        <div className="deck-hero-copy">
-          <p className="deck-domain">{test.tag}</p>
-          <h1 className="deck-heading" data-page-title tabIndex={-1}>
-            {test.name}
-          </h1>
-          <p className="deck-summary">{test.short}</p>
-          <a className="control control--ghost" href={href.tests}>
-            返回测试目录
-          </a>
+  const code = testCode(test)
+  const equipCount = splitList(test.sections.equipment).length
+  const stepCount = splitFlow(test.sections.steps).length
+  const metricCount = splitList(test.sections.metrics).length
+
+  const toggleStep = (idx: number) =>
+    setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+
+  const toggleCaution = (idx: number) =>
+    setCheckedCautions((prev) => ({ ...prev, [idx]: !prev[idx] }))
+
+  return (
+    <main className="sheet" aria-labelledby={titleId}>
+      <header className="sheet-hero">
+        <div className="sheet-hero-main">
+          <div>
+            <div className="sheet-eyebrow">
+              <span className="code-badge">{code}</span>
+              <span className="tag-badge">{test.tag}</span>
+              <a className="tag-badge tag-badge--link" href={href.stage('validation')}>
+                {stageCode('validation')} 测试验证
+              </a>
+            </div>
+            <h1 id={titleId} className="sheet-title" data-page-title tabIndex={-1}>
+              {test.name}
+            </h1>
+            <p className="sheet-subtitle">{test.short}</p>
+          </div>
+
+          <div className="sheet-hero-bar">
+            <div className="sheet-stats">
+              <span>
+                设备 <strong>{equipCount}</strong>
+              </span>
+              <span>
+                步骤 <strong>{stepCount}</strong>
+              </span>
+              <span>
+                指标 <strong>{metricCount}</strong>
+              </span>
+            </div>
+
+            <div className="sheet-pager">
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={!hasPrev}
+                onClick={onPrev}
+              >
+                ← 上一项
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={!hasNext}
+                onClick={onNext}
+              >
+                下一项 →
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="deck-hero-art" aria-hidden="true">
-          <TestArt test={test} className="deck-art-svg" />
+
+        <div className="oled-monitor" aria-hidden="true">
+          <div className="oled-header">
+            <span>{code} · WAVEFORM</span>
+            <span className="oled-status">READY</span>
+          </div>
+          <div className="oled-body">
+            {test.id === 'double-pulse' ? (
+              <ScopeScreen />
+            ) : (
+              <TestArt test={test} className="oled-art-svg" />
+            )}
+          </div>
         </div>
       </header>
 
-      <div className="deck-layout">
-        <SectionNav
-          items={[
-            ...SECTION_ORDER.map((key) => ({
-              key,
-              label: SECTION_LABELS[key],
-              href: href.test(test.id, key),
-              caution: key === 'cautions',
-            })),
-            { key: 'stages', label: '相关阶段', href: href.test(test.id, 'stages') },
-          ]}
-        />
+      <SectionStrip
+        items={[
+          ...SECTION_ORDER.map((key) => ({
+            key,
+            label: SECTION_LABELS[key],
+            href: href.test(test.id, key),
+            warn: key === 'cautions',
+          })),
+          { key: 'stages', label: '相关阶段', href: href.test(test.id, 'stages') },
+        ]}
+      />
 
-        <div className="deck-blocks">
-          {SECTION_ORDER.map((key, i) => (
-            <div key={key} id={`section-${key}`} className="deck-anchor">
-              {renderSection(key, i, test)}
-            </div>
-          ))}
-
-          <section
-            id="section-stages"
-            className="deck-anchor upstream"
-            aria-labelledby="heading-stages"
+      <div className="sheet-grid">
+        {SECTION_ORDER.map((key, i) => (
+          <div
+            key={key}
+            id={`section-${key}`}
+            className={`card-anchor ${SECTION_SPAN[key]}`}
           >
-            <h3 id="heading-stages" className="upstream-title">
-              这项测试和哪些设计阶段有关
-            </h3>
-            <ul className="upstream-list">
+            {renderSection(key, i, test, {
+              checkedSteps,
+              onToggleStep: toggleStep,
+              onResetSteps: () => setCheckedSteps({}),
+              checkedCautions,
+              onToggleCaution: toggleCaution,
+            })}
+          </div>
+        ))}
+
+        <div id="section-stages" className="card-anchor span-12">
+          <CardShell index={SECTION_ORDER.length + 1} label="相关阶段" icon={<IconFlow />}>
+            <ul className="link-grid">
               {stagesForTest(test.id).map(({ stage, reason }) => (
                 <li key={stage.id}>
-                  <a className="upstream-link" href={href.stage(stage.id)}>
-                    <span className="upstream-name">
-                      <span>{stageNumber(stage.id)}</span>
-                      {stage.name}
+                  <a className="link-card" href={href.stage(stage.id)}>
+                    <span className="rail-thumb" aria-hidden="true">
+                      <StageArt id={stage.id} className="rail-thumb-svg" />
                     </span>
-                    <span className="upstream-why">{reason}</span>
+                    <span>
+                      <span className="rail-idx">{stageCode(stage.id)}</span>
+                      <strong>{stage.name}</strong>
+                      <span className="link-why">{reason}</span>
+                    </span>
                   </a>
                 </li>
               ))}
             </ul>
-          </section>
+          </CardShell>
         </div>
       </div>
-    </article>
+    </main>
   )
 }

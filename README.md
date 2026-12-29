@@ -26,12 +26,14 @@ npm run preview
 - `src/data/calculators.ts`: one calculator per stage
 - `src/data/tests.ts`: 10 test entries with 9 knowledge sections each
 - Every formula carries its validity condition. Do not add circuit schematics.
+- `src/lib/search.ts`: the search box covers stages (including formulas, checks and mistakes) and tests
 - Brand: Nataliya (anonymous)
 
 ## Routes
 
 Hash routes, because the host has no SPA fallback:
 
-- `#/workflow`, `#/tests`: sections of the home page
+- `#/`: workflow home; `#/workflow` scrolls to its stage board
+- `#/tests`: test gallery
 - `#/stage/<id>` and `#/stage/<id>/<section>`
 - `#/test/<id>` and `#/test/<id>/<section>`

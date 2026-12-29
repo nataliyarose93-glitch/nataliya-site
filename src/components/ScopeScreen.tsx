@@ -39,7 +39,7 @@ export function ScopeScreen() {
               </filter>
             </defs>
 
-            <rect width="720" height="420" fill="#071521" />
+            <rect width="720" height="420" fill="#050a12" />
             <rect width="720" height="420" fill="url(#graticule)" />
             {/* Major graticule cross */}
             <path

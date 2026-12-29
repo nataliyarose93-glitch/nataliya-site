@@ -233,7 +233,7 @@ export const STAGES: Stage[] = [
         lead: '用同一张表比较两到三个候选方案，不要只凭熟悉程度决定。',
         points: [
           '先看是否需要隔离，再看电压变换比、功率等级和输入范围。',
-          '起步经验：小功率隔离常用反激；LLC 适合增益范围较窄的场合；移相全桥常见于较大功率。',
+          '起步参考：约 100 W 以内的隔离电源常用反激；LLC 适合输入范围较窄、约 100 W～1 kW 的场合；移相全桥常见于 500 W 以上。界线会随输出电流、成本和效率要求移动。',
           '比较项：开关管电压与电流应力、软开关的负载范围、磁件数量、控制复杂度。',
         ],
       },
@@ -347,10 +347,10 @@ export const STAGES: Stage[] = [
         title: '开关管',
         lead: '先保证电压裕量，再用损耗和结温决定电流能力。',
         points: [
-          'Vds 峰值包含关断尖峰。工程上常要求不超过额定值的 80% 左右，具体以所用降额规范为准。',
+          'IPC-9592 等规范建议 MOSFET 工作电压不超过额定值的 80%。关断尖峰是否也按这个比例限制，要在自己的降额规范里写明。',
           '手册首页的 ID 通常按 25 °C 壳温给出，不能直接当作可用电流。',
-          '导通损耗用高温 Rds(on)。硅 MOSFET 在高结温下常升到 25 °C 时的 1.5～2.5 倍，以手册曲线为准。',
-          'SiC MOSFET 的短路耐受时间通常比 IGBT 短，保护动作时间要据此核对。',
+          '导通损耗用高温 Rds(on)。硅 MOSFET 在 150 °C 结温下约为 25 °C 时的 1.6～2.5 倍，低压沟槽型偏低，高压超结型偏高，以手册曲线为准。',
+          'SiC MOSFET 的短路耐受时间通常只有 2～3 µs，工业 IGBT 常见约 10 µs。有些型号不保证短路能力，保护动作时间要按手册核对。',
         ],
       },
       {
@@ -481,7 +481,7 @@ export const STAGES: Stage[] = [
         lead: '每颗芯片都对照手册逐脚检查，包括不用的引脚。',
         points: [
           '电源脚旁画出对应的去耦电容，不要全部堆在图纸角落。',
-          '控制器未上电或复位时，功率管必须默认关断；栅源之间放下拉电阻，常用 10 kΩ 量级。',
+          '控制器未上电或复位时，功率管必须默认关断；栅源之间放下拉电阻，常用 5～20 kΩ，再按阈值电压和上电时的 dv/dt 核对。',
           '自举供电要核对电容容量、二极管耐压和最小低侧导通时间。',
           '采样滤波的时间常数要计入保护总延时，不能只考虑滤噪声。',
         ],
@@ -961,7 +961,7 @@ export const STAGES: Stage[] = [
       {
         name: '过程能力指数',
         formula: 'C_{pk} = min( [[USL − μ||3σ]] , [[μ − LSL||3σ]] )',
-        condition: '过程稳定且数据近似正态，样本量足够。常见门槛为 1.33，具体以客户或公司要求为准。',
+        condition: '过程稳定且数据近似正态，样本量足够。成熟工序常以 1.33 为最低门槛，新工序或安全相关参数要求更高，具体以客户或公司要求为准。',
       },
       {
         name: '多工序综合直通率',
@@ -1005,10 +1005,13 @@ export const STAGES: Stage[] = [
 ]
 
 export const STAGE_BY_ID = new Map(STAGES.map((s) => [s.id as string, s]))
+export const PHASE_BY_ID = new Map(PHASES.map((p) => [p.id, p]))
 
 export function stageNumber(id: StageId): string {
   return String(STAGES.findIndex((s) => s.id === id) + 1).padStart(2, '0')
 }
+
+export const stageCode = (id: StageId) => `STAGE-${stageNumber(id)}`
 
 /** Stages that reference a test, excluding 测试验证, which references all of them. */
 export function stagesForTest(testId: string) {

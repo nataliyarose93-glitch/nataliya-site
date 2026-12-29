@@ -1,33 +1,33 @@
 import { TESTS } from '../data/tests'
-import { STAGES } from '../data/workflow'
-import { href } from '../lib/route'
-import { FlowAnalyzer } from './FlowAnalyzer'
+import { ScopeScreen } from './ScopeScreen'
 
-export function IntroStage() {
+export function IntroStage({ onBrowse }: { onBrowse: () => void }) {
   return (
-    <section className="stage" aria-labelledby="site-title">
+    <header className="stage">
       <div className="stage-copy">
-        <p className="stage-kicker">电力电子硬件工程师手册</p>
-        <h1 id="site-title" className="stage-wordmark" data-page-title tabIndex={-1}>
-          Nataliya
-        </h1>
-        <p className="stage-line">一块功率板，从需求到量产</p>
+        <p className="stage-kicker">功率 · 安规 · 台架速查</p>
+        <h1 className="stage-wordmark">Nataliya</h1>
+        <p className="stage-line">实验室台上的结构化测试速查</p>
         <p className="stage-blurb">
-          电路设计、器件选型、原理图绘制、布局、调试、测试：每个阶段要做什么、算什么、检查什么、容易错在哪里。
+          把常用功率与安规测试收成条目：为何测、测什么、用什么、怎么接、看哪些数。
         </p>
         <div className="stage-ctas">
-          <a className="control control--solid" href={href.stage(STAGES[0].id)}>
-            从第一阶段开始
-          </a>
-          <a className="control control--ghost" href={href.tests}>
-            查 {TESTS.length} 项测试
+          <button
+            type="button"
+            className="control control--solid"
+            onClick={onBrowse}
+          >
+            打开测试目录
+          </button>
+          <a className="control control--ghost" href="#bench">
+            {TESTS.length} 项测试
           </a>
         </div>
       </div>
 
       <div className="stage-visual">
-        <FlowAnalyzer />
+        <ScopeScreen />
       </div>
-    </section>
+    </header>
   )
 }

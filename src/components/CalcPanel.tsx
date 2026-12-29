@@ -37,7 +37,7 @@ export function CalcPanel({ calc }: { calc: Calculator }) {
         <h4 id={`${id}-title`} className="calc-title">
           {calc.title}
         </h4>
-        <button type="button" className="calc-reset" onClick={() => setRaw(defaultsOf(calc))}>
+        <button type="button" className="check-reset" onClick={() => setRaw(defaultsOf(calc))}>
           恢复示例值
         </button>
       </header>
