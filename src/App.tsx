@@ -64,15 +64,15 @@ function getInitialTheme(): ThemeMode {
 function titleOf(route: Route) {
   switch (route.view) {
     case 'lesson':
-      return `${route.lesson.title} · 新手教程 · Nataliya`
+      return `${route.lesson.title} · 电源教程 · Nataliya`
     case 'start':
-      return '开始前 · 新手教程 · Nataliya'
+      return '开始前 · 电源教程 · Nataliya'
     case 'glossary':
-      return '术语表 · 新手教程 · Nataliya'
+      return '术语表 · 电源教程 · Nataliya'
     case 'workflow':
-      return '硬件工作流程 · Nataliya'
+      return '开关电源设计流程 · Nataliya'
     case 'stage':
-      return `${route.stage.name} · 硬件工作流程 · Nataliya`
+      return `${route.stage.name} · 开关电源设计流程 · Nataliya`
     case 'test':
       return `${route.test.name} · 台架测试 · Nataliya`
     case 'tests':
@@ -80,7 +80,7 @@ function titleOf(route: Route) {
     case 'missing':
       return '页面不存在 · Nataliya'
     default:
-      return 'Nataliya · 硬件入门教程与工作台'
+      return 'Nataliya · 开关电源设计教程'
   }
 }
 
@@ -108,8 +108,8 @@ const KIND_OF_VIEW: Partial<Record<Route['view'], Kind>> = {
   tests: 'test',
 }
 
-const KIND_TITLES: Record<Kind, string> = { lesson: '教程', stage: '工作流程', test: '台架测试' }
-const RAIL_LABELS: Record<Kind, string> = { lesson: '课程目录', stage: '工作流程目录', test: '测试目录' }
+const KIND_TITLES: Record<Kind, string> = { lesson: '教程', stage: '设计流程', test: '台架测试' }
+const RAIL_LABELS: Record<Kind, string> = { lesson: '课程目录', stage: '设计流程目录', test: '测试目录' }
 
 const PART_PILLS = [
   { name: ALL_CATEGORY, count: LESSONS.length },
@@ -293,7 +293,7 @@ export default function App() {
             <span className="brand-led" aria-hidden="true" />
             <span>Nataliya</span>
           </a>
-          <span className="brand-sub">硬件入门教程与工作台</span>
+          <span className="brand-sub">开关电源设计教程</span>
         </div>
 
         <div className="topbar-search">
@@ -384,12 +384,12 @@ export default function App() {
           <nav className="segmented" aria-label="主导航">
             {[
               {
-                label: '新手教程',
+                label: '电源教程',
                 to: href.home,
                 on: ['home', 'lesson', 'start', 'glossary'].includes(route.view),
               },
               {
-                label: '工作流程',
+                label: '设计流程',
                 to: href.workflow,
                 on: route.view === 'workflow' || route.view === 'stage',
               },
@@ -469,7 +469,7 @@ export default function App() {
               回到教程首页
             </a>
             <a className="btn-outline" href={href.workflow}>
-              查看工作流程
+              查看设计流程
             </a>
           </div>
         </main>

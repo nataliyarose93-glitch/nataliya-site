@@ -8,6 +8,8 @@ import {
   type Lesson,
   type LessonSectionKey,
 } from '../data/course'
+import { MAINS } from '../data/safety'
+import { TESTS } from '../data/tests'
 import { STAGE_BY_ID, stageCode } from '../data/workflow'
 import { toggleLesson, useDoneLessons } from '../lib/progress'
 import { href } from '../lib/route'
@@ -21,6 +23,8 @@ import { CardShell } from './sectionViews'
 const BODIES: Record<string, Partial<Record<LessonSectionKey, ReactNode>>> = {
   'first-led': LED_LESSON,
 }
+
+const SAFETY_LESSON = 'mains-safety'
 
 const ICONS: Record<LessonSectionKey, ReactNode> = {
   figure: <IconScope />,
@@ -46,6 +50,8 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const { prev, next } = neighbours(lesson)
   const part = partOf(lesson)
   const body = BODIES[lesson.id] ?? {}
+  const mains = lesson.mains ? MAINS[lesson.mains] : undefined
+  const tests = TESTS.filter((t) => lesson.tests?.includes(t.id))
 
   return (
     <main className="sheet" aria-labelledby={titleId}>
@@ -60,14 +66,40 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
               {lesson.title}
             </h1>
             <p className="sheet-subtitle">学完你能{lesson.can}。</p>
+            {mains ? (
+              <p className="safety-banner safety-tag--never-alone">
+                <strong>{mains.label}</strong>
+                {mains.note}
+                {lesson.id === SAFETY_LESSON ? null : (
+                  <>
+                    通电前先学
+                    <a className="text-link" href={href.lesson(SAFETY_LESSON)}>
+                      市电安全
+                    </a>
+                    。
+                  </>
+                )}
+              </p>
+            ) : null}
           </div>
 
           {lesson.stages.length > 0 ? (
             <div className="lesson-stages">
-              <span>对应工作流程</span>
+              <span>对应设计流程</span>
               {lesson.stages.map((id) => (
                 <a key={id} className="tag-badge tag-badge--link" href={href.stage(id)}>
                   {stageCode(id)} {STAGE_BY_ID.get(id)?.name}
+                </a>
+              ))}
+            </div>
+          ) : null}
+
+          {tests.length > 0 ? (
+            <div className="lesson-stages">
+              <span>用这些测试检验</span>
+              {tests.map((test) => (
+                <a key={test.id} className="tag-badge tag-badge--link" href={href.test(test.id)}>
+                  {test.name}
                 </a>
               ))}
             </div>

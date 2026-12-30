@@ -62,7 +62,6 @@
   background: var(--scope-ch3);
 }
 
-.course-panel .course-panel-note,
 .course-panel .fine-print {
   font-size: 0.82rem;
   color: var(--oled-muted);
@@ -80,6 +79,24 @@
 .course-head p {
   margin: 0 0 1rem;
   font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.board-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-size: 0.9rem;
+}
+
+.board-strip span {
   color: var(--ink-secondary);
 }
 
@@ -396,6 +413,47 @@
 }
 
 /* —— Safety —— */
+.lesson-row .mains-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 600;
+  vertical-align: 0.1em;
+  color: var(--danger-ink);
+}
+
+.safety-banner .text-link {
+  color: inherit;
+}
+
+.board-fit {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.board-fit strong {
+  margin-right: 0.5rem;
+  color: var(--ink-primary);
+}
+
+.board-fit + .lesson-stages {
+  margin: 0.6rem 0;
+}
+
+.not-on-board {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
 .safety-note {
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--warn-border);
@@ -403,6 +461,20 @@
   border-radius: var(--radius-md);
   background: var(--warn-bg);
   color: var(--warn-ink);
+}
+
+.safety-note--danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--ink-primary);
+}
+
+.safety-note--danger h2 {
+  color: var(--danger-ink);
+}
+
+.safety-note--danger .text-link {
+  color: inherit;
 }
 
 .safety-note :is(h2, h4) {
@@ -443,7 +515,7 @@
   color: var(--danger-ink);
 }
 
-.safety-tag--board-only {
+.safety-tag--output-side {
   border-color: var(--warn-border);
   background: var(--warn-bg);
   color: var(--warn-ink);
@@ -465,9 +537,16 @@
   gap: 1rem;
 }
 
-.course-shell-grid .safety-note {
+.course-shell-grid > :is(.safety-note, .board-box) {
   grid-column: 1 / -1;
   line-height: 1.65;
+}
+
+.board-box {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
 }
 
 .planned-box {
@@ -480,6 +559,35 @@
   min-height: 42px;
   margin-top: 1.25rem;
   padding: 0 1.1rem;
+}
+
+.board-specs {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.board-specs div {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 0 1rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.board-specs dt {
+  color: var(--ink-secondary);
+}
+
+.board-specs dd {
+  margin: 0;
+}
+
+.board-specs .is-open {
+  color: var(--ink-secondary);
+}
+
+.glossary + h2 {
+  margin-top: 2rem;
 }
 
 .glossary {
@@ -552,6 +660,10 @@
   .lesson-row-text {
     grid-column: 2 / -1;
     grid-row: 2;
+  }
+
+  .board-specs div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   }
 
   .lesson-row-stage {

@@ -55,7 +55,7 @@ export function FlowAnalyzer() {
       onBlur={() => setHeld(false)}
     >
       <div className="oled-header">
-        <span>硬件开发流程 · {STAGES.length} CH</span>
+        <span>开关电源设计流程 · {STAGES.length} CH</span>
         <button
           type="button"
           className={`analyzer-run${running ? ' is-on' : ''}`}

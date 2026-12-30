@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { lessonCode, lessonsForTest } from '../data/course'
 import { safetyOf } from '../data/safety'
 import {
   SECTION_LABELS,
@@ -72,6 +73,20 @@ export function ReadingDeck({
               <strong>{safety.label}</strong>
               {safety.note}
             </p>
+            <p className="board-fit">
+              <strong>{safety.applies ? '示例板要做' : '示例板暂不做'}</strong>
+              {safety.reason}
+            </p>
+            {lessonsForTest(test.id).length > 0 ? (
+              <div className="lesson-stages">
+                <span>对应课程</span>
+                {lessonsForTest(test.id).map((lesson) => (
+                  <a key={lesson.id} className="tag-badge tag-badge--link" href={href.lesson(lesson.id)}>
+                    {lessonCode(lesson)} {lesson.title}
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="sheet-hero-bar">

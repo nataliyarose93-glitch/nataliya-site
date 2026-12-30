@@ -319,7 +319,7 @@ export function OverviewGallery({
         <div>
           <p className="gallery-kicker">NATALIYA · LAB BENCH INDEX</p>
           <h1 className="gallery-title" data-page-title tabIndex={-1}>
-            功率与安规测试总览
+            开关电源测试总览
           </h1>
           <p className="gallery-desc">
             共收录 {TESTS.length}{' '}
@@ -355,7 +355,7 @@ export function OverviewGallery({
           <LessonCard key={hit.lesson.id} {...hit} />
         ))}
       </ResultBlock>
-      <ResultBlock title="工作流程中的相关阶段" count={stageHits.length}>
+      <ResultBlock title="设计流程中的相关阶段" count={stageHits.length}>
         {stageHits.map((hit) => (
           <StageCard key={hit.stage.id} {...hit} />
         ))}
@@ -384,7 +384,7 @@ export function SearchResults({
       cards: lessons.map((hit) => <LessonCard key={hit.lesson.id} {...hit} />),
     },
     stage: {
-      title: '工作流程阶段',
+      title: '设计流程阶段',
       cards: stages.map((hit) => <StageCard key={hit.stage.id} {...hit} />),
     },
     test: {

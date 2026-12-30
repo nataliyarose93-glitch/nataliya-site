@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { LESSON_BY_ID, type Lesson } from '../data/course'
+import { LESSON_BY_ID, MOVED_LESSONS, type Lesson } from '../data/course'
 import { TESTS, type TestCard } from '../data/tests'
 import { STAGE_BY_ID, type Stage } from '../data/workflow'
 
@@ -61,6 +61,14 @@ export function parse(hash: string): Route {
   }
 }
 
+/** Rewrites the address of a lesson that has moved, so old links land on its successor. */
+function currentHash() {
+  const [, id, rest = ''] = window.location.hash.match(/^#\/learn\/([^/]+)(\/.*)?$/) ?? []
+  const target = id && Object.hasOwn(MOVED_LESSONS, id) ? MOVED_LESSONS[id] : undefined
+  if (target) window.history.replaceState(window.history.state, '', href.lesson(target) + rest)
+  return window.location.hash
+}
+
 /*
  * The browser restores scroll before React has rendered the previous view, so
  * back/forward would land at the wrong place. Positions are kept per history
@@ -87,13 +95,13 @@ function claimEntry(): { key: string; known: boolean } {
 
 window.history.scrollRestoration = 'manual'
 let entry = claimEntry()
-let hash = window.location.hash
+let hash = currentHash()
 
 function subscribe(notify: () => void) {
   const onHash = () => {
     positions.set(entry.key, window.scrollY)
     entry = claimEntry()
-    hash = window.location.hash
+    hash = currentHash()
     notify()
   }
   const onHide = () => {

@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { CALCULATORS } from '../data/calculators'
 import { lessonCode, lessonsForStage } from '../data/course'
+import { safetyOf } from '../data/safety'
 import { TESTS } from '../data/tests'
 import {
   LOOP,
@@ -132,6 +133,7 @@ function RelatedTests({ stage }: { stage: Stage }) {
                 <span className="rail-idx">{testCode(test)}</span>
                 <strong>{test.name}</strong>
                 <span className="link-why">{reason}</span>
+                {safetyOf(testId).applies ? null : <span className="not-on-board">示例板暂不做</span>}
               </span>
             </a>
           </li>
@@ -262,7 +264,7 @@ export function StageSheet({ stage }: { stage: Stage }) {
             </h1>
             <p className="sheet-subtitle">{stage.summary}</p>
             <div className="lesson-stages">
-              <span>新手先看</span>
+              <span>对应课程</span>
               {lessonsForStage(stage.id).map((lesson) => (
                 <a key={lesson.id} className="tag-badge tag-badge--link" href={href.lesson(lesson.id)}>
                   {lessonCode(lesson)} {lesson.title}

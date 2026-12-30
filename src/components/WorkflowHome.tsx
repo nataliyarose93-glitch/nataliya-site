@@ -5,20 +5,20 @@ import { FlowAnalyzer } from './FlowAnalyzer'
 import { StageCard, testCode } from './IndexBench'
 import { TestArt } from './testArt'
 
-/** Landing page: the hardware workflow as the storyline, with the test bench as its seventh stage. */
+/** Workflow overview: the power-supply design workflow as the storyline, with the test bench as its seventh stage. */
 export function WorkflowHome() {
   return (
     <main className="gallery-wrap flow-home">
       <header className="sheet-hero flow-hero">
         <div className="flow-hero-copy">
-          <p className="gallery-kicker">电力电子硬件工程师手册</p>
+          <p className="gallery-kicker">开关电源设计流程</p>
           <h1 className="flow-title" data-page-title tabIndex={-1}>
-            一块功率板，
+            一块开关电源板，
             <br />
-            从需求到量产
+            从规格到量产
           </h1>
           <p className="sheet-subtitle">
-            电路设计、器件选型、原理图绘制、布局、调试、测试：每个阶段要做什么、算什么、检查什么、容易错在哪里。
+            选拓扑、算功率级、设计变压器和环路、布局、调试、测试：每个阶段要做什么、算什么、检查什么、容易错在哪里。
           </p>
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.stage(STAGES[0].id)}>
@@ -34,7 +34,7 @@ export function WorkflowHome() {
 
       <section id="section-workflow" className="card-anchor flow-board" aria-labelledby="flow-title">
         <h2 id="flow-title" className="result-title">
-          工作流程 <span>{STAGES.length} 个阶段</span>
+          设计流程 <span>{STAGES.length} 个阶段</span>
         </h2>
         {PHASES.map((phase, p) => {
           const stages = STAGES.filter((s) => s.phase === phase.id)

@@ -1,6 +1,6 @@
-# Nataliya · 硬件入门教程与工作台
+# Nataliya · 开关电源设计教程
 
-Chinese SPA for **nataliya.lol** — anonymous beginner course in power-electronics hardware, linked to a workflow handbook and a bench-test catalogue.
+Chinese SPA for **nataliya.lol** — anonymous beginner course in switching power supply design, built around a 220 V flyback supply and linked to a design workflow and a bench-test catalogue.
 
 ## Stack
 
@@ -29,9 +29,12 @@ npm run preview
 ## Content
 
 - `src/data/course.ts`: course parts and lessons. Lesson numbers, counts and previous/next follow the order of `COURSE`; ids are the addresses, so keep them stable
+- `src/data/board.ts`: the example board. Values not designed yet stay empty and show as 待定
+- Moved lesson addresses go in `MOVED_LESSONS` in `course.ts`
+- Any lesson that touches the mains side sets `mains`. Do not write mains power-up steps before an independent safety review
 - A lesson section with no body in `LessonPage.tsx` shows its one-line `outline`, marked 待写
 - To add a lesson video, set `video` on the lesson: `src`, `poster` and WebVTT `captions`
-- `src/data/safety.ts`: safety label of each bench test
+- `src/data/safety.ts`: mains labels, and for each bench test its safety label and whether the example board needs it
 - `src/data/glossary.ts`: glossary terms
 - `src/data/workflow.ts`: 8 stages, review gates, cross-links to tests, failure-to-stage table
 - `src/data/calculators.ts`: one calculator per stage
