@@ -502,6 +502,10 @@
   display: block;
 }
 
+.safety-banner + .lesson-stages {
+  margin-top: 0.8rem;
+}
+
 .safety-tag--never-alone {
   border-color: var(--danger-border);
   background: var(--danger-bg);
