@@ -149,7 +149,8 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
       no: 2,
       title: '线圈电流',
       share: 2.7,
-      y: [-0.25, 2.25],
+      // Closer in once there is a limit to keep to. Only hopeless settings run off the lane.
+      y: limits ? [0.3, 1.7] : [-0.25, 2.25],
       bands: limits ? [{ from: AMPS - RIPPLE / 2, to: AMPS + RIPPLE / 2 }] : undefined,
       traces: [
         ...(before ? [{ tone: 'guide' as const, lines: [...before.on, ...before.off], dashed: true }] : []),
@@ -163,7 +164,7 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
           <>
             <path className="pwm-span" d={`M${x - 5} ${top}h10M${x - 5} ${low}h10M${x} ${top}V${low}`} />
             {before && ghost ? (
-              <text className="s-text" x={px(SPAN * 0.97)} y={py(-0.2)} textAnchor="end">虚线：{ghost.name}</text>
+              <text className="s-text" x={px(SPAN * 0.97)} y={py(limits ? 0.33 : -0.2)} textAnchor="end">虚线：{ghost.name}</text>
             ) : null}
             {limits ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + RIPPLE / 2) - 5}>起伏最多 {RIPPLE} A</text> : null}
           </>

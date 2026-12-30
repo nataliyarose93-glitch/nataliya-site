@@ -1,4 +1,4 @@
-import { memo, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { memo, useId, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useSize } from './hooks'
 import type { Playhead } from './usePlayhead'
 import './see.css'
@@ -67,6 +67,7 @@ type StillProps = Pick<Props, 'span' | 'lanes' | 'columns'> & { width: number; h
 
 /** Everything but the playhead. Redrawn only when a setting changes, not on every frame. */
 const Still = memo(function Still({ span, lanes, columns, width, height }: StillProps) {
+  const id = useId()
   const px = (t: number) => SIDE + (t / span) * (width - 2 * SIDE)
   return (
     <>
@@ -77,7 +78,10 @@ const Still = memo(function Still({ span, lanes, columns, width, height }: Still
         const py = scale(row)
         const path = (line: Point[]) => line.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t).toFixed(1)} ${py(v).toFixed(1)}`).join('')
         return (
-          <g key={row.lane.id}>
+          <g key={row.lane.id} clipPath={`url(#${id}-${row.lane.id})`}>
+            <clipPath id={`${id}-${row.lane.id}`}>
+              <rect x={0} width={width} y={row.from} height={row.to - row.from} />
+            </clipPath>
             {row.lane.bands?.map((b) => (
               <rect key={b.from} className="g-band is-goal" x={SIDE} width={width - 2 * SIDE} y={py(b.to)} height={py(b.from) - py(b.to)} />
             ))}
