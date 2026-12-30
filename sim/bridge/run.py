@@ -33,14 +33,15 @@ def spice(deck, columns):
     return [m[:, 0]] + [m[:, 2 * i + 1] for i in range(columns)]
 
 
-def bridge(ratio, dead, f):
+def bridge(ratio, dead, f, bus=400):
+    """`dead` is the time both pairs are really open: the ideal switches here open at once."""
     T = 1 / f
     lp = 1e-3
     ls = lp / ratio**2
     on = T / 2 - dead
-    guess = 400 / ratio * (1 - 2 * dead * f)
+    guess = bus / ratio * (1 - 2 * dead * f)
     deck = f"""* full bridge
-Vb bus 0 400
+Vb bus 0 {bus}
 S1 bus a g1 0 smod
 S2 a 0 g2 0 smod
 S3 bus b g2 0 smod
@@ -72,19 +73,30 @@ V2 g2 0 PULSE(0 1 {T / 2} 2n 2n {on} {T})
 .model body D(Is=1e-9 N=1 Rs=10m)
 .model rect D(Is=1e-6 N=1.3 Rs=2m)
 .options reltol=2e-3 method=gear
-.tran 10n 1.6m 1.4m 10n UIC
+.tran 10n 1.5m 1.4m 5n UIC
 .control
 run
-linearize v(out) v(ct) v(a) v(b)
+linearize v(out) v(ct) v(a) v(b) v(r) i(Lo) i(Lk)
 let vo = v(out)-v(ct)
 let vp = v(a)-v(b)
-wrdata out.txt vo vp
+let vr = v(r)-v(ct)
+wrdata out.txt vo vp vr i(Lo) i(Lk)
 quit
 .endc
 .end
 """
-    _, vo, vp = spice(deck, 2)
-    return dict(ratio=ratio, dead=dead, f=f, volts=float(vo.mean()), push=float(np.abs(vp).max()))
+    t, vo, vp, vr, il, ip = spice(deck, 5)
+    return dict(ratio=ratio, dead=dead, f=f, bus=bus, volts=float(vo.mean()), push=float(np.abs(vp).max()), **stretches(t, T, dead, vp, vr, il, ip))
+
+
+def stretches(t, T, dead, vp, vr, il, ip):
+    """Means over the middle of push, gap, push back and gap, as the game draws them. Ringing averages out."""
+    x = (t - t[0]) % T
+    on = T / 2 - dead
+    parts = [(0, on), (on, T / 2), (T / 2, T / 2 + on), (T / 2 + on, T)]
+    middle = [(x > a + 0.35 * (b - a)) & (x < b - 0.05 * (b - a)) for a, b in parts]
+    mean = lambda v: [float(v[m].mean()) for m in middle]
+    return dict(primary=mean(vp), rectified=mean(vr), amps=mean(ip), coil=[float(il.min()), float(il.max())])
 
 
 MOS = """.model mos VDMOS(Vto=3.5 Kp=30 Rd=30m Rs=5m Rg=1 Cgs=2.5n Cgdmax=1.2n Cgdmin=20p A=0.4 Cjo=600p M=0.5 Is=1e-9 Rb=20m)"""
@@ -121,6 +133,65 @@ quit
     shut = float(t[after & (vg1 > 3.5)].max() - t0)
     opens = float(t[after & (vg2 > 3.5)].min() - t0 - dead)
     return dict(rg=rg, dead=dead, amps=amps, shut=shut, opens=opens, bus_amps=float(i[after].max()))
+
+
+def mosfets(rg, dead, f, ratio=8, bus=400):
+    """The same bridge with four MOSFETs, each opening through `rg` and closing through 5 ohm."""
+    T = 1 / f
+    lp = 1e-3
+    ls = lp / ratio**2
+    on = T / 2 - dead
+    guess = bus / ratio * 0.97
+    gate = lambda n, d, s, t0: f"""Von{n} d{n} {s} PULSE(0 12 {t0} 5n 5n {on} {T})
+Rg{n} d{n} g{n} {rg}
+Rf{n} d{n} e{n} 5
+Df{n} e{n} g{n} fast"""
+    deck = f"""* full bridge with MOSFETs
+Vb s 0 {bus}
+Lstray s bus 20n
+M1 bus g1 a mos
+M2 a g2 0 mos
+M3 bus g3 b mos
+M4 b g4 0 mos
+{gate(1, 'bus', 'a', 0)}
+{gate(4, 'b', '0', 0)}
+{gate(3, 'bus', 'b', T / 2)}
+{gate(2, 'a', '0', T / 2)}
+Lp a m {lp}
+Lk m b 0.2u
+Ls1 x ct {ls}
+Ls2 ct y {ls}
+K1 Lp Ls1 1
+K2 Lp Ls2 1
+K3 Ls1 Ls2 1
+D5 x r rect
+D6 y r rect
+Rs1 x ct 200
+Rs2 y ct 200
+Lo r out 10u IC=62
+Co out ct 200u IC={guess}
+Rl out ct 0.768
+Rref ct 0 1meg
+.model rect D(Is=1e-6 N=1.3 Rs=2m)
+.model fast D(Is=1e-9 N=1 Rs=0.1)
+{MOS}
+.options reltol=2e-3 method=gear
+.tran 2n 0.9m 0.8m 2n UIC
+.control
+run
+linearize v(out) v(ct) v(a) v(b) v(g1) v(g2) v(g3) v(g4) i(Lstray)
+let vo = v(out)-v(ct)
+let vp = v(a)-v(b)
+let g1 = v(g1)-v(a)
+wrdata out.txt vo vp g1 v(g2) i(Lstray)
+quit
+.endc
+.end
+"""
+    t, vo, vp, g1, g2, i = spice(deck, 5)
+    # How long each push really lasts, by the time the transformer sees more than half the bus.
+    push = float((np.abs(vp) > bus / 2).mean() * T / 2)
+    return dict(rg=rg, dead=dead, f=f, ratio=ratio, bus=bus, volts=float(vo.mean()), push=push, bus_amps=float(i.max()))
 
 
 if __name__ == "__main__":
