@@ -69,6 +69,8 @@ function Fly({ step, nextStep, win, fail, live, misses, flights, henries, hint, 
           return fail({ title: s.end === 'high' ? '电流太大，保险丝断了' : '电流断了，气球掉下来了', hint: hint(s.end === 'high', step) })
         if (step === flights.length - 1) return win(note(s.on / s.flown))
         Object.assign(s, { t: 0, amps: 0, trail: [[0, 0]], bad: 0, on: 0, flown: 0, end: '', after: 0 })
+        // Still holding from the last flight must not launch the next one before the coil is chosen.
+        setDown(false)
         return nextStep()
       }
       if (s.t === 0 && !down) return
@@ -96,7 +98,7 @@ function Fly({ step, nextStep, win, fail, live, misses, flights, henries, hint, 
       const at = e.target instanceof HTMLElement ? e.target.closest('button, a, summary, input[type=text], input[type=search]') : null
       if (at && at !== button.current) return
       e.preventDefault()
-      setDown(e.type === 'keydown')
+      if (!e.repeat) setDown(e.type === 'keydown')
     }
     const up = () => setDown(false)
     window.addEventListener('keydown', key)
