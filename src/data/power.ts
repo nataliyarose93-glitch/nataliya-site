@@ -159,7 +159,7 @@ export function mainsNote({ mains, inputAmps }: Plan) {
 export function gistOf({ topology, modules, phases, mains }: Plan) {
   if (mains === 'three') return '三台一样的模块，各接在一根相线和零线之间，每台还是 220 V，输出并在一起。'
   if (modules === 2) return '两台一样的模块并在一起，各出一半力。'
-  if (topology === 'flyback') return '一只开关加一个变压器就够，零件最少。'
+  if (topology === 'flyback') return '功率小，隔离这一步用一只开关和一个变压器就够，零件最少。'
   if (topology === 'half') return '两只开关轮流推，变压器不用先存能量。'
   if (phases === 1) return '四只开关轮流推，每只的电流只有两只时的一半。'
   return 'PFC 分成两路，错开时间干活，每路只管一半。'
