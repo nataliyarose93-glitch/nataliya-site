@@ -82,10 +82,10 @@ A switch, a 120 µH coil and a diode on three spots around one node, 24 Ω load,
 | Quantity | Largest error against ngspice |
 |---|---|
 | What each arrangement does, and which way the current runs in it | all the same |
-| Output voltage | 0.07 V in a buck, 0.7 % in a boost, 0.05 V when it goes negative |
-| Average coil current | 0.05 A |
-| Voltage of the middle point through the cycle | 0.09 V |
-| Coil current through the cycle | 0.02 A |
+| Output voltage | 0.05 V in a buck, 0.1 % in a boost, 0.03 V when it goes negative |
+| Average coil current | 0.01 A |
+| Voltage of the middle point through the cycle | 0.07 V |
+| Coil current through the cycle | 0.01 A |
 | Current into the capacitor through the cycle | 0.01 A |
 | Connections in the drawing | the same as the netlist, tested |
 

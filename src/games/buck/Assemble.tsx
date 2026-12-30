@@ -27,7 +27,7 @@ const JOBS: Job[] = [
   },
   {
     want: 'inverting', start: { in: 'valve', out: 'switch', low: 'coil' }, locked: ['low'], flip: true,
-    range: [-17, 17], amps: [0, 1.6],
+    range: [-17, 20], amps: [0, 1.6],
     why: '开关通，线圈存能；开关一断，线圈从输出那边抽电流，把输出拉到 0 V 下面。',
   },
 ]
@@ -118,7 +118,6 @@ export function Assemble({ step, nextStep, win, fail, live, misses, kept }: Roun
         amps={job.amps}
         ghost={phase === 'edit' && step > 0 ? GHOSTS[step - 1] : undefined}
         bang={bang}
-        mood={bang ? 'dead' : undefined}
         locked={locked}
         onSwap={phase === 'edit' ? (a, b) => setCode(codeOf({ ...parts, [a]: parts[b], [b]: parts[a] })) : undefined}
       />

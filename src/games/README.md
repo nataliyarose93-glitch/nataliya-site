@@ -23,11 +23,11 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
-| `kit/usePlayhead.ts` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held |
+| `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
-| `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
+| `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
 
@@ -47,5 +47,7 @@ What a copy also has to do:
 - Say on the loss card what the mistake does to a real supply.
 - Say on the page what the drawing leaves out, not only in `sim/README.md`.
 - Check that the takeaway holds for the circuit it is carried over to.
+- Size the dots for the currents of that level, with one rule for all branches, so that more current never looks like less. `dotSize` in `buck/board.ts` covers 0 to 19 A.
+- Check that the setting that solved the last round does not solve the new conditions as well.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

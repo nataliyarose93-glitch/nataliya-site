@@ -159,14 +159,15 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
   const floats = Math.round(boat * 10) / 10
   const swim = still || !powered ? 0 : Math.round(time * 12) / 12
   const rig = powered && kind ? RIGS[kind] : 'dive'
-  const face = mood ?? (powered && kind && inside(out, target) ? 'happy' : powered && kind ? 'worried' : 'sleepy')
+  const face: Mood = bang ? 'dead' : mood ?? (powered && kind && inside(out, target) ? 'happy' : powered && kind ? 'worried' : 'sleepy')
 
   // Closer in for ordinary settings. The dashed picture shrinks along, so the two stay comparable.
   const roof = powered && kind === 'boost' ? Math.max(range[1], 1.08 * nodeVolts(kind, vin, duty, false)) : range[1]
   const crest = powered && kind ? Math.max(amps[1], 1.05 * coilAmpsAt(kind, vin, duty, duty * PERIOD)) : amps[1]
+  const fresh = !powered && ghost !== undefined && ghost.vin !== vin
   const lanes = useMemo(
-    () => lanesOf({ waves, old, vin, target, range: [range[0], roof], amps: [amps[0], crest] }),
-    [waves, old, vin, target, range, roof, amps, crest],
+    () => lanesOf({ fresh, waves, old, vin, target, range: [range[0], roof], amps: [amps[0], crest] }),
+    [fresh, waves, old, vin, target, range, roof, amps, crest],
   )
   const text = noteOf(setting, kind)
   const label: Record<string, ReactNode> = powered && notes && kind && !drawing ? text : !powered && ghost ? { node: ghost.name } : {}
@@ -216,7 +217,7 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
               x={px(SPAN) - 22}
               y={py('out', Math.max(range[0], Math.min(roof, floats)))}
               rig={rig}
-              mood={bang ? 'dead' : face}
+              mood={face}
               turn={swim}
               size={0.4}
               smoke={bang !== undefined}
@@ -242,9 +243,12 @@ function noteOf({ vin, duty }: Setting, kind?: Kind): Record<string, ReactNode> 
   }
 }
 
-type LaneProps = { waves?: Waves; old?: Waves; vin: number; target: Target; range: [number, number]; amps: [number, number] }
+type LaneProps = {
+  /** The waves are those of another input. */
+  fresh: boolean
+  waves?: Waves; old?: Waves; vin: number; target: Target; range: [number, number]; amps: [number, number] }
 
-function lanesOf({ waves, old, vin, target, range, amps }: LaneProps): Lane[] {
+function lanesOf({ fresh, waves, old, vin, target, range, amps }: LaneProps): Lane[] {
   const traces = (key: 'node' | 'coil'): Lane['traces'] => [
     ...(old ? [{ tone: 'guide' as const, lines: [...old[key].on, ...old[key].off], dashed: true }] : []),
     ...(waves ? [
@@ -263,7 +267,7 @@ function lanesOf({ waves, old, vin, target, range, amps }: LaneProps): Lane[] {
       draw: (px, py) => (
         <>
           <path className="buck-level" d={`M${px(0)} ${py(vin)}H${px(SPAN)}`} />
-          <text className="s-text" x={px(SPAN) - 2} y={py(vin) - 4} textAnchor="end">输入</text>
+          <text className="s-text" x={px(SPAN) - 2} y={py(vin) - 4} textAnchor="end">{fresh ? '新的输入' : '输入'}</text>
         </>
       ),
     },
@@ -287,7 +291,7 @@ function lanesOf({ waves, old, vin, target, range, amps }: LaneProps): Lane[] {
             </>
           ) : null}
           {waves ? <path className="buck-out" d={waves.out.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t)} ${py(v)}`).join('')} /> : null}
-          <text className="s-text" x={px(0) + 4} y={py(vin) + (target.volts > vin || target.volts < 0 ? 13 : -4)}>海面：输入 {vin} V</text>
+          <text className="s-text" x={px(0) + 4} y={py(vin) + (target.volts > vin || target.volts < 0 ? 13 : -4)}>海面：{fresh ? '新的输入' : '输入'} {vin} V</text>
           <text className="s-text is-limit" x={px(SPAN) - 48} y={target.volts > 0 ? py(target.from) + 13 : py(target.to) - 4} textAnchor="end">
             本例 {`${target.from} 到 ${target.to}`.replaceAll('-', '−')} V
           </text>

@@ -55,9 +55,9 @@ for (const p of ref.points)
   test(`${p.kind} from ${p.vin} V at duty ${p.duty} matches ngspice`, () => {
     assert.ok(p.lowest > 0, 'coil current never stops')
     const volts = outputVolts(p.kind, p.vin, p.duty)
-    assert.ok(Math.abs(volts - p.volts) < 0.12 + 0.005 * Math.abs(p.volts), `got ${volts} V, ngspice ${p.volts} V`)
+    assert.ok(Math.abs(volts - p.volts) < 0.06 + 0.001 * Math.abs(p.volts), `got ${volts} V, ngspice ${p.volts} V`)
     const amps = coilAmps(p.kind, p.vin, p.duty)
-    assert.ok(Math.abs(amps - p.coil) < 0.02 + 0.01 * p.coil, `got ${amps} A, ngspice ${p.coil} A`)
+    assert.ok(Math.abs(amps - p.coil) < 0.01 + 0.002 * p.coil, `got ${amps} A, ngspice ${p.coil} A`)
   })
 
 /* —— The waveforms —— */
@@ -72,12 +72,12 @@ for (const { kind, vin, duty, samples } of ref.waves)
       const on = isOn(t, duty)
       const volts = outputVolts(kind, vin, duty)
       const coil = coilAmpsAt(kind, vin, duty, t)
-      near(nodeVolts(kind, vin, duty, on), s.node, 0.15, `node at ${s.phase}`)
-      near(coil, s.coil, 0.02 + 0.01 * s.coil, `coil at ${s.phase}`)
+      near(nodeVolts(kind, vin, duty, on), s.node, 0.1, `node at ${s.phase}`)
+      near(coil, s.coil, 0.01, `coil at ${s.phase}`)
       const flow = flowOf(LAYOUT_OF[kind], kind === 'inverting')
       const amps = currentsOf(on ? flow.on : flow.off, coil, volts)
-      for (const arm of SPOTS) near(amps[arm], s[arm], 0.05, `${arm} at ${s.phase}`)
-      near(amps.capacitor, s.out - s.volts / LOAD_OHMS, 0.05, `capacitor at ${s.phase}`)
+      for (const arm of SPOTS) near(amps[arm], s[arm], 0.01, `${arm} at ${s.phase}`)
+      near(amps.capacitor, s.out - s.volts / LOAD_OHMS, 0.01, `capacitor at ${s.phase}`)
     }
   })
 

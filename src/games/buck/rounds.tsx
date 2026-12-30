@@ -172,7 +172,7 @@ const BEFORE = WAYS.map(({ kind }) => {
   return { ...setOf(kind, vin, duty), name: `上次输入 ${vin} V，接通 ${pct(duty)}` }
 })
 const RUN = SLOW * 1.2
-const RANGE: [number, number] = [-3, 34]
+const RANGES: [number, number][] = [[-2, 23], [-3, 31]]
 const AMPS: [number, number][] = [[0, 0.8], [0, 4]]
 
 export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundProps) {
@@ -208,7 +208,7 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
         live={live}
         powered={powered}
         target={WANTED}
-        range={RANGE}
+        range={RANGES[way]}
         amps={AMPS[way]}
         ghost={powered ? undefined : BEFORE[way]}
         bang={powered && out > RATED ? 'capacitor' : undefined}
