@@ -51,6 +51,8 @@ export function PhotoHunt({ step, nextStep, win, fail, live, misses, kept }: Rou
       })
     }
     const shot = film[s.taken]
+    // The clock can tick once more after the win.
+    if (!shot) return
     const target = where(shot, s.time)
     s.waited += dt
     const wrong = drive.kind === 'buck' ? target > BATTERY : target < BATTERY

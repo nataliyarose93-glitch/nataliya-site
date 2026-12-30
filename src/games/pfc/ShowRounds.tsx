@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Dock, Stage, type RoundProps } from '../kit/Game'
-import { useKept, useReducedMotion, useSim, useSize } from '../kit/hooks'
+import { useReducedMotion, useSim, useSize } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { Bulbs, Singer } from './art'
 import { BEAT, BUS, busVolts, MAINS, MAINS_PEAK, SOCKET } from './physics'
@@ -64,8 +64,10 @@ function songAt(plan: Plan, beat: number) {
 
 const kw = (watts: number) => `${(watts / 1000).toFixed(1)} kW`
 
-function Show({ plans, step, nextStep, win, fail, live, misses, kept }: RoundProps & { plans: Plan[] }) {
-  const [amps, setAmps] = useKept(kept, 'amps', 5)
+function Show({ plans, step, nextStep, win, fail, live, misses }: RoundProps & { plans: Plan[] }) {
+  /** Every try starts in balance, or a bad setting would end the next one at once. */
+  const balanced = Math.round((plans[step].songs[0].watts / MAINS) * 2) / 2
+  const [amps, setAmps] = useState(balanced)
   const [dark, setDark] = useState(false)
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const still = useReducedMotion()
@@ -80,7 +82,7 @@ function Show({ plans, step, nextStep, win, fail, live, misses, kept }: RoundPro
       beat: 0,
       volts: BUS,
       /** What the current loop follows now: the setting at the last zero crossing. */
-      amps: kept.get('amps') ?? 5,
+      amps: balanced,
       mains: MAINS,
       trail: [] as [number, number][],
       fed: [] as [number, number][],
@@ -202,7 +204,7 @@ function Show({ plans, step, nextStep, win, fail, live, misses, kept }: RoundPro
               </text>
             </svg>
           ) : null}
-          <em className="hazard-tag pfc-tag">高压母线</em>
+          <em className="hazard-tag pfc-tag" style={{ top: y(330) - 11 }}>高压母线</em>
         </div>
       </Stage>
       <Dock>

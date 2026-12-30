@@ -8,7 +8,7 @@ const ROUNDS: Round[] = [
   {
     id: 'shape',
     name: '捏波形',
-    goals: ['点亮舞台：要 3 kW，插座最多给 16 A', '还是 3 kW，把电流捏得和虚线一样'],
+    goals: ['点亮舞台：3 kW，插座限 16 A', '还是 3 kW，把电流捏得和虚线一样'],
     View: ShapeTheCurrent,
     won: {
       title: '同样的功率，更小的电流',
@@ -19,7 +19,7 @@ const ROUNDS: Round[] = [
   {
     id: 'show',
     name: '开演',
-    goals: ['试音：橙线和方块一样高，歌手就站稳', '正式演出：看好下一首，提前调'],
+    goals: ['试音：橙线对齐方块，歌手就站稳', '正式演出：看好下一首，提前调'],
     View: PlayTheShow,
     won: {
       title: '全场大合唱，灯没闪一下',

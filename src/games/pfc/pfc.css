@@ -199,7 +199,6 @@
 
 .pfc-tag {
   position: absolute;
-  top: 34px;
   left: 8px;
 }
 
@@ -227,9 +226,5 @@
   .pfc-meters .g-meter-head {
     flex-wrap: wrap;
     gap: 0 0.4rem;
-  }
-
-  .pfc-tag {
-    top: 30px;
   }
 }

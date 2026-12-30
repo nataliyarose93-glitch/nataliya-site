@@ -15,23 +15,32 @@ type Props = {
 export function Columns({ values, onChange, max, step }: Props) {
   const pad = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(Math.floor(values.length / 2) - 1)
-  const last = useRef<{ index: number; value: number } | null>(null)
+  const last = useRef<{ x: number; y: number; index: number; done: boolean } | null>(null)
 
   const set = (index: number, value: number) =>
     onChange(index, Math.max(0, Math.min(max, Math.round(value / step) * step)))
 
+  /**
+   * A column takes the height of the stroke at its middle. Taking the height where the stroke leaves
+   * would skew every hump to one side. Moving up or down inside a column always sets it.
+   */
   const paint = (e: PointerEvent) => {
     const box = pad.current!.getBoundingClientRect()
-    const index = Math.max(0, Math.min(values.length - 1, Math.floor(((e.clientX - box.left) / box.width) * values.length)))
-    const value = (1 - (e.clientY - box.top) / box.height) * max
-    // A fast stroke skips columns, so fill in the ones between two events.
-    const from = last.current ?? { index, value }
-    const span = Math.abs(index - from.index)
-    for (let k = span > 0 ? 1 : 0; k <= span; k++) {
-      const share = span ? k / span : 1
-      set(from.index + Math.sign(index - from.index) * k, from.value + (value - from.value) * share)
+    const wide = box.width / values.length
+    const x = Math.max(0, Math.min(box.width - 1, e.clientX - box.left))
+    const y = e.clientY - box.top
+    const index = Math.floor(x / wide)
+    const height = (y: number) => (1 - y / box.height) * max
+    const from = last.current ?? { x, y, index, done: false }
+    let done = from.index === index && from.done
+    for (let i = Math.min(from.index, index); i <= Math.max(from.index, index); i++) {
+      const middle = (i + 0.5) * wide
+      if ((from.x - middle) * (x - middle) > 0 || from.x === x) continue
+      set(i, height(from.y + ((y - from.y) * (middle - from.x)) / (x - from.x)))
+      if (i === index) done = true
     }
-    last.current = { index, value }
+    if (!done || Math.abs(y - from.y) > Math.abs(x - from.x)) set(index, height(y))
+    last.current = { x, y, index, done }
     setAt(index)
   }
 
