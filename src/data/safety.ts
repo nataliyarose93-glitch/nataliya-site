@@ -8,7 +8,7 @@ export const HAZARDS: Record<HazardLevel, { label: string; note: string }> = {
   },
   bench: {
     label: '高压 · 只讲流程，不要照做',
-    note: '这一课讲工程师怎么做，不是给你照着操作的步骤。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
+    note: '这里讲工程师怎么做，不是给你照着操作的步骤。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
   },
 }
 

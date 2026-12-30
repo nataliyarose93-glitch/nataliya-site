@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { CALCULATORS } from '../data/calculators'
 import { lessonCode, lessonsForStage } from '../data/course'
+import { HAZARDS } from '../data/safety'
 import { TESTS } from '../data/tests'
 import {
   LOOP,
@@ -261,6 +262,12 @@ export function StageSheet({ stage }: { stage: Stage }) {
               {stage.name}
             </h1>
             <p className="sheet-subtitle">{stage.summary}</p>
+            {lessonsForStage(stage.id).some((lesson) => lesson.hazard === 'bench') ? (
+              <p className="safety-banner safety-tag--never-alone">
+                <strong>{HAZARDS.bench.label}</strong>
+                {HAZARDS.bench.note}
+              </p>
+            ) : null}
             <div className="lesson-stages">
               <span>对应课程</span>
               {lessonsForStage(stage.id).map((lesson) => (
