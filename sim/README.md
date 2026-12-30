@@ -179,7 +179,7 @@ What the game leaves out:
 - Dead time counts from the moment a switch really is off. A real switch needs time to turn off first.
 - Switch capacitance that changes with voltage, ringing at the rectifier, a clamp or a blocking capacitor, and drift of the core to one side.
 - The 12 ns of room on both sides of the dead time is a game value, and so is the speed at which a hard-switched leg heats up.
-- Slow motion: one period is 10 µs and lasts about 3 s. In round 2 the dead time is drawn about four times too long.
+- Slow motion: one period is 10 µs and lasts about 3 s. In round 2 the dead time is drawn about three times too long.
 
 ## power-stage
 
