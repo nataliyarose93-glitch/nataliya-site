@@ -1,3 +1,4 @@
+import { BUCK } from './buck'
 import { CAPACITOR } from './capacitor'
 import { FIRST_LED } from './firstLed'
 import { HOW_SMPS_WORKS } from './howSmpsWorks'
@@ -12,6 +13,7 @@ export const LEVELS: Record<string, LevelContent> = {
   capacitor: CAPACITOR,
   inductor: INDUCTOR,
   'mosfet-pwm': MOSFET_PWM,
+  buck: BUCK,
 }
 
 export const hasGame = (id: string) => LEVELS[id]?.Game !== undefined

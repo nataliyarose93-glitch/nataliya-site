@@ -8,7 +8,7 @@ export type Net = 'plus' | 'x' | 'out' | '0'
 export type Point = [number, number]
 
 export const BOARD = { width: 390, height: 224 }
-export const TILE = { width: 68, height: 56 }
+export const TILE = { width: 68, height: 62 }
 
 const TOP = 62
 const LOW = 200

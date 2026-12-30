@@ -184,13 +184,13 @@ export const COURSE: CoursePart[] = [
         stages: ['circuit-design'],
         block: 'pfc',
         game: {
-          mission: '先降压，再升压，都要追上目标',
+          mission: '同样三个零件，先潜到海里，再飞上天',
           teaches: ['connection'],
           rounds: [
-            { param: 'duty', task: '用 Buck 把电压降到目标' },
-            { param: 'connection', task: '改接成 Boost，再把电压升上去' },
+            { param: 'connection', task: '给三个零件换位置，先把电压降下去，再升上来' },
+            { param: 'duty', task: '输入一直在变，选好接法，再把输出稳住' },
           ],
-          win: '两种接法都稳在目标范围内',
+          win: '输入比目标高或低，输出都稳得住',
           fail: 'Boost 的占空比推得太高，输出电压一路冲上去',
         },
         outline: {
