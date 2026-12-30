@@ -53,7 +53,7 @@ export const CALCULATORS: Record<StageId, Calculator> = {
         alert: tmax <= tamb ? '热点温度上限必须高于环境温度。' : undefined,
       }
     },
-    note: '热阻按“全部损耗集中于一个热源”计算，适合判断散热方案是否可行，不能代替逐器件的热计算。',
+    note: '热阻按“全部损耗集中于一个热源”计算，适合判断散热方案是否可行，不能代替逐器件的热计算。输入是交流时，电压填有效值，算出的电流还要再除以功率因数。',
   },
   'circuit-design': {
     title: 'Buck 功率级',
@@ -167,12 +167,12 @@ export const CALCULATORS: Record<StageId, Calculator> = {
         alert: peak > vrated ? '估算峰值已超过器件额定电压。' : undefined,
       }
     },
-    note: '一阶估算，用于比较布局方案，不能代替实测。提醒线按额定电压的 80% 设置，实际以所用降额规范为准。',
+    note: '一阶估算，用于比较布局方案，不能代替实测。默认值是 48 V 低压示例；算约 400 V 的母线时，母线电压和器件额定值要一起改。提醒线按额定电压的 80% 设置，实际以所用降额规范为准。',
   },
   'bring-up': {
     title: '母线放电时间',
     fields: [
-      { key: 'c', label: '母线电容', unit: 'µF', value: 470, min: 0.1, max: 100000, step: 0.1 },
+      { key: 'c', label: '母线电容', unit: 'µF', value: 2000, min: 0.1, max: 100000, step: 0.1 },
       { key: 'v0', label: '初始电压', unit: 'V', value: 400, min: 1, max: 1500, step: 1 },
       { key: 'r', label: '放电电阻', unit: 'kΩ', value: 47, min: 0.01, max: 10000, step: 0.01 },
       { key: 'vs', label: '目标电压', unit: 'V', value: 60, min: 1, max: 1000, step: 1 },
@@ -185,7 +185,7 @@ export const CALCULATORS: Record<StageId, Calculator> = {
       ],
       alert: vs >= v0 ? '目标电压应低于初始电压。' : undefined,
     }),
-    note: '默认目标 60 V 仅为示例，安全电压以适用标准为准。计算结果不能代替测量，触碰前必须用仪表确认已放电。',
+    note: '默认目标 60 V 仅为示例，安全电压以适用标准为准。计算结果不能代替测量，触碰前必须用仪表确认已放电。电容按正公差取值；放电电阻可能开路，电解电容放电后电压还会回升，动手前要再测一次。',
   },
   validation: {
     title: '测量链上升时间',

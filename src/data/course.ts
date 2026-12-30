@@ -369,11 +369,11 @@ export const COURSE: CoursePart[] = [
             { param: 'slot', task: '地方不够了，就在中间开一条槽' },
           ],
           win: '最短的电气间隙和爬电距离都达标，板子也没有变大',
-          fail: '一根走线悄悄靠近边界，整块板都不合格',
+          fail: '一根走线悄悄靠近边界，绝缘不够，输出一侧可能带上市电，整块板都不合格',
         },
         outline: {
           found: '电气间隙走空气，爬电距离沿表面，两个都要够',
-          example: '按工作电压、污染等级和材料，从标准表格里查爬电距离',
+          example: '按工作电压、污染等级和材料，从标准表格里查爬电距离；电气间隙还要按适用标准规定的海拔修正',
           mistakes: '变压器和光耦够远，板上的走线却靠得太近',
         },
       },
@@ -815,7 +815,7 @@ export const COURSE: CoursePart[] = [
             { param: 'gateResistor', task: '改开关速度，再读一次损耗' },
           ],
           win: '在目标电流下，读准开通和关断损耗',
-          fail: '脉冲太宽，电感饱和，读数作废',
+          fail: '脉冲太宽，电感饱和，电流猛冲，管子可能炸裂，读数也作废',
         },
         outline: {
           found: '第一个脉冲结束时看关断，第二个脉冲开始时看开通',
@@ -835,10 +835,10 @@ export const COURSE: CoursePart[] = [
           rounds: [
             { param: 'currentLimit', task: '先定限流值，减小出错时的损坏；它挡不住电容放电' },
             { param: 'busVoltage', task: 'PFC 和 LLC 分开调，读数对了才升母线电压' },
-            { param: 'deadTime', task: '波形不对，停下来，回去改死区' },
+            { param: 'deadTime', task: '波形不对，先断电停下，再回去改死区' },
           ],
           win: '每一步都有证据才往下走，并找出藏着的故障',
-          fail: '跳过一步直接加高压，一个小错毁掉整个功率级',
+          fail: '跳过一步直接加高压，一个小错毁掉整个功率级，还可能伤到人',
         },
         outline: {
           found: '先辅助电源，再驱动，再分开调 PFC 和 LLC，最后才联调到额定电压',
@@ -867,7 +867,7 @@ export const COURSE: CoursePart[] = [
           teaches: ['loadPoint'],
           rounds: [
             { param: 'loadPoint', task: '选负载点，测出效率曲线' },
-            { param: 'probeSetup', task: '换测量接法，把假的纹波去掉' },
+            { param: 'probeSetup', task: '在输出侧换测量接法，把假的纹波去掉' },
             { param: 'inputVoltage', task: '再换输入电压，补齐最差的情况' },
           ],
           win: '每个读数都写明条件，误差小到可以下结论',
@@ -883,6 +883,7 @@ export const COURSE: CoursePart[] = [
         id: 'review',
         title: '整机验收',
         stages: ['production'],
+        hazard: 'bench',
         block: 'bench',
         game: {
           mission: `把整台 ${EXAMPLE.power} 电源送上验收台，逐项过关`,
