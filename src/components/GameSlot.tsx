@@ -5,6 +5,7 @@ import { LEVELS } from '../levels'
 import type { Stars } from '../levels/types'
 import { recordStars } from '../lib/progress'
 import { href } from '../lib/route'
+import { GameGuard } from './GameGuard'
 import { LessonArt } from './lessonArt'
 import { StarRow } from './LevelMarks'
 
@@ -25,11 +26,14 @@ export function GameSlot({ lesson }: { lesson: Lesson }) {
     setAttempt(attempt + 1)
   }
 
+  const loading = <p className="game-loading">正在打开小游戏…</p>
   return (
     <div className="game-slot">
-      <Suspense fallback={<p className="game-loading">正在打开小游戏…</p>}>
-        <Game key={attempt} onComplete={onComplete} />
-      </Suspense>
+      <GameGuard loading={loading}>
+        <Suspense fallback={loading}>
+          <Game key={attempt} onComplete={onComplete} />
+        </Suspense>
+      </GameGuard>
       <div className="game-result" role="status">
         {won ? (
           <>
