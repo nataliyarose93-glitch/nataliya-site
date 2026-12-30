@@ -1,0 +1,66 @@
+.tram-live {
+  fill: #ffc62e;
+  stroke: #b67f00;
+  stroke-width: 1.5;
+}
+
+.tram-dead {
+  fill: var(--g-surface);
+  stroke: var(--g-guide);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.tram-face {
+  stroke-width: 2.6;
+}
+
+.tram-label,
+.tram-note {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.tram-note.is-quiet {
+  font-weight: 600;
+  fill: var(--g-ink-2);
+}
+
+.tram-note.is-warn,
+.tram-note.is-second {
+  fill: var(--g-second);
+}
+
+.tram-note.is-ok {
+  fill: var(--g-ok);
+}
+
+.tram-dangers {
+  fill: var(--g-warn-fill);
+  opacity: 0.22;
+}
+
+.tram-gap {
+  fill: var(--g-guide);
+  opacity: 0.16;
+}
+
+.tram-limit {
+  stroke: var(--g-second);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.tram-can.is-lost {
+  transform: translate(-46px, 40px) rotate(-110deg);
+  transition: transform 0.5s ease-in;
+}
+
+.tram-split {
+  stroke: var(--g-tint-border);
+  stroke-width: 1.5;
+}

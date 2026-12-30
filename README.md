@@ -41,6 +41,8 @@ npm run preview
 1. Write a component that takes `GameProps` from `src/levels/types.ts` and calls `onComplete({ stars })` with 1, 2 or 3 when the player wins
 2. Register it in `src/levels/index.ts`: `'how-smps-works': { Game: lazy(() => import('./HowSmpsWorks')) }`. The same entry takes the written text: `found`, `example`, `mistakes`
 
+For the shared kit and the rules for rounds, see `src/games/README.md`. `npm test` checks game physics against the ngspice runs in `sim/`.
+
 The page keeps the best stars, shows the result bar and mounts the game again for a replay. Show a parameter's effect first, then its name and unit; leave formulas to `example`. A failed round must never suggest that a real mistake at 400 V is harmless.
 
 - `src/data/safety.ts`: high-voltage labels, and for each bench test its safety label and its use on the example design
