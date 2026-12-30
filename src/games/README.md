@@ -16,13 +16,13 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 
 | File | What it does |
 |---|---|
-| `kit/Game.tsx` | `Game` runs the rounds: goal line, steps, fail card, stars, discovery card, final result, saved best stars, keyboard focus. `Stage` and `Dock` lay a round out |
-| `kit/Slider.tsx` | One parameter: drag, − and +, arrow keys, linear or log |
+| `kit/Game.tsx` | `Game` runs the rounds: goal line, steps, fail card, win card, keyboard focus. `Stage` and `Dock` lay a round out; `<Stage wide>` is one column |
+| `kit/Slider.tsx` | One parameter: drag, − and +, arrow keys, linear or log. `compact` when a round has more than one, `disabled` while a run plays |
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
-| `kit/hooks.ts` | `useSim` is the clock of a round, `useReducedMotion`, `useSize`, `ease` |
-| `kit/kit.css` | Colours per course part, set by the `part` prop |
+| `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
 
-A round is a goal per step, a `View` and a `discovery`. The view calls `nextStep`, `win` or `fail`. No misses earns 3 stars, one or two misses 2, more 1.
+A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
 
-`onComplete({ stars })` runs when every round has stars, and again on each later win. `stars` is the rounded average, 1 to 3.
+Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

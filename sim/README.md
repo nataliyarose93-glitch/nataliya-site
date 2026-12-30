@@ -20,3 +20,50 @@ What the game leaves out:
 - Capacitor ESR, which usually dominates ripple when the output capacitor is electrolytic.
 - Temperatures assume 8 °C/W for the heat sink and 200 °C/W for the small converter chip, and settle in seconds instead of minutes.
 - The waveforms are slowed down and do not show the real switching rate.
+
+## capacitor
+
+A capacitor feeding a constant-current load through gaps in its supply, charged through a resistor.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Voltage along a ride over one gap | 0.03 V |
+| Lowest and highest voltage on the stripes | 0.02 V |
+
+What the game leaves out:
+
+- A real computer behind a regulator draws more current as the voltage falls. Here the current is constant.
+- Capacitor ESR and leakage, and the loss of capacitance with voltage in ceramic parts.
+- The drawn can grows with the cube root of the capacitance. That holds for one type at one voltage.
+- Everything runs in slow motion: the whole first ride lasts 0.24 s in reality.
+
+## inductor
+
+12 V, a switch, a coil with 4 Ω, and one diode in any of six positions.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Coil current while the switch opens and closes | 0.06 A of 3 A |
+| What happens with the diode in each position, and with none | all seven the same |
+
+What the game leaves out:
+
+- Saturation. The inductance stays the same at any current.
+- The breakdown of the switch. ngspice has none either, so the voltage spike is only shown as "several hundred volts", without a number to rely on.
+- Slow motion: 1 s in the game is 50 µs in the flying rounds and 140 µs in the last one.
+
+## mosfet-pwm
+
+The converter of `how-smps-works` with a 5 V output, 3.3 to 33 µH and 8 to 16 V in. The first round uses the 22 µH runs of `how-smps-works`.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 3 % |
+| Ripple voltage above 1 mV | 5 % |
+| Heat in the switches, ripple current below 1.5 A | 24 %, mostly too high |
+
+What the game leaves out:
+
+- Loss in the coil itself, which grows with ripple current and frequency.
+- Coil weight is a rule of thumb: for the same current it grows with the inductance, 0.4 g per µH. The number is made up.
+- Temperatures assume 200 °C/W for the chip, and settle in under a second.
