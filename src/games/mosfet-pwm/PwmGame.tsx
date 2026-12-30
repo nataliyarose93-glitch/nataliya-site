@@ -1,39 +1,39 @@
 import type { GameProps } from '../../levels/types'
 import { Game, type Round } from '../kit/Game'
-import { BatteryDrone, LightDrone } from './DroneRounds'
-import { PickFrequency } from './FrequencyRound'
-import './drone.css'
+import { Choose, Decide, Watch } from './rounds'
+import './pwm.css'
 
 const ROUNDS: Round[] = [
   {
-    id: 'frequency',
-    name: '调快慢',
-    goals: ['小灯在闪，调到不闪、也不烫', '收音机更挑剔，起伏要更小', '45 °C 的车里，还要伺候好相机'],
-    View: PickFrequency,
+    id: 'watch',
+    name: '看懂',
+    goals: ['开关变快，会发生什么？'],
+    View: Watch,
     won: {
-      title: '太慢会抖，太快会烫',
-      text: '开关得越快，电压越平稳。可每开关一次都要发一点热，所以频率要选在中间。',
-      terms: '每次开关发的热，工程师叫它“开关损耗”。',
+      title: '快了，电流稳，管子热',
+      text: '接通的时间短，电流爬不高；切换的次数多，热就多。',
+      terms: '工程师的叫法：每秒通断多少次是“开关频率”，电流的起伏是“纹波”，切换时发的热是“开关损耗”。蓝和绿只表示电流走哪条路，不是电线的颜色。',
     },
   },
   {
-    id: 'light',
-    name: '减重',
-    goals: ['太重了。换小线圈，再压住起伏', '更小的无人机，线圈还要再轻'],
-    View: LightDrone,
+    id: 'choose',
+    name: '选快慢',
+    goals: ['电流收进绿色区间，管子别超过 65 °C', '换了小线圈，电流爬得更急。再选一次'],
+    View: Choose,
     won: {
-      title: '开关快，线圈就能小',
-      text: '线圈小了，起伏会变大；开关快一点，又能压回去。充电头越做越小，靠的就是这个。',
+      title: '线圈小，开关就要快',
+      text: '反过来也一样：开关快，线圈就能做小。充电头越做越小，也靠这一条，还要换上切换时发热更少的管子。',
+      terms: '0.5 A 和 65 °C 只是本例的数，不能照搬。起伏常从满载电流的 20%～40% 起步，再看发热和体积；温度要看管子的手册和真实的散热。',
     },
   },
   {
-    id: 'battery',
-    name: '换电池',
-    goals: ['换了 8 V 电池，三个滑块一起调', '再换 16 V 电池，送完最后一单'],
-    View: BatteryDrone,
+    id: 'decide',
+    name: '自己定',
+    goals: ['大线圈，热机箱。想好再通电', '小线圈，凉机箱。再定一次'],
+    View: Decide,
     won: {
-      title: '你设计了一个开关电源',
-      text: '占空比定电压，频率和电感一起管起伏，频率还管发热。基础篇的几个参数，你都用上了。',
+      title: '开关越快，电流越稳，管子越热',
+      text: '前提是线圈不换。3 kW 电源里，PFC 那一级也这样取舍，常用几十到一百多千赫。LLC 不一样：它靠改频率来稳住输出。它开通时几乎不发热，才敢开得更快，关断时还是会热。',
     },
   },
 ]

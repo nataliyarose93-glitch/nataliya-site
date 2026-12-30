@@ -73,7 +73,7 @@ function titleOf(route: Route) {
     case 'missing':
       return '页面不存在 · Nataliya'
     default:
-      return 'Nataliya · 大功率开关电源闯关'
+      return 'Nataliya · 开关电源闯关'
   }
 }
 
@@ -290,7 +290,7 @@ export default function App() {
             <span className="brand-led" aria-hidden="true" />
             <span>Nataliya</span>
           </a>
-          <span className="brand-sub">大功率开关电源闯关</span>
+          <span className="brand-sub">开关电源闯关</span>
         </div>
 
         <div className="topbar-search">
@@ -453,7 +453,7 @@ export default function App() {
           tests={testHits}
         />
       ) : null}
-      {route.view === 'home' && !q ? <CourseHome /> : null}
+      {route.view === 'home' && !q ? <CourseHome section={route.section} /> : null}
       {route.view === 'start' && !q ? <StartPage /> : null}
       {route.view === 'glossary' && !q ? <GlossaryPage active={route.section} /> : null}
       {route.view === 'workflow' && !q ? <WorkflowHome /> : null}
