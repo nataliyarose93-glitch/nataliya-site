@@ -1,5 +1,6 @@
 import { EXAMPLE } from './example'
 import type { HazardLevel } from './safety'
+import type { Tone } from './tone'
 import type { StageId } from './workflow'
 
 export type LessonSectionKey = 'figure' | 'key' | 'example' | 'do' | 'exercise' | 'mistakes'
@@ -31,6 +32,8 @@ export type Lesson = {
   stages: StageId[]
   /** Bench tests that check what this lesson covers. */
   tests?: string[]
+  /** Lessons whose results this one builds on or must meet. */
+  needs?: string[]
   /** Set on every lesson about the primary side, the bus or bench tests. */
   hazard?: HazardLevel
   /** Main lessons need no hardware. Only a lesson that does names its `do` section 动手做. */
@@ -44,6 +47,7 @@ export type CoursePart = {
   id: string
   name: string
   note: string
+  tone: Tone
   /** Optional parts sit outside the numbering and the progress count. */
   optional?: boolean
   /** Background parts are linked to stages, but stage pages do not list them back. */
@@ -62,7 +66,8 @@ export const MOVED_LESSONS: Record<string, string> = {
   'isolated-topologies': 'bridge',
   'input-rectifier': 'bus-output-caps',
   'output-rectifier': 'bus-output-caps',
-  'flyback-transformer': 'magnetics',
+  magnetics: 'magnetics-basics',
+  'flyback-transformer': 'transformer-design',
   'feedback-loop': 'control-loop',
   soldering: 'bring-up',
   'first-power-up': 'bring-up',
@@ -74,6 +79,7 @@ export const COURSE: CoursePart[] = [
     id: 'foundation',
     name: '基础篇',
     note: '先弄懂四件事，全程不接市电',
+    tone: 'blue',
     background: true,
     lessons: [
       {
@@ -138,6 +144,7 @@ export const COURSE: CoursePart[] = [
     id: 'topologies',
     name: '拓扑篇',
     note: '从 Buck 和 Boost 出发，推到 PFC 和全桥 LLC',
+    tone: 'teal',
     background: true,
     lessons: [
       {
@@ -235,6 +242,7 @@ export const COURSE: CoursePart[] = [
     id: 'design',
     name: '设计篇',
     note: `按设计顺序，算完整台 ${EXAMPLE.name}`,
+    tone: 'violet',
     lessons: [
       {
         id: 'spec',
@@ -298,19 +306,51 @@ export const COURSE: CoursePart[] = [
         },
       },
       {
-        id: 'magnetics',
-        title: '磁性元件',
-        can: '定下 PFC 电感和 LLC 变压器的磁芯、匝数和气隙',
+        id: 'magnetics-basics',
+        title: '磁性元件基础',
+        can: '说清磁芯为什么会饱和，以及铜损和铁损从哪里来',
+        stages: ['component-selection'],
+        outline: {
+          figure: '拖动气隙，看磁化曲线怎么变斜',
+          key: '铁氧体损耗小、容易饱和，磁粉芯更耐大电流、损耗也更大',
+          example: '由电压、时间、匝数和磁芯截面积，算磁密的摆幅',
+          do: '查一份公开的磁芯手册，比较两种形状，再算一次铁损',
+          exercise: '气隙加大，电感量和饱和电流各怎么变',
+          mistakes: '高频下仍然只按直流电阻算铜损',
+        },
+      },
+      {
+        id: 'inductor-design',
+        title: '电感设计',
+        can: '以 PFC 电感为例，定下磁芯、匝数、气隙和线径',
         stages: ['component-selection', 'circuit-design'],
-        tests: ['current-ripple'],
+        tests: ['current-ripple', 'thermal-rise'],
+        needs: ['magnetics-basics', 'power-stage', 'safety-spacing', 'thermal'],
+        hazard: 'theory',
+        outline: {
+          figure: '拖动电感量，看纹波和峰值电流怎么变',
+          key: 'PFC 电感先看大电流下会不会饱和；LLC 谐振电感的电流是高频交流，先看损耗',
+          example: '由电感量和峰值电流，定匝数，再核对磁密和温升',
+          do: '比较磁粉芯和开气隙的铁氧体，填一张对比表',
+          exercise: '磁粉芯在大电流下电感量会变小，要留多少余量',
+          mistakes: '只按常温核对饱和，忘了铁氧体越热越容易饱和',
+        },
+      },
+      {
+        id: 'transformer-design',
+        title: '变压器设计',
+        can: '以 LLC 变压器为例，定下匝比、匝数、气隙和绕法',
+        stages: ['component-selection', 'circuit-design'],
+        tests: ['hipot', 'thermal-rise'],
+        needs: ['magnetics-basics', 'power-stage', 'safety-spacing', 'thermal'],
         hazard: 'theory',
         outline: {
           figure: '拖动匝数，看磁密、铜损和铁损怎么变',
-          key: '饱和、铜损、铁损和绝缘，四件事都要核对',
-          example: '由伏秒和匝数，算最大磁密',
-          do: '查一份公开的磁芯手册，算一次铁损',
-          exercise: '铁损偏大时，可以改哪几个量',
-          mistakes: '高频下仍然只按直流电阻算铜损',
+          key: '匝数平衡铜损和铁损，气隙定励磁电感，绕法定漏感，最后核对温升',
+          example: '由副边电压、频率和匝数，算最大磁密',
+          do: '比较利兹线和铜箔，看哪一种更适合大电流副边',
+          exercise: '想把漏感当谐振电感用，原副边还能不能充分交错绕',
+          mistakes: '为了减小铜损把原副边绕得太近，绝缘距离不够',
         },
       },
       {
@@ -410,6 +450,7 @@ export const COURSE: CoursePart[] = [
     id: 'layout',
     name: '版图与可靠性篇',
     note: '先定隔离距离和散热，再画板',
+    tone: 'orange',
     lessons: [
       {
         id: 'safety-spacing',
@@ -480,6 +521,7 @@ export const COURSE: CoursePart[] = [
     id: 'verification',
     name: '验证篇',
     note: '看懂工程师怎样证明一台电源合格',
+    tone: 'lime',
     lessons: [
       {
         id: 'mains-safety',
@@ -573,6 +615,7 @@ export const COURSE: CoursePart[] = [
     name: '零基础补课',
     background: true,
     note: '选学。欧姆定律还不熟，就从这里开始',
+    tone: 'slate',
     optional: true,
     lessons: [
       {

@@ -1,4 +1,5 @@
 import { TESTS } from '../data/tests'
+import { TEST_TONES } from '../data/tone'
 import { PHASES, STAGES, stageCode } from '../data/workflow'
 import { href } from '../lib/route'
 import { FlowAnalyzer } from './FlowAnalyzer'
@@ -39,7 +40,7 @@ export function WorkflowHome() {
         {PHASES.map((phase, p) => {
           const stages = STAGES.filter((s) => s.phase === phase.id)
           return (
-            <section key={phase.id} className="phase" aria-label={phase.name}>
+            <section key={phase.id} className="phase" data-tone={phase.tone} aria-label={phase.name}>
               <header className="phase-head">
                 <span className="phase-idx">P{p + 1}</span>
                 <strong>{phase.name}</strong>
@@ -78,7 +79,7 @@ export function WorkflowHome() {
         </header>
         <div className="flow-tests-grid">
           {TESTS.map((test) => (
-            <a key={test.id} className="rail-item mini-test" href={href.test(test.id)}>
+            <a key={test.id} className="rail-item mini-test" data-tone={TEST_TONES[test.tag]} href={href.test(test.id)}>
               <div className="rail-thumb" aria-hidden="true">
                 <TestArt test={test} className="rail-thumb-svg" />
               </div>

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import {
+  LESSON_BY_ID,
   LESSON_SECTION_ORDER,
   lessonCode,
   neighbours,
@@ -51,10 +52,11 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const part = partOf(lesson)
   const body = BODIES[lesson.id] ?? {}
   const hazard = lesson.hazard ? HAZARDS[lesson.hazard] : undefined
+  const needs = (lesson.needs ?? []).flatMap((id) => LESSON_BY_ID.get(id) ?? [])
   const tests = TESTS.filter((t) => lesson.tests?.includes(t.id))
 
   return (
-    <main className="sheet" aria-labelledby={titleId}>
+    <main className="sheet" data-tone={part.tone} aria-labelledby={titleId}>
       <header className="sheet-hero lesson-hero">
         <div className="sheet-hero-main">
           <div>
@@ -89,6 +91,17 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
               {lesson.stages.map((id) => (
                 <a key={id} className="tag-badge tag-badge--link" href={href.stage(id)}>
                   {stageCode(id)} {STAGE_BY_ID.get(id)?.name}
+                </a>
+              ))}
+            </div>
+          ) : null}
+
+          {needs.length > 0 ? (
+            <div className="lesson-stages">
+              <span>要用到</span>
+              {needs.map((l) => (
+                <a key={l.id} className="tag-badge tag-badge--link" href={href.lesson(l.id)}>
+                  {lessonCode(l)} {l.title}
                 </a>
               ))}
             </div>

@@ -9,18 +9,18 @@ import type { StageId } from '../data/workflow'
 const LINE = 'var(--scope-ch1)'
 const AMBER = 'var(--scope-ch2)'
 const GREEN = 'var(--scope-ch3)'
-const DIM = 'rgba(126,160,196,0.42)'
+const DIM = 'var(--scope-dim)'
 
 const label = {
   fontFamily: 'var(--font-mono)',
   fontSize: 11,
-  fill: 'rgba(232,238,244,0.72)',
+  fill: 'var(--oled-muted)',
 } as const
 
 /** Measured points inside an upper and lower limit. */
 const requirements = (
   <>
-    <rect x="30" y="50" width="260" height="70" fill="rgba(110,196,168,0.09)" />
+    <rect x="30" y="50" width="260" height="70" fill={GREEN} fillOpacity="0.09" />
     <path d="M30 50 H290 M30 120 H290" stroke={GREEN} strokeWidth="1.4" strokeDasharray="5 4" />
     <path d="M30 85 H290" stroke={DIM} />
     <text x="30" y="42" {...label}>上限</text>
@@ -46,7 +46,7 @@ const circuitDesign = (
     <text x="34" y="73" {...label}>0 dB</text>
     <path d="M30 26 L236 112 L290 146" fill="none" stroke={LINE} strokeWidth="2" />
     <path d="M30 104 H112 C176 104 206 114 238 134 C258 146 274 150 290 152" fill="none" stroke={AMBER} strokeWidth="1.8" />
-    <path d="M154.6 20 V158" stroke="rgba(110,196,168,0.55)" strokeDasharray="3 3" />
+    <path d="M154.6 20 V158" stroke={GREEN} strokeOpacity="0.7" strokeDasharray="3 3" />
     <circle cx="154.6" cy="78" r="4" fill="var(--oled-bg)" stroke={GREEN} strokeWidth="1.8" />
     <text x="162" y="68" {...label}>穿越频率</text>
     <text x="254" y="106" {...label} fill={LINE}>增益</text>
@@ -60,7 +60,8 @@ const componentSelection = (
     <path d="M44 24 V148 H292" fill="none" stroke={DIM} strokeWidth="1.2" />
     <path
       d="M56 92 L100 42 H168 L236 98 V148 H56 Z"
-      fill="rgba(94,184,217,0.1)"
+      fill={LINE}
+      fillOpacity="0.1"
       stroke="none"
     />
     <path d="M56 92 L100 42 H168 L236 98 V148" fill="none" stroke={LINE} strokeWidth="2" />
@@ -112,7 +113,7 @@ const pcbLayout = (
           strokeWidth="1.5"
         />
         {i === 0 ? (
-          <path d="M78 42 L102 32 H140 L116 42 Z M134 42 L158 32 H206 L182 42 Z" fill="rgba(94,184,217,0.28)" stroke={LINE} />
+          <path d="M78 42 L102 32 H140 L116 42 Z M134 42 L158 32 H206 L182 42 Z" fill={LINE} fillOpacity="0.28" stroke={LINE} />
         ) : null}
         {i === 2 ? (
           <path d="M78 107 H112 L130 98 H200 M92 103 H106 L118 97" fill="none" stroke={AMBER} strokeWidth="1.2" />
@@ -120,7 +121,7 @@ const pcbLayout = (
         <text x="248" y={y + 14} {...label}>{t}</text>
       </g>
     ))}
-    <path d="M124 38 V132 M170 38 V132" stroke="rgba(232,238,244,0.5)" strokeWidth="1.6" strokeDasharray="2 3" />
+    <path d="M124 38 V132 M170 38 V132" stroke="var(--oled-muted)" strokeWidth="1.6" strokeDasharray="2 3" />
   </>
 )
 
@@ -153,7 +154,7 @@ const validation = (
   <>
     <path d="M24 132 H78 L104 50 L112 24 L120 66 L128 40 L136 58 L144 46 L152 54 L160 50 H296" fill="none" stroke={AMBER} strokeWidth="1.9" strokeLinejoin="round" />
     <path d="M24 74 H66 L76 108 H110 L124 146 H296" fill="none" stroke={LINE} strokeWidth="1.9" />
-    <path d="M78 16 V156 M160 16 V156" stroke="rgba(110,196,168,0.6)" strokeDasharray="4 3" />
+    <path d="M78 16 V156 M160 16 V156" stroke={GREEN} strokeOpacity="0.7" strokeDasharray="4 3" />
     <path d="M78 156 H160" stroke={GREEN} strokeWidth="1.2" />
     <text x="119" y="170" {...label} textAnchor="middle">测量窗口</text>
     <path d="M176 24 H296" stroke={DIM} strokeDasharray="4 4" />
@@ -166,7 +167,7 @@ const production = (
   <>
     <path d="M24 146 H296" stroke={DIM} />
     {[4, 11, 26, 49, 76, 96, 102, 90, 66, 40, 20, 9, 3].map((h, i) => (
-      <rect key={i} x={79 + i * 13} y={146 - h} width="10" height={h} fill="rgba(94,184,217,0.24)" />
+      <rect key={i} x={79 + i * 13} y={146 - h} width="10" height={h} fill={LINE} fillOpacity="0.24" />
     ))}
     <path
       d="M52 145 C104 144 122 44 160 44 C198 44 216 144 268 145"
@@ -177,7 +178,7 @@ const production = (
     <path d="M52 28 V146 M268 28 V146" stroke={AMBER} strokeWidth="1.5" strokeDasharray="5 4" />
     <text x="52" y="22" {...label} fill={AMBER} textAnchor="middle">下限</text>
     <text x="268" y="22" {...label} fill={AMBER} textAnchor="middle">上限</text>
-    <path d="M160 44 V146" stroke="rgba(110,196,168,0.6)" strokeDasharray="3 3" />
+    <path d="M160 44 V146" stroke={GREEN} strokeOpacity="0.7" strokeDasharray="3 3" />
     <text x="160" y="36" {...label} textAnchor="middle">均值</text>
   </>
 )

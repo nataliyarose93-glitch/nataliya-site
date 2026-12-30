@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { lessonCode, partOf, sectionLabel } from '../data/course'
 import { safetyOf } from '../data/safety'
 import { TESTS, type TestCard } from '../data/tests'
+import { TEST_TONES, type Tone } from '../data/tone'
 import { PHASE_BY_ID, STAGE_SECTION_LABELS, stageCode, type Stage } from '../data/workflow'
 import { href } from '../lib/route'
 import type { Kind, LessonHit, StageHit } from '../lib/search'
@@ -58,6 +59,7 @@ export type RailItem = {
   tag: string
   name: string
   short: string
+  tone?: Tone
   art: ReactNode
 }
 
@@ -71,6 +73,7 @@ export function stageRailItem({ stage, section, text }: StageHit): RailItem {
     tag: section ? STAGE_SECTION_LABELS[section] : (PHASE_BY_ID.get(stage.phase)?.name ?? ''),
     name: stage.name,
     short: text ?? stage.summary,
+    tone: PHASE_BY_ID.get(stage.phase)?.tone,
     art: <StageArt id={stage.id} className="rail-thumb-svg" />,
   }
 }
@@ -83,6 +86,7 @@ export function lessonRailItem({ lesson, section, text }: LessonHit, done: boole
     tag: section ? sectionLabel(lesson, section) : done ? '✓ 已学完' : '',
     name: lesson.title,
     short: text ?? lesson.can,
+    tone: partOf(lesson).tone,
     art: <LessonArt lesson={lesson} className="rail-thumb-svg" />,
   }
 }
@@ -95,6 +99,7 @@ export function testRailItem(test: TestCard): RailItem {
     tag: test.tag,
     name: test.name,
     short: test.short,
+    tone: TEST_TONES[test.tag],
     art: <TestArt test={test} className="rail-thumb-svg" />,
   }
 }
@@ -166,6 +171,7 @@ export function DirectoryRail({
                   key={item.id}
                   href={item.href}
                   className={`rail-item${on ? ' is-active' : ''}`}
+                  data-tone={item.tone}
                   aria-current={on ? 'page' : undefined}
                 >
                   <div className="rail-thumb" aria-hidden="true">
@@ -196,7 +202,11 @@ export function DirectoryRail({
 
 export function StageCard({ stage, section, text }: StageHit) {
   return (
-    <a className="gallery-card stage-card" href={href.stage(stage.id, section)}>
+    <a
+      className="gallery-card stage-card"
+      data-tone={PHASE_BY_ID.get(stage.phase)?.tone}
+      href={href.stage(stage.id, section)}
+    >
       <div className="gallery-card-screen" aria-hidden="true">
         <StageArt id={stage.id} className="stage-card-svg" />
       </div>
@@ -238,7 +248,7 @@ export function SafetyTag({ testId }: { testId: string }) {
 
 function LessonCard({ lesson, section, text }: LessonHit) {
   return (
-    <a className="gallery-card" href={href.lesson(lesson.id, section)}>
+    <a className="gallery-card" data-tone={partOf(lesson).tone} href={href.lesson(lesson.id, section)}>
       <div className="gallery-card-screen" aria-hidden="true">
         <LessonArt lesson={lesson} className="gallery-card-svg" />
       </div>
@@ -259,7 +269,11 @@ function LessonCard({ lesson, section, text }: LessonHit) {
 
 function TestCardLink({ test, active }: { test: TestCard; active?: boolean }) {
   return (
-    <a className={`gallery-card${active ? ' is-active' : ''}`} href={href.test(test.id)}>
+    <a
+      className={`gallery-card${active ? ' is-active' : ''}`}
+      data-tone={TEST_TONES[test.tag]}
+      href={href.test(test.id)}
+    >
       <div className="gallery-card-screen" aria-hidden="true">
         <TestArt test={test} className="gallery-card-svg" />
       </div>

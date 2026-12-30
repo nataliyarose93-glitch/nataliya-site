@@ -30,7 +30,7 @@
 .btn-solid:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  color: var(--bg-canvas);
+  color: var(--accent-on);
 }
 
 .tag-badge--link {
@@ -168,7 +168,7 @@
 }
 
 .analyzer-row.is-on {
-  background: rgba(34, 211, 238, 0.11);
+  background: color-mix(in srgb, var(--scope-ch1) 11%, transparent);
   color: var(--oled-text);
 }
 
@@ -195,7 +195,7 @@
 }
 
 .analyzer-low {
-  stroke: rgba(34, 211, 238, 0.28);
+  stroke: color-mix(in srgb, var(--scope-ch1) 32%, transparent);
 }
 
 .analyzer-first {
@@ -371,8 +371,8 @@
   width: 7px;
   background: repeating-linear-gradient(
     -45deg,
-    var(--accent-bar),
-    var(--accent-bar) 8px,
+    var(--warn-stripe-light),
+    var(--warn-stripe-light) 8px,
     var(--warn-stripe-dark) 8px,
     var(--warn-stripe-dark) 16px
   );
@@ -559,7 +559,7 @@
 }
 
 .io .io-goal h4 {
-  color: var(--warn-ink);
+  color: var(--accent);
 }
 
 .io-goal p {
@@ -633,7 +633,7 @@
   border-top: 0;
 }
 
-/* Formulas and calculator live on the OLED card, dark in both themes */
+/* Formulas and calculator live on the instrument-screen card */
 .formula-rack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -719,7 +719,7 @@
 .calc {
   margin-top: 0.9rem;
   padding: 0.9rem 1rem;
-  border: 1px solid rgba(34, 211, 238, 0.3);
+  border: 1px solid var(--electric-border);
   border-radius: var(--radius-md);
   background: var(--oled-surface);
 }
@@ -778,7 +778,7 @@
 
 .calc-input:focus-within {
   border-color: var(--scope-ch1);
-  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+  box-shadow: 0 0 0 2px var(--electric-border);
 }
 
 .calc-input input {
@@ -791,7 +791,6 @@
   font-family: var(--font-mono);
   font-size: 0.9rem;
   color: var(--oled-text);
-  color-scheme: dark;
   appearance: textfield;
 }
 

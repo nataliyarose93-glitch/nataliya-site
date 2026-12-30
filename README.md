@@ -35,6 +35,7 @@ npm run preview
 - A lesson section with no body in `LessonPage.tsx` shows its one-line `outline`, marked 待写
 - To add a lesson video, set `video` on the lesson: `src`, `poster` and WebVTT `captions`
 - `src/data/safety.ts`: high-voltage labels, and for each bench test its safety label and its use on the example design
+- `src/data/tone.ts` and `src/styles/tokens.css`: colour families, one per course part. Light is the default theme; put `data-tone` on an element to colour its cards, drawings and progress
 - `src/data/glossary.ts`: glossary terms
 - `src/data/workflow.ts`: 8 stages, review gates, cross-links to tests, failure-to-stage table
 - `src/data/calculators.ts`: one calculator per stage

@@ -48,18 +48,11 @@ import './styles/course.css'
 
 type ThemeMode = 'dark' | 'light'
 
-const THEME_STORAGE_KEY = 'nataliya-theme'
+/** Written only when the visitor picks a theme; `index.html` reads it before the first paint. */
+const THEME_STORAGE_KEY = 'nataliya-theme-choice'
 
-function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'dark'
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY)
-    if (saved === 'light' || saved === 'dark') return saved
-  } catch {
-    // ignore storage errors
-  }
-  return 'dark'
-}
+const getInitialTheme = (): ThemeMode =>
+  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 
 function titleOf(route: Route) {
   switch (route.view) {
@@ -143,14 +136,16 @@ export default function App() {
 
   if (route.view === 'test' && route.test.id !== lastTestId) setLastTestId(route.test.id)
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    document.documentElement.dataset.theme = next
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme)
+      localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
       // ignore storage errors
     }
-  }, [theme])
+  }
 
   useLayoutEffect(() => {
     applyScroll(section, lastPage.current === page ? 'auto' : 'instant')
@@ -343,8 +338,8 @@ export default function App() {
             type="button"
             className="theme-toggle"
             aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
-            title={theme === 'dark' ? '切换到浅色实验室主题' : '切换到深色调度台主题'}
-            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            title={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'}
+            onClick={toggleTheme}
           >
             <span className="theme-toggle-icon" aria-hidden="true">
               {theme === 'dark' ? (

@@ -250,7 +250,7 @@ export function StageSheet({ stage }: { stage: Stage }) {
   ]
 
   return (
-    <main className="sheet" aria-labelledby={titleId}>
+    <main className="sheet" data-tone={PHASE_BY_ID.get(stage.phase)?.tone} aria-labelledby={titleId}>
       <header className="sheet-hero">
         <div className="sheet-hero-main">
           <div>

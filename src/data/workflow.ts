@@ -1,3 +1,5 @@
+import type { Tone } from './tone'
+
 export type StageId =
   | 'requirements'
   | 'circuit-design'
@@ -75,6 +77,7 @@ export type Phase = {
   id: PhaseId
   name: string
   note: string
+  tone: Tone
   gate: { name: string; criteria: string[] }
 }
 
@@ -83,6 +86,7 @@ export const PHASES: Phase[] = [
     id: 'define',
     name: '方案定义',
     note: '把要求变成数字，把数字变成电路和器件。',
+    tone: 'violet',
     gate: {
       name: '方案评审',
       criteria: ['规格无冲突', '计算与仿真相互印证', '损耗与热预算闭合', '关键器件可采购'],
@@ -92,6 +96,7 @@ export const PHASES: Phase[] = [
     id: 'build',
     name: '工程实现',
     note: '把设计意图完整地传到图纸和铜箔上。',
+    tone: 'orange',
     gate: {
       name: '投板评审',
       criteria: ['ERC / DRC 清零或逐条说明', '功率回路与驱动回路已复核', '安规间距已核对', '制造文件一致'],
@@ -101,6 +106,7 @@ export const PHASES: Phase[] = [
     id: 'prove',
     name: '验证交付',
     note: '用数据证明设计成立，再把它稳定地造出来。',
+    tone: 'lime',
     gate: {
       name: '量产放行',
       criteria: ['规格逐条有实测结论', '遗留问题已关闭或批准', '产线测试可复现', '版本已冻结'],

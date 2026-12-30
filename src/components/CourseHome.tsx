@@ -49,7 +49,7 @@ function ProgressPanel({ done }: { done: ReadonlySet<string> }) {
       </div>
       <div className="course-panel">
         {COURSE.map((part) => (
-          <div key={part.id} className="course-panel-row">
+          <div key={part.id} className="course-panel-row" data-tone={part.tone}>
             <p>
               <strong>{part.name}</strong>
               <span>
@@ -125,7 +125,7 @@ export function CourseHome() {
           </a>
         </p>
         {COURSE.map((part) => (
-          <section key={part.id} className="course-part" aria-label={part.name}>
+          <section key={part.id} className="course-part" data-tone={part.tone} aria-label={part.name}>
             <header className="phase-head">
               <span className="phase-idx">{part.optional ? '选学' : `${part.lessons.length} 课`}</span>
               <strong>{part.name}</strong>

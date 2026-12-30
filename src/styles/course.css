@@ -3,16 +3,20 @@
    ========================================================================== */
 
 :root,
+:root[data-theme='light'] {
+  --danger-bg: #fef2f2;
+  --danger-border: #f3a3a3;
+  --danger-ink: #b91c1c;
+  --hazard-tag-bg: #c81e1e;
+  --hazard-tag-ink: #ffffff;
+}
+
 :root[data-theme='dark'] {
   --danger-bg: rgba(248, 113, 113, 0.12);
   --danger-border: rgba(248, 113, 113, 0.45);
   --danger-ink: #fca5a5;
-}
-
-:root[data-theme='light'] {
-  --danger-bg: #fef2f2;
-  --danger-border: #fca5a5;
-  --danger-ink: #b91c1c;
+  --hazard-tag-bg: #fca5a5;
+  --hazard-tag-ink: #3b0a0a;
 }
 
 /* —— Course home —— */
@@ -52,14 +56,14 @@
   flex: 1;
   height: 10px;
   max-width: 64px;
-  border: 1px solid var(--oled-border);
-  border-radius: 2px;
-  background: var(--oled-surface);
+  border: 1px solid var(--tone-border);
+  border-radius: 3px;
+  background: var(--tone-soft);
 }
 
 .course-cells i.is-done {
-  border-color: var(--scope-ch3);
-  background: var(--scope-ch3);
+  border-color: var(--tone-fill);
+  background: var(--tone-fill);
 }
 
 .course-panel .fine-print {
@@ -90,7 +94,7 @@
   margin: 0 0 1.5rem;
   padding: 0.8rem 1.1rem;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--accent-bar);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   font-size: 0.9rem;
@@ -105,7 +109,8 @@
 }
 
 .lesson-list {
-  border: 1px solid var(--border);
+  border: 1px solid var(--tone-border);
+  border-left: 4px solid var(--tone-fill);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   overflow: hidden;
@@ -125,7 +130,7 @@
 }
 
 .lesson-row:hover {
-  background: var(--bg-hover);
+  background: var(--tone-soft);
 }
 
 .lesson-row:focus-visible {
@@ -247,7 +252,6 @@
 
 .lesson-video-art {
   height: 58%;
-  opacity: 0.7;
 }
 
 .lesson-video p {
@@ -416,15 +420,14 @@
 .lesson-row .hazard-tag {
   display: inline-block;
   margin-left: 0.5rem;
-  padding: 0.05rem 0.45rem;
-  border: 1px solid var(--danger-border);
+  padding: 0.1rem 0.5rem;
   border-radius: var(--radius-sm);
-  background: var(--danger-bg);
+  background: var(--hazard-tag-bg);
   font-size: 0.72rem;
   font-style: normal;
   font-weight: 600;
   vertical-align: 0.1em;
-  color: var(--danger-ink);
+  color: var(--hazard-tag-ink);
 }
 
 .safety-banner .text-link {

@@ -17,13 +17,13 @@
     <title>Nataliya · 大功率开关电源设计教程</title>
     <script>
       ;(function () {
+        var theme = 'light'
         try {
-          var t = localStorage.getItem('nataliya-theme')
-          document.documentElement.dataset.theme =
-            t === 'light' || t === 'dark' ? t : 'dark'
-        } catch (e) {
-          document.documentElement.dataset.theme = 'dark'
-        }
+          // The old key also held `dark` for visitors who never chose it, so it is dropped.
+          localStorage.removeItem('nataliya-theme')
+          if (localStorage.getItem('nataliya-theme-choice') === 'dark') theme = 'dark'
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme
       })()
     </script>
   </head>
