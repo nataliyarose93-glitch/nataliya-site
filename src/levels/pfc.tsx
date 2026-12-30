@@ -2,16 +2,21 @@ import { lazy } from 'react'
 import type { LevelContent } from './types'
 
 export const PFC: LevelContent = {
-  Game: lazy(() => import('../games/pfc/ConcertGame')),
+  Game: lazy(() => import('../games/pfc/PfcGame')),
   found: (
     <div className="prose">
       <ol>
         <li>功率相同，电流越像电压的形状，电流就越小，电线也越凉。</li>
-        <li>进来的功率比用掉的多，母线电压上升；少了就下降。</li>
-        <li>灯灭了、断电了，母线电容里还存着高压，足以致命。</li>
+        <li>电压低的时候，线圈的电流爬得慢，所以开关要接通更久。</li>
+        <li>进来的功率比用掉的多，母线电压上升；少了就下降。差额由母线电容顶着。</li>
+        <li>停机了、断电了，母线电容里还存着高压，足以致命。</li>
         <li>电网电压越低，同样的功率要的电流越大。</li>
         <li>家里普通墙插一般只有 10 A，接线板也差不多，带不动 3 kW。大功率要由电工接专用回路，也别长时间用到上限。</li>
       </ol>
+      <p className="fine-print">
+        图里没画的：插座和整流桥之间有滤波，把线圈电流的一个个三角抹平，才是插座电流；还有保险丝，和刚上电时给电容慢慢充电的电路。音响也不是直接接在母线上，中间还隔着带变压器的一级（第 8、9 关）。
+        第一轮里，线圈每次都放空，方便看清。真的 3 kW 电源，线圈电流大多不会断，开关由控制器自动调。插座的安数是有效值，波形的最高点约是它的 1.4 倍。
+      </p>
     </div>
   ),
   example: (

@@ -102,25 +102,33 @@ What the game leaves out:
 
 ## pfc
 
-A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus. The game draws no circuit.
+A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus, twice. `shapes` has a 12.5 µH coil at 50 kHz and one on-time per eighth of a half cycle; `events` has a 500 µH coil with a current loop, a 2 mF bus, and a load or a mains voltage that steps once.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Power and current, one on-time per eighth of a half cycle | 2 % |
+| Power and current of a half cycle, by its on-times | 2 % |
 | Power factor | 0.001 |
-| Bus voltage under a changing load, half cycle by half cycle | 3.5 V of 400 V |
+| Current of one slice | 3 % |
+| Every branch in the zoom on three switching cycles | 1.3 A, with peaks of 25 to 90 A |
+| Bus voltage after a step, over 100 ms | 1.8 V of 400 V |
+| Every branch in those 100 ms, averaged over the switching | 0.5 A |
+| Connections in the drawing | the same as the netlist, tested |
 
-The bus runs lower in ngspice because about 2 % of the power is lost there. The show in the game has no losses.
+The game counts 95 % efficiency and a power factor of 0.99, like the worked example below it: 3 kW takes 14.5 A. In `events` the resistances and a 50 W load that stands for iron and switching loss were chosen to lose about as much, 93.4 to 95 % at these loads. That share is an assumption, not a result.
 
 What the game leaves out:
 
-- Losses in the show, so 3 kW in is 3 kW out there. The first round counts 95 % efficiency, like the worked example below the game: its current is what the mains really gives, and 3 kW at the output takes about 14.5 A.
-- The first round uses a 12.5 µH coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
-- Switching ripple. The current shown is the average that an input filter leaves.
-- The voltage loop of a real converter, which does what the player does with the slider. The current changes only at a zero crossing, so that its shape stays intact.
-- Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
-- A 16 A breaker trips in half a second to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
-- Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.
+- The input filter. It turns the triangles of the coil into the current at the socket. The drawing has no filter, so its mains wires carry the triangles too, while the violet current is the average a filter leaves. The page says so.
+- The first round uses a coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
+- In the first round the bus stays at 400 V, whatever arrives.
+- Switching ripple in the second and third rounds. A switching cycle is 2000 times shorter than the picture, so the switch is drawn as a blur.
+- The voltage loop of a real converter, which does what the player does with the slider, and also brings the bus back to 400 V. The current changes only at a zero crossing, so that its shape stays intact.
+- Inrush and pre-charge, the fuse, surge protection, and the isolated stage between the bus and the load.
+- What happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The supply stops at 350 V, before that.
+- After a stop the bus stays where it is. A real one discharges slowly, over seconds to minutes, and stays dangerous for all of it.
+- A runaway current. The game reports what the coil would reach, while a real switch or fuse fails long before.
+- A breaker. The card says how long a real one may take.
+- Slow motion: about 100 times slower for the mains, 125,000 times for the zoom.
 
 ## flyback
 
