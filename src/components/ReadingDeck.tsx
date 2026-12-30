@@ -1,10 +1,12 @@
 import { useId, useState } from 'react'
 import {
+  HIGH_VOLTAGE_NOTICE,
   SECTION_LABELS,
   SECTION_ORDER,
   TESTS,
   type TestCard,
 } from '../data/tests'
+import { IconWarn } from './icons'
 import { ScopeScreen } from './ScopeScreen'
 import {
   SECTION_SPAN,
@@ -47,6 +49,18 @@ export function ReadingDeck({
 
   return (
     <main className="sheet" aria-labelledby={titleId}>
+      <aside className="hv-notice" aria-label={HIGH_VOLTAGE_NOTICE.title}>
+        <p className="hv-notice-title">
+          <IconWarn />
+          {HIGH_VOLTAGE_NOTICE.title}
+        </p>
+        <ul className="hv-notice-points">
+          {HIGH_VOLTAGE_NOTICE.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </aside>
+
       <header className="sheet-hero">
         <div className="sheet-hero-main">
           <div>

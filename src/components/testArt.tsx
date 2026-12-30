@@ -310,73 +310,38 @@ export function ArtOcp({ className }: ArtProps) {
   )
 }
 
-/** Hipot tester across a visible isolation barrier. */
+/** Hipot profile: ramp, dwell, ramp down, with capacitive leakage staying under its limit. */
 export function ArtHipot({ className }: ArtProps) {
   return frame(
     <>
-      {/* Hipot instrument */}
-      <rect
-        x="8"
-        y="28"
-        width="40"
-        height="44"
-        rx="2"
+      <path
+        d="M12 46 H30 L56 14 H108 L130 46 H150"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
       />
-      <text x="14" y="48" fontSize="7" fill="currentColor">
-        HIPOT
+      <text x="82" y="28" fontSize="8" fill="currentColor" textAnchor="middle" opacity="0.8">
+        保持
       </text>
-      <path d="M18 56 H38 M18 62 H32" stroke="currentColor" strokeWidth="1.1" />
-      {/* Leads */}
-      <path d="M48 42 H62" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M48 58 H62" stroke="currentColor" strokeWidth="1.3" />
-      {/* Primary */}
-      <rect
-        x="62"
-        y="24"
-        width="28"
-        height="52"
-        rx="1"
+      <path
+        d="M12 62 H150"
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity="0.4"
+        strokeDasharray="4 3"
+      />
+      <text x="13" y="58" fontSize="8" fill="currentColor" opacity="0.7">
+        漏电限值
+      </text>
+      <path
+        d="M12 86 H30 L56 72 H108 L130 86 H150"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"
+        strokeLinejoin="round"
+        opacity="0.7"
       />
-      <text x="66" y="54" fontSize="7" fill="currentColor">
-        初级
-      </text>
-      {/* Isolation barrier */}
-      <path
-        d="M96 18 V78"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeDasharray="3 3"
-      />
-      <path
-        d="M100 18 V78"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeDasharray="3 3"
-      />
-      <text x="90" y="14" fontSize="7" fill="currentColor">
-        隔离
-      </text>
-      {/* Secondary */}
-      <rect
-        x="108"
-        y="24"
-        width="28"
-        height="52"
-        rx="1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <text x="112" y="54" fontSize="7" fill="currentColor">
-        次级
-      </text>
-      <path d="M136 42 H150 M136 58 H150" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
     </>,
     className,
   )
