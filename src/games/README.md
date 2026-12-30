@@ -22,8 +22,31 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Meter.tsx` | A value against its allowed range |
 | `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
+| `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
+| `kit/usePlayhead.ts` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held |
+| `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
+| `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
+| `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
+
+## See, guess, use
+
+Level 4 is the sample of this order:
+
+1. The circuit and its waveforms are on screen from the first second and move together. Colour, number and playhead tie each waveform to the part that causes it.
+2. A guess, then the control unlocks and the picture answers.
+3. Limits drawn on the waveform, and a button to commit. Being in range by chance is not a win.
+4. New conditions, with the old waveform still on screen and nothing moving until the player commits. A miss names the cause, and a retry has other numbers.
+
+What a copy also has to do:
+
+- Say on the page that the current colours are not wire colours. In mains wiring in China blue is neutral and green-yellow is protective earth, so a level with mains or bus voltage says it next to the drawing.
+- Mark every limit as 本例, on the drawing and on the card.
+- Say on the loss card what the mistake does to a real supply.
+- Say on the page what the drawing leaves out, not only in `sim/README.md`.
+- Check that the takeaway holds for the circuit it is carried over to.
+- Dot size shows more or less current, not a measured value. The capacitor's dots and the main dots use different formulas, chosen for a 1 A lamp. With other currents, choose the numbers again and check that a larger current never gets clearly smaller dots.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

@@ -56,19 +56,26 @@ What the game leaves out:
 
 ## mosfet-pwm
 
-The converter of `how-smps-works` with a 5 V output, 3.3 to 33 µH and 8 to 16 V in. The first round uses the 22 µH runs of `how-smps-works`.
+The converter of `how-smps-works` with a 5 V output. `points` has 3.3 to 33 µH and 8 to 16 V in. `game` has what a player can set: 8 to 24 µH, 150 kHz to 1 MHz, 12 V in.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Output voltage | 3 % |
 | Ripple voltage above 1 mV | 5 % |
 | Heat in the switches, ripple current below 1.5 A | 24 %, mostly too high |
+| Ripple current in the game | 1 % |
+| Chip temperature in the game | 2.1 °C too high |
+
+The lamp's current swings by less than 0.02 A, while the coil's swings by up to 2.4 A. The capacitor takes the rest, and that is how the dots are drawn.
+
+From 250 kHz to 1 MHz more than 90 % of the extra heat is in the upper switch, so that is where the game draws the sparks. The test also joins up the drawn wires and compares them with the netlist.
 
 What the game leaves out:
 
+- Each change-over costs the same on the screen. In a real converter turning on usually costs more than turning off, and both depend on the current at that moment.
+- The short dead time in which neither switch is on, and conduction loss, which is in the temperature but has no waveform.
 - Loss in the coil itself, which grows with ripple current and frequency.
-- Coil weight is a rule of thumb: for the same current it grows with the inductance, 0.4 g per µH. The number is made up.
-- Temperatures assume 200 °C/W for the chip, and settle in under a second.
+- Temperatures assume 200 °C/W for the chip, and settle in under a second. The limits of 0.5 A and 65 °C are game values.
 
 ## buck
 

@@ -157,8 +157,8 @@ export const COURSE: CoursePart[] = [
           mission: '让开关快起来，但别把管子烤坏',
           teaches: ['frequency'],
           rounds: [
-            { param: 'frequency', task: '电感不变，找到起伏和发热都能接受的频率' },
-            { param: 'inductance', task: '换一只更小的电感，再找一次' },
+            { param: 'frequency', task: '看着电路和波形，找到起伏和发热都能接受的频率' },
+            { param: 'inductance', task: '换一只线圈，先想好频率再通电' },
           ],
           win: '电流起伏达标，管子的发热也不超',
           fail: '频率一味往上推，开关损耗跟着涨，管子过热',
