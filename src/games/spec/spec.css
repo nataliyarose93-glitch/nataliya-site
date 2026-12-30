@@ -1,0 +1,113 @@
+.sp-scope {
+  height: 330px;
+}
+
+.sp-scope.is-evening {
+  height: 350px;
+}
+
+.sp-scope.is-night {
+  background-color: color-mix(in srgb, var(--g-main) 26%, var(--g-surface));
+}
+
+.sp-ground {
+  fill: color-mix(in srgb, var(--g-main) 22%, var(--g-surface));
+}
+
+.sp-rush {
+  fill: #ffc62e;
+  opacity: 0.32;
+}
+
+.sp-night {
+  fill: #1d5fd1;
+  opacity: 0.16;
+}
+
+.sp-text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-surface);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-text.is-knee {
+  fill: var(--g-main);
+}
+
+.sp-text.is-volts {
+  font-weight: 600;
+}
+
+.sp-mains {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.sp-mains.is-log {
+  stroke-width: 2;
+  stroke-opacity: 0.55;
+}
+
+.sp-knee {
+  fill: none;
+  stroke: var(--g-main);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 6;
+}
+
+.sp-now {
+  fill: var(--g-yellow);
+  stroke: #13233c;
+  stroke-width: 2.4;
+}
+
+.sp-meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem 1.2rem;
+  padding: 0 0.35rem;
+}
+
+.sp-tip {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sp-tip:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 720px) {
+  .sp-scope {
+    height: 230px;
+  }
+
+  .sp-scope.is-evening {
+    height: 250px;
+  }
+
+  .sp-meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 0.9rem;
+  }
+
+  .sp-meters .g-meter-head {
+    white-space: nowrap;
+  }
+
+  .sp-meters .g-meter-head strong {
+    font-size: 1.1rem;
+  }
+
+  .sp-meters small {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+  }
+}

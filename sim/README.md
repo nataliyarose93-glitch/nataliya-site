@@ -159,3 +159,36 @@ Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 2
 | Time for the switch voltage to reach zero in one dead time | 40 ns |
 
 What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
+
+## spec
+
+Mains current of a 3 kW supply that lowers its output below a chosen mains voltage, 178 to 230 V, at 93 to 97 % efficiency. In ngspice the converter follows the shape of the mains with 12 % third harmonic and a 4.7 µF input capacitor, and a slow loop finds the current for the wanted output, so the power factor is a result (0.993) and not an input.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output power | 0.5 % |
+| Mains current | 0.4 % |
+
+What the game leaves out:
+
+- Efficiency depends on mains voltage and load. Here it is one number, as in a specification at 220 V and full load. A real supply loses a little more at low mains voltage, so its current is a little higher too.
+- Prices, purses and the heat a cabinet can carry away are game values. Only the shape is real: every further half percent costs more than the one before.
+- A plug above 16 A overheats in about a second. A real one takes minutes to hours, and the breaker may not trip at all.
+- The evening is made up and lasts 7.5 s. Real mains voltage limits come from the grid's own standard.
+- The power falls in proportion to the voltage below the limit, which keeps the current constant. Real supplies may use steps.
+
+## safety-spacing
+
+Shortest paths between copper areas on a flat board. `run.py` lets a wave spread from the mains copper over a 0.05 mm grid (fast marching) and times its arrival; it needs only Python, no ngspice. The game traces corners instead. 28 random boards with a bump, a track, loose metal or a slot.
+
+| Quantity | Largest error against the solver |
+|---|---|
+| Shortest way through the air | 0.05 mm |
+| Shortest way along the surface, round a slot | 0.27 mm of 10.5 mm; the solver is always the longer one, and halving its grid halves the gap |
+
+What the game leaves out:
+
+- Every distance is a game value: 5 mm through air, 8 mm along the surface, 6.5 mm through air at 4000 m, 1 mm for a slot that counts, 0.5 mm to spare. Real ones come from the safety standard and depend on voltage, overvoltage category, pollution degree, material and altitude.
+- The board has one side. Inner layers, the other side, vias, component bodies and the inside of an optocoupler all have distances of their own.
+- A spark or a leak in the game reaches the other side at once. A real board may work for years on too little distance before it breaks down.
+- The 0.5 mm that a slot keeps from copper is a game value too; the board maker gives the real one.

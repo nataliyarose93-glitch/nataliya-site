@@ -8,6 +8,8 @@ import { INDUCTOR } from './inductor'
 import { LLC } from './llc'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
+import { SAFETY_SPACING } from './safetySpacing'
+import { SPEC } from './spec'
 import type { LevelContent } from './types'
 
 /** Games and written text by lesson id. To add a game: `'<lesson id>': { Game }`. */
@@ -22,6 +24,8 @@ export const LEVELS: Record<string, LevelContent> = {
   flyback: FLYBACK,
   bridge: BRIDGE,
   llc: LLC,
+  spec: SPEC,
+  'safety-spacing': SAFETY_SPACING,
 }
 
 export const hasGame = (id: string) => LEVELS[id]?.Game !== undefined

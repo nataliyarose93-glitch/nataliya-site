@@ -1,0 +1,237 @@
+.ss-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 0.75rem;
+}
+
+.ss-scope svg {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-board {
+  fill: #d5ebdb;
+  stroke: #13233c;
+  stroke-width: 0.2;
+}
+
+.ss-grid {
+  fill: none;
+  stroke: #13233c;
+  stroke-opacity: 0.13;
+  stroke-width: 0.06;
+}
+
+.ss-wire {
+  fill: #2f6fe0;
+}
+
+.ss-wire.is-hot {
+  fill: #d92d3a;
+}
+
+.ss-name {
+  font-weight: 700;
+  fill: #13233c;
+  stroke: #d5ebdb;
+  stroke-width: 0.3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.ss-name[data-inside] {
+  fill: #ffffff;
+  stroke: #33445f;
+}
+
+.ss-hole {
+  fill: #ffffff;
+  stroke: #13233c;
+  stroke-width: 0.16;
+}
+
+.ss-hole.is-bad {
+  fill: #f59e0b;
+}
+
+.ss-cut {
+  fill: none;
+  stroke: #13233c;
+  stroke-width: 0.12;
+  stroke-dasharray: 0.5 0.4;
+  pointer-events: none;
+}
+
+.ss-part {
+  cursor: grab;
+}
+
+.ss-part:active {
+  cursor: grabbing;
+}
+
+.g .ss-part:focus-visible {
+  outline: none;
+}
+
+.ss-focus {
+  fill: transparent;
+  stroke: #13233c;
+  stroke-opacity: 0.45;
+  stroke-width: 0.1;
+  stroke-dasharray: 0.7 0.5;
+}
+
+.ss-part:focus-visible > .ss-focus {
+  stroke-opacity: 1;
+  stroke-width: 0.28;
+  stroke-dasharray: none;
+}
+
+.ss-way {
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.42;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ss-way.is-air {
+  stroke: #ffc62e;
+  stroke-width: 0.3;
+}
+
+.ss-way.is-rest {
+  stroke-width: 0.14;
+  stroke-dasharray: 0.4 0.35;
+}
+
+.ss-way.is-rest.is-air {
+  stroke: #8a5a00;
+}
+
+.ss-legend {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.ss-legend .is-hot {
+  fill: #c81e2c;
+}
+
+.ss-legend .is-safe {
+  fill: #1d5fd1;
+}
+
+:root[data-theme='dark'] .ss-legend .is-hot {
+  fill: #ff959d;
+}
+
+:root[data-theme='dark'] .ss-legend .is-safe {
+  fill: #8fb8ff;
+}
+
+.ss-tag {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: right;
+  font-weight: 600;
+  color: var(--g-ink-2);
+}
+
+.ss-meters {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ss-meters > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--g-tint-border);
+  border-radius: 14px;
+  background: var(--g-tint);
+}
+
+.ss-meters > div > svg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.ss-tip {
+  flex: 1;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--g-ink-2);
+}
+
+.ss-tip.is-now {
+  font-weight: 700;
+  color: var(--g-ink);
+}
+
+.ss-tip[data-short]:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .ss-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .ss-scope {
+    height: 302px;
+  }
+
+  .ss-meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .ss-meters > div {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    padding: 0.35rem 0.45rem 0.4rem;
+  }
+
+  .ss-meters > div > svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+  }
+
+  .ss-meters .g-meter {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ss-meters .g-meter-head {
+    gap: 0.2rem;
+    white-space: nowrap;
+  }
+
+  .ss-meters .g-meter-head strong {
+    font-size: 1.05rem;
+  }
+
+  .ss-meters small {
+    font-size: 0.75rem;
+  }
+}
