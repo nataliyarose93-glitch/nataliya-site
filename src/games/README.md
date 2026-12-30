@@ -20,12 +20,15 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Slider.tsx` | One parameter: drag, − and +, arrow keys, linear or log. `compact` when a round has more than one, `disabled` while a run plays |
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
-| `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useHandOn` moves the keyboard focus on after a guess, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
+| `kit/parts.tsx`, `kit/board.ts` | Circuit symbols, wires, lit loops and moving dots. A level keeps its own `board.ts` with pins and wires, and `sim/drawing.ts` compares it with the netlist |
+| `kit/Bench.tsx` | The panel with the circuit beside a `Scope`, a line that says what happens now, and the pause button |
 | `kit/usePlayhead.ts` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
+| `kit/Commit.tsx` | A control and the button that commits to it. Enter does the same |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
 
@@ -33,7 +36,7 @@ A round is a goal per step, a `View` and the `won` text. The view calls `nextSte
 
 ## See, guess, use
 
-Level 4 is the sample of this order:
+Levels 1 and 4 are the samples of this order:
 
 1. The circuit and its waveforms are on screen from the first second and move together. Colour, number and playhead tie each waveform to the part that causes it.
 2. A guess, then the control unlocks and the picture answers.
