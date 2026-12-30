@@ -1,6 +1,6 @@
-# Nataliya · 大功率开关电源设计教程
+# Nataliya · 大功率开关电源闯关
 
-Chinese SPA for **nataliya.lol** — anonymous beginner course in high-power switching supply design, built around a 3 kW example (PFC + full-bridge LLC) and linked to a design workflow and a bench-test catalogue.
+Chinese SPA for **nataliya.lol** — anonymous learning game about designing a 3 kW switching supply (PFC + full-bridge LLC), linked to a design workflow and a bench-test catalogue.
 
 ## Stack
 
@@ -28,12 +28,21 @@ npm run preview
 
 ## Content
 
-- `src/data/course.ts`: course parts and lessons. Lesson numbers, counts and previous/next follow the order of `COURSE`; ids are the addresses, so keep them stable
+- `src/data/course.ts`: course parts and levels. Level numbers, counts and previous/next follow the order of `COURSE`; ids are the addresses, so keep them stable
+- `src/data/params.ts`: everything a player can set, with its visible effect, name and unit. A level lists what it `teaches` and one `rounds` entry per round: round one has one control, each later round adds one. `npm run dev` throws when a level uses a parameter no earlier level teaches
 - `src/data/example.ts`: the example design. Values not designed yet stay empty and show as 待定. Use generic values and public sources only
+- `src/data/supply.ts`: the block diagram on the home page. A level lights up its `block`
 - Moved lesson addresses go in `MOVED_LESSONS` in `course.ts`
-- Any lesson about the primary side, the bus or bench tests sets `hazard`. Main lessons need no hardware: describe how engineers test, never steps for the reader to follow
-- A lesson section with no body in `LessonPage.tsx` shows its one-line `outline`, marked 待写
-- To add a lesson video, set `video` on the lesson: `src`, `poster` and WebVTT `captions`
+- Any level about the primary side, the bus or bench tests sets `hazard`, which puts a warning next to the game. Main levels need no hardware: simulate how engineers test, never give steps for the reader to follow
+- The page shows 小游戏制作中 and the plan from `course.ts` until a level has a game, and 待写 for text not written yet. A level without a game cannot be passed and shows no stars
+
+### Adding a game
+
+1. Write a component that takes `GameProps` from `src/levels/types.ts` and calls `onComplete({ stars })` with 1, 2 or 3 when the player wins
+2. Register it in `src/levels/index.ts`: `'how-smps-works': { Game: lazy(() => import('./HowSmpsWorks')) }`. The same entry takes the written text: `found`, `example`, `mistakes`
+
+The page keeps the best stars, shows the result bar and mounts the game again for a replay. Show a parameter's effect first, then its name and unit; leave formulas to `example`. A failed round must never suggest that a real mistake at 400 V is harmless.
+
 - `src/data/safety.ts`: high-voltage labels, and for each bench test its safety label and its use on the example design
 - `src/data/tone.ts` and `src/styles/tokens.css`: colour families, one per course part. Light is the default theme; put `data-tone` on an element to colour its cards, drawings and progress
 - `src/data/glossary.ts`: glossary terms
@@ -41,14 +50,14 @@ npm run preview
 - `src/data/calculators.ts`: one calculator per stage
 - `src/data/tests.ts`: 10 test entries with 9 knowledge sections each
 - Every formula carries its validity condition. Do not add circuit schematics that have not passed an independent review.
-- `src/lib/search.ts`: the search box covers lessons, stages (including formulas, checks and mistakes) and tests
+- `src/lib/search.ts`: the search box covers levels, stages (including formulas, checks and mistakes) and tests
 - Brand: Nataliya (anonymous)
 
 ## Routes
 
 Hash routes, so links work on any static host:
 
-- `#/`: course home; `#/learn` scrolls to the lesson list
+- `#/`: level map; `#/learn` scrolls to it
 - `#/learn/<id>` and `#/learn/<id>/<section>`
 - `#/start`: before you begin; `#/glossary` and `#/glossary/<term>`
 - `#/workflow`: workflow overview

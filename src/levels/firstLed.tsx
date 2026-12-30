@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { LessonSectionKey } from '../data/course'
 import { href } from '../lib/route'
+import type { LevelContent } from './types'
 
 const Term = ({ id, children }: { id: string; children: ReactNode }) => (
   <a className="text-link" href={href.glossary(id)}>
@@ -35,18 +35,8 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   )
 }
 
-const Answer = ({ question, children }: { question: string; children: ReactNode }) => (
-  <li>
-    <p>{question}</p>
-    <details>
-      <summary>看答案</summary>
-      {children}
-    </details>
-  </li>
-)
-
-export const LED_LESSON: Partial<Record<LessonSectionKey, ReactNode>> = {
-  key: (
+export const FIRST_LED: LevelContent = {
+  found: (
     <div className="prose">
       <ol>
         <li>电要走完一圈，灯才会亮。</li>
@@ -55,40 +45,38 @@ export const LED_LESSON: Partial<Record<LessonSectionKey, ReactNode>> = {
           <strong>电压不变时，电阻越大，电流越小。</strong>
         </li>
       </ol>
-      <details>
-        <summary>展开细讲</summary>
-        <h4>电要走完一圈</h4>
-        <p>
-          打开手电筒，电从电池的正极（＋）出发，经过灯，再回到负极（−），刚好走完一圈。这一圈叫
-          <Term id="loop">回路</Term>。圈上任何一处断开，整圈的电都会停下来。开关做的就是这件事。
-        </p>
-        <h4>电压：推着电走的那股劲</h4>
-        <p>
-          水塔越高，水压越大，水就越有劲往下流。电池也有这样一股劲，叫<Term id="voltage">电压</Term>
-          。一节普通 5 号碱性电池标的是 1.5 V，三节首尾相接，就是 4.5 V。电压说的总是两个点之间的差别。
-        </p>
-        <h4>电流：每秒流过多少电</h4>
-        <p>
-          每秒流过的电越多，<Term id="current">电流</Term>就越大。1 A 对一颗小灯来说太大了，所以常用毫安，1 A
-          等于 1000 mA。
-        </p>
-        <h4>电阻：给电流设一道关</h4>
-        <p>
-          水管越细，水越难流过去。电路里的这种阻挡，叫<Term id="resistance">电阻</Term>
-          。专门用来挡电流的小零件，名字也叫“电阻”。
-        </p>
-        <p>水管只是一个比方，有一处不像：水管断了，水会流出来；电线断了，电不会洒一地，它只是停住。</p>
-        <h4>LED 为什么要带一个电阻</h4>
-        <p>
-          <Term id="led">LED</Term> 只能单向通电，接反了就不亮。它也管不住自己的电流：红色 LED 两端的电压到 2 V
-          左右就会亮，再往上加一点点，电流会一下子冲得很高，把它烧坏。所以要接上一个电阻，替它把电流限制住。
-        </p>
-      </details>
     </div>
   ),
 
   example: (
     <div className="prose">
+      <h4>电要走完一圈</h4>
+      <p>
+        打开手电筒，电从电池的正极（＋）出发，经过灯，再回到负极（−），刚好走完一圈。这一圈叫
+        <Term id="loop">回路</Term>。圈上任何一处断开，整圈的电都会停下来。开关做的就是这件事。
+      </p>
+      <h4>电压：推着电走的那股劲</h4>
+      <p>
+        水塔越高，水压越大，水就越有劲往下流。电池也有这样一股劲，叫<Term id="voltage">电压</Term>
+        。一节普通 5 号碱性电池标的是 1.5 V，三节首尾相接，就是 4.5 V。电压说的总是两个点之间的差别。
+      </p>
+      <h4>电流：每秒流过多少电</h4>
+      <p>
+        每秒流过的电越多，<Term id="current">电流</Term>就越大。1 A 对一颗小灯来说太大了，所以常用毫安，1 A
+        等于 1000 mA。
+      </p>
+      <h4>电阻：给电流设一道关</h4>
+      <p>
+        水管越细，水越难流过去。电路里的这种阻挡，叫<Term id="resistance">电阻</Term>
+        。专门用来挡电流的小零件，名字也叫“电阻”。
+      </p>
+      <p>水管只是一个比方，有一处不像：水管断了，水会流出来；电线断了，电不会洒一地，它只是停住。</p>
+      <h4>LED 为什么要带一个电阻</h4>
+      <p>
+        <Term id="led">LED</Term> 只能单向通电，接反了就不亮。它也管不住自己的电流：红色 LED 两端的电压到 2 V
+        左右就会亮，再往上加一点点，电流会一下子冲得很高，把它烧坏。所以要接上一个电阻，替它把电流限制住。
+      </p>
+      <h4>算一算电流</h4>
       <p className="prose-formula">电流 ≈（电池电压 − LED 电压）÷ 电阻</p>
       <p>用 330 Ω 时：（4.5 V − 1.9 V）÷ 330 Ω ≈ 8 mA。</p>
       <Table
@@ -198,27 +186,6 @@ export const LED_LESSON: Partial<Record<LessonSectionKey, ReactNode>> = {
       </p>
       <p>做完以后关掉开关。如果几天内不用，把电池取出来。</p>
     </div>
-  ),
-
-  exercise: (
-    <ol className="prose prose-quiz">
-      <Answer question="20 mA 等于多少 A？">
-        <p>0.02 A。1 A 等于 1000 mA，所以用 20 除以 1000。</p>
-      </Answer>
-      <Answer question="电池不变，把 1 kΩ 的电阻换成 2 kΩ，灯会变亮还是变暗？">
-        <p>变暗。电压没变，电阻变大，电流就变小。</p>
-      </Answer>
-      <Answer question="把电阻从 LED 的前面挪到后面，灯还能正常亮吗？LED 会不会烧坏？">
-        <p>
-          能正常亮，也不会烧坏。这一圈只有一条路，流过电阻和 LED 的电流一样大，所以电阻放在哪边都能把电流限制住。
-        </p>
-      </Answer>
-      <Answer question="有人说：“电流经过 LED 时被用掉了，所以回到电池的电流会少一些。”对吗？">
-        <p>
-          不对。只有一条路时，处处的电流都一样大。真正用掉的是电池里存的能量，它变成了光和热。
-        </p>
-      </Answer>
-    </ol>
   ),
 
   mistakes: (

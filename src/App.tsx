@@ -24,7 +24,7 @@ import { WorkflowHome } from './components/WorkflowHome'
 import { COURSE, LESSONS, partOf } from './data/course'
 import { TESTS } from './data/tests'
 import { PHASES, PHASE_BY_ID, STAGES } from './data/workflow'
-import { useDoneLessons } from './lib/progress'
+import { useProgress } from './lib/progress'
 import {
   applyScroll,
   href,
@@ -57,11 +57,11 @@ const getInitialTheme = (): ThemeMode =>
 function titleOf(route: Route) {
   switch (route.view) {
     case 'lesson':
-      return `${route.lesson.title} · 电源教程 · Nataliya`
+      return `${route.lesson.title} · 电源闯关 · Nataliya`
     case 'start':
-      return '开始前 · 电源教程 · Nataliya'
+      return '开始前 · 电源闯关 · Nataliya'
     case 'glossary':
-      return '术语表 · 电源教程 · Nataliya'
+      return '术语表 · 电源闯关 · Nataliya'
     case 'workflow':
       return '开关电源设计流程 · Nataliya'
     case 'stage':
@@ -73,7 +73,7 @@ function titleOf(route: Route) {
     case 'missing':
       return '页面不存在 · Nataliya'
     default:
-      return 'Nataliya · 大功率开关电源设计教程'
+      return 'Nataliya · 大功率开关电源闯关'
   }
 }
 
@@ -101,8 +101,8 @@ const KIND_OF_VIEW: Partial<Record<Route['view'], Kind>> = {
   tests: 'test',
 }
 
-const KIND_TITLES: Record<Kind, string> = { lesson: '教程', stage: '设计流程', test: '台架测试' }
-const RAIL_LABELS: Record<Kind, string> = { lesson: '课程目录', stage: '设计流程目录', test: '测试目录' }
+const KIND_TITLES: Record<Kind, string> = { lesson: '关卡', stage: '设计流程', test: '台架测试' }
+const RAIL_LABELS: Record<Kind, string> = { lesson: '关卡目录', stage: '设计流程目录', test: '测试目录' }
 
 const PART_PILLS = [
   { name: ALL_CATEGORY, count: LESSONS.length },
@@ -127,7 +127,7 @@ export default function App() {
   const [lastTestId, setLastTestId] = useState<string>(TESTS[0].id)
   const searchRef = useRef<HTMLInputElement>(null)
 
-  const done = useDoneLessons()
+  const { stars } = useProgress()
 
   const page = pageKeyOf(route)
   const title = titleOf(route)
@@ -195,12 +195,12 @@ export default function App() {
   // The rail lists its own kind, plus the other kinds while searching.
   const groups = useMemo(() => {
     const items = {
-      lesson: shownLessons.map((hit) => lessonRailItem(hit, done.has(hit.lesson.id))),
+      lesson: shownLessons.map((hit) => lessonRailItem(hit, stars.get(hit.lesson.id))),
       stage: shownStages.map(stageRailItem),
       test: shownTests.map(testRailItem),
     }
     return order.map((kind) => ({ title: KIND_TITLES[kind], items: items[kind] }))
-  }, [order, shownLessons, shownStages, shownTests, done])
+  }, [order, shownLessons, shownStages, shownTests, stars])
 
   const rail = {
     lesson: { pills: PART_PILLS, pill: part, onPill: setPart },
@@ -243,6 +243,8 @@ export default function App() {
       const target = e.target as HTMLElement | null
       const inInput =
         target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
+      // A game may use any key for its own controls.
+      if (e.defaultPrevented || target?.closest('.game-slot')) return
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -288,7 +290,7 @@ export default function App() {
             <span className="brand-led" aria-hidden="true" />
             <span>Nataliya</span>
           </a>
-          <span className="brand-sub">大功率开关电源设计教程</span>
+          <span className="brand-sub">大功率开关电源闯关</span>
         </div>
 
         <div className="topbar-search">
@@ -311,8 +313,8 @@ export default function App() {
             ref={searchRef}
             type="search"
             className="search-input"
-            placeholder="搜索课程、阶段、测试或公式…"
-            aria-label="搜索课程、流程阶段与测试条目"
+            placeholder="搜索关卡、阶段、测试或公式…"
+            aria-label="搜索关卡、流程阶段与测试条目"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -379,7 +381,7 @@ export default function App() {
           <nav className="segmented" aria-label="主导航">
             {[
               {
-                label: '电源教程',
+                label: '关卡地图',
                 to: href.home,
                 on: ['home', 'lesson', 'start', 'glossary'].includes(route.view),
               },
@@ -413,7 +415,9 @@ export default function App() {
             activeId={page}
             query={q}
           />
-          {route.view === 'lesson' ? <LessonPage key={route.lesson.id} lesson={route.lesson} /> : null}
+          {route.view === 'lesson' ? (
+            <LessonPage key={route.lesson.id} lesson={route.lesson} section={section} />
+          ) : null}
           {route.view === 'stage' ? <StageSheet key={route.stage.id} stage={route.stage} /> : null}
           {route.view === 'test' ? (
             <ReadingDeck
@@ -461,7 +465,7 @@ export default function App() {
           <p className="gallery-desc">链接可能写错了，或者条目已经改名。</p>
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.home}>
-              回到教程首页
+              回到关卡地图
             </a>
             <a className="btn-outline" href={href.workflow}>
               查看设计流程

@@ -1,16 +1,22 @@
-/** `theory` lessons deal with mains or bus voltage on paper; `bench` lessons describe live work. */
+/**
+ * `theory` levels deal with mains or bus voltage on paper; `bench` levels simulate live work. The page
+ * shows these notes outside the game, so no game can hide them.
+ */
 export type HazardLevel = 'theory' | 'bench'
 
 export const HAZARDS: Record<HazardLevel, { label: string; note: string }> = {
   theory: {
     label: '高压',
-    note: '这一课讲到市电或约 400 V 的直流母线，碰到可能致命。这里只讲原理和计算，不需要接线。',
+    note: '这一关涉及市电或约 400 V 的直流母线，碰到可能致命。这里不用接线，也不要照着接。',
   },
   bench: {
-    label: '高压 · 只讲流程，不要照做',
-    note: '这里讲工程师怎么做，不是给你照着操作的步骤。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
+    label: '高压 · 只模拟流程，不要照做',
+    note: '这里模拟工程师的做法，不是给你照着操作的步骤。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
   },
 }
+
+/** Said on every hazardous level, next to the game. */
+export const GAME_IS_NOT_REAL = '游戏里失败了可以重来，真的高压没有第二次机会。'
 
 export type TestSafetyLevel = 'never-alone' | 'output-side'
 

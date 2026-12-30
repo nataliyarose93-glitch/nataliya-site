@@ -83,7 +83,7 @@ export function ReadingDeck({
             ) : null}
             {lessonsForTest(test.id).length > 0 ? (
               <div className="lesson-stages">
-                <span>对应课程</span>
+                <span>对应关卡</span>
                 {lessonsForTest(test.id).map((lesson) => (
                   <a key={lesson.id} className="tag-badge tag-badge--link" href={href.lesson(lesson.id)}>
                     {lessonCode(lesson)} {lesson.title}
