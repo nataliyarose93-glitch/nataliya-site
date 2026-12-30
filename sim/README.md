@@ -25,19 +25,22 @@ What the game leaves out:
 
 ## capacitor
 
-A capacitor feeding a constant-current load through gaps in its supply, charged through a resistor.
+A 6 V supply that fails for a moment, over and over, an 8 Ω charging resistor, and a capacitor in parallel with a constant-current load.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Voltage along a ride over one gap | 0.03 V |
-| Lowest and highest voltage on the stripes | 0.02 V |
+| Lowest and highest voltage, 0.9 to 10 mF, 0.05 and 0.1 A, 30 to 120 ms without supply | 0.01 V |
+| Voltage at any moment | 0.02 V |
+| Capacitor current at any moment | 0.003 A |
+
+`board.test.ts` joins up the drawn wires, compares them with the netlist, and checks which way the current goes through which parts.
 
 What the game leaves out:
 
-- A real computer behind a regulator draws more current as the voltage falls. Here the current is constant.
+- A real computer behind a regulator draws more current as the voltage falls, and none while it is off. Here the current is constant until the capacitor is empty. ngspice would pull the voltage below zero, so those cases are not compared.
 - Capacitor ESR and leakage, and the loss of capacitance with voltage in ceramic parts.
-- The drawn can grows with the cube root of the capacitance. That holds for one type at one voltage.
-- Everything runs in slow motion: the whole first ride lasts 0.24 s in reality.
+- The plates grow with the square root of the capacitance. That stands for the footprint of one type at one voltage and one height.
+- About 20 times slower than real. 3 V, 3.3 V, the outages and the box are game values.
 
 ## inductor
 

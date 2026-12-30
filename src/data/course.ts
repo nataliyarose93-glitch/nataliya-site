@@ -114,12 +114,13 @@ export const COURSE: CoursePart[] = [
         stages: ['circuit-design'],
         block: 'bus',
         game: {
-          mission: '换一颗电容，把晃动的电压稳下来',
+          mission: '电源老断一下，选颗电容，让小电脑别重启',
           teaches: ['capacitance'],
           rounds: [
-            { param: 'capacitance', task: '让电压的起伏低于上限，电容又不能太占地方' },
+            { param: 'capacitance', task: '看着电路和波形选电容：断电不重启，也装得进盒子' },
+            { param: 'capacitance', task: '断电时间变了，先想好电容再通电' },
           ],
-          win: '纹波低于上限，体积也不超',
+          win: '断电也不重启，电容也装得下',
           fail: '电容太小，电压一掉，设备就重启；太大，装不进去',
         },
         outline: {
