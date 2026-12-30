@@ -68,14 +68,14 @@ export const PRESETS = [
   { watts: 6000, like: '通信机柜' },
   { watts: 10000, like: '机房电源柜' },
 ]
-/** The same as the levels' example, so a first visit matches what the games show. */
-export const DEFAULT_POWER = 3000
+/** The levels' example. Never preselected: the page is about the visitor's own choice. */
+export const EXAMPLE_POWER = 3000
 /** The example's input range and where its full power starts. Written only in `example.ts`; empty until settled there. */
 export const exampleInputRange = () => EXAMPLE_SPECS.find((s) => s.label === '输入电压范围')?.value
 
-/** The nearest power on the slider, or the default when `value` is not a number. */
-export function snapPower(value: unknown) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_POWER
+/** The nearest power on the slider, or nothing when `value` is not a number. */
+export function snapPower(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null
   return POWERS.reduce((best, w) => (Math.abs(w - value) < Math.abs(best - value) ? w : best))
 }
 
@@ -139,9 +139,17 @@ export const TOPOLOGY_NAME: Record<Topology, string> = { flyback: '反激', half
 
 /** What to say about the mains. Short: the number stands above it. */
 export function mainsNote({ mains, inputAmps }: Plan) {
-  if (mains === 'socket10') return '10 A 插座够用，别和其他大电器挤一路'
-  if (mains === 'socket16') return '10 A 插座不够，要单独一路 16 A 插座'
-  if (mains === 'three') return '一根相线太吃力，要由电工接三相电'
+  if (mains === 'socket10') {
+    return inputAmps * (MAINS / LOW_MAINS) > 0.8 * LIMITS.socket10
+      ? '10 A 插座余量不多。要长时间满载，最好由电工接一路 16 A 插座'
+      : '10 A 插座够用，别和其他大电器挤一路'
+  }
+  if (mains === 'socket16') {
+    return inputAmps < LIMITS.socket10
+      ? '电压偏低时会超过 10 A，普通墙插不够。由电工接一路 16 A 插座，别用插线板或转换插头凑'
+      : '普通墙插只有 10 A，不够。由电工接一路 16 A 插座，别用插线板或转换插头凑'
+  }
+  if (mains === 'three') return '一根相线太吃力，要由电工接三相专用回路，不能分开插三个插座'
   return inputAmps < LIMITS.socket16
     ? '接近 16 A，电压偏低时要少输出一些。由电工接专用回路'
     : '超过了 16 A 插座，要由电工接专用回路'
@@ -149,7 +157,7 @@ export function mainsNote({ mains, inputAmps }: Plan) {
 
 /** One sentence on why it is built this way. */
 export function whyOf({ topology, modules, phases, mains }: Plan) {
-  if (mains === 'three') return '电流大到要三根相线来分。三台一样的模块，每根相线接一台，输出并在一起。'
+  if (mains === 'three') return '电流大到要三根相线来分。三台一样的模块，各接在一根相线和零线之间，每台还是 220 V，输出并在一起。'
   if (modules === 2) return '一台做到这么大，又挤又热。两台一样的模块并在一起，各出一半力。'
   if (topology === 'flyback') return '功率小，一只开关加一个变压器就够，零件最少。'
   if (topology === 'half') return '反激要先把能量存进变压器，功率一大，变压器就太大。换成两只开关轮流推，不用先存。'
@@ -209,7 +217,7 @@ export const CHOICES: Choice[] = [
     name: '插座还是专用回路',
     here: `${LOW_MAINS} V、满功率时超过 ${LIMITS.socket16} A`,
     range: '看当地规范和线路，由电工定。电源也可以在电压偏低时少输出，把电流压住',
-    why: '单相供电允许比 220 V 低 10%，那时电流最大。普通墙插是 10 A，大一号的是 16 A。',
+    why: '单相供电允许比 220 V 低 10%，那时电流最大。普通墙插是 10 A，大一号的是 16 A。插线板和转换插头一般也只有 10 A，不能拿来凑。换大插座时，电线和断路器要一起换。',
     sources: [
       { name: '供电营业规则 第五十七条', url: 'https://www.gov.cn/zhengce/202403/content_6940033.htm' },
       { name: 'GB 1002-2024', url: 'https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=F8C9E208891B7BB5AF1B3E64933693C2' },
@@ -219,8 +227,9 @@ export const CHOICES: Choice[] = [
     name: '单相还是三相',
     here: `${LOW_MAINS} V、满功率时超过 ${LIMITS.onePhaseMains} A`,
     range: '常见 6~12 kW。也可以不用三台单相模块，做成一台三相 PFC，那时母线更高',
-    why: '单相插座标准最大到 32 A。供电规则里，单相设备合计 12 kW 以下可以用 220 V。',
+    why: '单相插座标准最大到 32 A。供电规则里，单相设备合计 12 kW 以下可以用 220 V。三台单相模块要接在相线和零线之间。两根相线之间是 380 V，接上去可能当场炸裂。零线断了，也可能有模块分到接近 380 V，所以还要有过压保护。',
     sources: [
+      { name: 'ABB 零线断开的后果', url: 'https://library.e.abb.com/public/f76d65081d5d887148257ac9001bdd30/Effect%20of%20neutral%20loss%20in%20LV%20networks.pdf' },
       { name: '供电营业规则 第九条', url: 'https://www.gov.cn/zhengce/202403/content_6940033.htm' },
       { name: 'Infineon 充电机功率分级', url: 'https://www.infineon.com/product-information/ev-charging-levels-explained' },
     ],
@@ -229,7 +238,7 @@ export const CHOICES: Choice[] = [
     name: '二极管还是同步整流',
     here: `每台 ${LIMITS.diodes} A`,
     range: '常见 5~10 A',
-    why: '二极管每安培要丢掉约半瓦。电流一大，换成 MOSFET 更凉。',
+    why: '二极管每安培要丢掉半瓦到一瓦。电流一大，换成 MOSFET 更凉。',
     sources: [{ name: 'Diodes AN69', url: 'https://www.diodes.com/assets/App-Note-Files/an69_v3.pdf' }],
   },
   {

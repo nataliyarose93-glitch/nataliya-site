@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ampsText, CHOICES, DEFAULT_POWER, efficiencyAt, exampleInputRange, heatText, LIMITS, LOW_MAINS, MAINS, mainsNote, planAt, POWERS, powerText, PRESETS, snapPower, whyOf,
+  ampsText, CHOICES, efficiencyAt, EXAMPLE_POWER, exampleInputRange, heatText, LIMITS, LOW_MAINS, MAINS, mainsNote, planAt, POWERS, powerText, PRESETS, snapPower, whyOf,
 } from '../../src/data/power.ts'
 import { EXAMPLE, EXAMPLE_SPECS } from '../../src/data/example.ts'
 import { SUPPLY_BLOCKS, supplyAt } from '../../src/data/supply.ts'
@@ -30,15 +30,21 @@ test('3 kW agrees with the levels', () => {
   near(plan.heat, 158, 1)
   assert.match(mainsNote(plan), /接近 16 A，电压偏低时要少输出.*电工/)
   assert.match(mainsNote(planAt(4000)), /^超过了 16 A/)
+  for (const w of [1500, 1800]) assert.match(mainsNote(planAt(w)), /^10 A 插座余量不多.*电工/)
+  for (const w of [1900, 2000]) assert.match(mainsNote(planAt(w)), /^电压偏低时会超过 10 A.*电工/)
+  assert.match(mainsNote(planAt(2900)), /^普通墙插只有 10 A，不够.*电工/)
+  for (const w of [1900, 2900]) assert.match(mainsNote(planAt(w)), /别用插线板或转换插头/)
+  assert.match(mainsNote(planAt(6000)), /电工.*不能分开插三个插座/)
+  assert.match(whyOf(planAt(6000)), /相线和零线之间，每台还是 220 V/)
 })
 
 test('the example keeps its socket current down by giving less at low voltage', () => {
-  assert.equal(powerText(DEFAULT_POWER), EXAMPLE.power)
+  assert.equal(powerText(EXAMPLE_POWER), EXAMPLE.power)
   assert.ok(EXAMPLE_SPECS.some((s) => s.label === '输入电压范围'), 'the home page looks this label up')
   const range = exampleInputRange()
   if (!range) return // Not settled in `example.ts` yet, so the home page leaves it out.
   const knee = Number(range.match(/(\d+) V 以上/)?.[1])
-  const amps = DEFAULT_POWER / (EFFICIENCY * knee * 0.99)
+  const amps = EXAMPLE_POWER / (EFFICIENCY * knee * 0.99)
   assert.ok(amps > 15 && amps <= 15.5, `${amps} A at ${knee} V`)
 })
 
@@ -110,12 +116,17 @@ test('a bigger supply never gets simpler or lighter', () => {
 
 test('every block stays on the map, so no star goes missing', () => {
   const ids = SUPPLY_BLOCKS.map((b) => b.id).toSorted()
-  for (const plan of plans) {
+  for (const plan of [null, ...plans]) {
     const blocks = supplyAt(plan)
+    assert.equal(blocks.filter((b) => b.zone !== 'support').length, 6)
     assert.deepEqual(blocks.map((b) => b.id).toSorted(), ids)
-    assert.equal(blocks.some((b) => b.spare), plan.topology === 'flyback')
-    assert.ok(whyOf(plan).length > 10)
+    assert.equal(blocks.some((b) => b.spare), plan?.topology === 'flyback')
+    if (plan) assert.ok(whyOf(plan).length > 10)
   }
+})
+
+test('nothing about 3 kW shows before a power is picked', () => {
+  assert.doesNotMatch(supplyAt(null).map((b) => b.name + b.role).join(), /kW|\d A|LLC|[一两四]/)
 })
 
 test('the slider and what it remembers', () => {
@@ -124,8 +135,7 @@ test('the slider and what it remembers', () => {
   assert.deepEqual(POWERS, POWERS.toSorted((a, b) => a - b))
   assert.equal(new Set(POWERS).size, POWERS.length)
   for (const { watts } of PRESETS) assert.ok(POWERS.includes(watts))
-  assert.ok(PRESETS.some((p) => p.watts === DEFAULT_POWER))
-  for (const bad of [null, undefined, 'x', '3000', NaN, Infinity, {}]) assert.equal(snapPower(bad), DEFAULT_POWER)
+  for (const bad of [null, undefined, 'x', '3000', NaN, Infinity, {}]) assert.equal(snapPower(bad), null)
   assert.deepEqual([snapPower(-5), snapPower(1e9), snapPower(3333), snapPower(750)], [100, 10000, 3300, 750])
   assert.deepEqual([powerText(100), powerText(975), powerText(1000), powerText(5250)], ['100 W', '975 W', '1 kW', '5.25 kW'])
 })

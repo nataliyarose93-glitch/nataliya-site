@@ -7,14 +7,14 @@ function load() {
   try {
     return snapPower(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
   } catch {
-    return snapPower(null)
+    return null
   }
 }
 
 let power = load()
 const listeners = new Set<() => void>()
 
-function publish(next: number) {
+function publish(next: number | null) {
   power = next
   for (const notify of listeners) notify()
 }
@@ -41,5 +41,5 @@ export function choosePower(watts: number) {
   }
 }
 
-/** The power picked on the home page, in W. Shared by every open tab of this browser. */
+/** The power picked on the home page, in W, or nothing before the first pick. Shared by every open tab of this browser. */
 export const usePower = () => useSyncExternalStore(subscribe, () => power)

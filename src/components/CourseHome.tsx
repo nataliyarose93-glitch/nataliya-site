@@ -8,7 +8,6 @@ import { href } from '../lib/route'
 import { LessonArt } from './lessonArt'
 import { Difficulty, NewParams, StarRow } from './LevelMarks'
 import { PowerPicker } from './PowerPicker'
-import { PowerView } from './PowerView'
 import { SupplyMap } from './SupplyMap'
 
 function LevelCard({
@@ -66,10 +65,9 @@ export function CourseHome() {
           <h1 className="flow-title" data-page-title tabIndex={-1}>
             你想造多大的开关电源？
           </h1>
-          <p className="sheet-subtitle">选一个功率，看看它为什么要这样造。再一关一关，弄懂里面的每一块。</p>
+          <p className="sheet-subtitle">选一个功率，看里面怎么变。再闯关，弄懂每一块。</p>
         </div>
         <PowerPicker />
-        <PowerView />
         <div className="quest-go">
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.lesson(next.id)}>

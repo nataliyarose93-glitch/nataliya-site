@@ -34,25 +34,31 @@ export type BlockId = (typeof SUPPLY_BLOCKS)[number]['id']
 
 const SWITCHES = { 1: '一只开关', 2: '两只开关', 4: '四只开关' }
 
-/** One module of the supply at this power. Always the same blocks, so no star ever goes missing. */
-export function supplyAt(plan: Plan): SupplyBlock[] {
-  const { topology, phases, switches, diodes, moduleAmps, modules, fan } = plan
-  const amps = `${modules > 1 ? '每台 ' : ''}${ampsText(moduleAmps)}`
-  const changes: Partial<Record<BlockId, Partial<SupplyBlock>>> = {
-    pfc: { role: phases === 2 ? '两路错开，跟着电压走' : '一路，跟着电压走' },
-    bridge: { name: TOPOLOGY_NAME[topology], role: `${SWITCHES[switches]}，软开关` },
-    rectifier: { name: diodes ? '二极管整流' : '同步整流', role: amps },
-    board: { role: fan ? '装得下，用风扇吹' : '装得下，靠外壳散热' },
+/** One module of the supply. Always the same blocks, so no star ever goes missing. No plan: nothing is picked yet. */
+export function supplyAt(plan: Plan | null): SupplyBlock[] {
+  const changes: Partial<Record<BlockId, Partial<SupplyBlock>>> = {}
+  if (!plan) {
+    changes.pfc = { role: '几路？' }
+    changes.bridge = { name: '隔离变换', role: '几只开关？' }
+    changes.rectifier = { name: '整流', role: '多大电流？' }
+  } else {
+    changes.pfc = { role: plan.phases === 2 ? '两路错开' : '一路' }
+    changes.bridge = { name: TOPOLOGY_NAME[plan.topology], role: SWITCHES[plan.switches] }
+    changes.rectifier = {
+      name: plan.diodes ? '二极管整流' : '同步整流',
+      role: `${plan.modules > 1 ? '每台 ' : ''}${ampsText(plan.moduleAmps)}`,
+    }
+    changes.board = { role: plan.fan ? '装得下，用风扇吹' : '装得下，靠外壳散热' }
   }
   // The flyback level normally teaches the auxiliary supply. In a small supply that circuit is the main one,
   // and a winding on its transformer feeds the control.
-  if (topology === 'flyback') {
-    changes.aux = { name: '反激', role: `${SWITCHES[switches]}，先存再放`, zone: 'high' }
+  if (plan?.topology === 'flyback') {
+    changes.aux = { name: '反激', role: SWITCHES[plan.switches], zone: 'high' }
     changes.bridge = { name: '桥式变换', role: '功率更大才用', zone: 'support', spare: true }
-    changes.transformer = { role: '存能、降压和隔离' }
+    changes.transformer = { role: '存能和隔离' }
   }
   const blocks = SUPPLY_BLOCKS.map((block): SupplyBlock => ({ ...block, ...changes[block.id] }))
-  if (topology !== 'flyback') return blocks
+  if (plan?.topology !== 'flyback') return blocks
   const flyback = blocks.find((b) => b.id === 'aux')!
   return blocks.flatMap((b) => (b === flyback ? [] : b.id === 'bus' ? [b, flyback] : [b]))
 }
