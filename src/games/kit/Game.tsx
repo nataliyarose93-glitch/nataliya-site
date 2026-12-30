@@ -202,7 +202,8 @@ export function Game({ title, rounds, onComplete }: Props) {
           <round.View
             key={`${round.id}-${attempt}`}
             step={step}
-            nextStep={() => setStep((s) => s + 1)}
+            // Counted from the step on screen: a slow device can run another tick, and call this again, before React redraws.
+            nextStep={() => setStep(step + 1)}
             win={win}
             fail={fail}
             live={live}

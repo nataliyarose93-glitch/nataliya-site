@@ -159,3 +159,42 @@ Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 2
 | Time for the switch voltage to reach zero in one dead time | 40 ns |
 
 What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
+
+## gate-drive
+
+One hard-switched leg on 400 V with 20 A from the load, two 650 V MOSFETs with the same gate resistor, 20 nH in the bus. The game solves the same circuit step by step (0.05 ns) in the browser. 60 runs are compared: 4 to 40 ohm, 60 to 350 ns dead time, 0 to -7 V, thresholds of 3.4 V (cold) and 2.2 V (hot).
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Time with both switches shut | 3 ns |
+| Peak voltage on a switch | 3.2 %, too low at small resistors |
+| Gate voltage of the sleeping switch, highest and lowest | 0.09 V and 0.06 V |
+| Heat of one period of switching | 11 µJ, which is 1.1 W at 100 kHz |
+
+Gate voltages and heat are compared only where the switches never conduct together. Otherwise the game shows a short and a round is lost.
+
+What the game leaves out:
+
+- Inductance in the gate path and in the source lead, which makes the real gate ring. Real bumps and dips are often larger.
+- Separate resistors for turning on and off, and a Miller clamp. Both are common in real drivers. The page names the first.
+- Heat from conduction, and any change of temperature while the game runs. The hot chip is a lower threshold and nothing else.
+- Isolation is not simulated. The page explains the immunity against fast voltage steps (CMTI).
+- The margins (30 ns, 1 V to the threshold, 1 V to the gate limit) and all heat limits are game values.
+
+## power-devices
+
+One leg of a soft-switched full bridge as it changes over, with silicon, SiC and GaN parts at 650 V and SiC at 1200 V, each at four or five chip sizes. The game uses closed formulas for the charge that the magnetising current has to move, for what is burnt when it does not finish, for the diode in the rest of the dead time and for the gate. 51 runs are compared.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Voltage left when the switch closes | 34 V, for the largest SiC chip at 80 ns; 7 V with silicon, 21 V with 1200 V SiC on 800 V |
+| Heat of one handover | 14 %, or 0.3 µJ where it is below 3 µJ |
+
+What the game leaves out:
+
+- Heat from turning off. It is small here because the output charge keeps the voltage low while the current stops.
+- Magnetising current is fixed at 8 A (4 A on 800 V) and the tank current at 9.8 A (4.9 A) for 3 kW, at every frequency. A real design would choose both again.
+- The hot resistance is a fixed factor. A real chip that runs cooler has less of it.
+- The dead time follows the frequency by a made-up rule, 60 ns + 0.9 % of the period, and the size of the transformer follows frequency to the power of 0.7.
+- Prices are made up. They only keep the usual order, silicon below the others.
+- Cooling is the same for every chip. A smaller chip is harder to cool, which the game does not show.

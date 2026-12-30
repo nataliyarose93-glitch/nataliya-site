@@ -1,0 +1,201 @@
+.wafer-chip.is-si { --chip: #a9c4e4; }
+.wafer-chip.is-sic { --chip: #8fd9c2; }
+.wafer-chip.is-gan { --chip: #dcb6f7; }
+.wafer-chip.is-sic1200 { --chip: #58bfa3; }
+.wafer-chip.is-gone { --chip: #94a3b8; }
+
+.wafer-body {
+  fill: color-mix(in srgb, var(--chip) 45%, #ffffff);
+  stroke: #13233c;
+  stroke-width: 3;
+}
+
+.wafer-water {
+  fill: var(--chip);
+}
+
+.wafer-disc {
+  fill: var(--g-surface);
+  stroke: var(--g-tint-border);
+  stroke-width: 1.5;
+}
+
+.wafer-glow {
+  fill: #f59e0b;
+}
+
+.wafer-sink {
+  fill: #94a3b8;
+}
+
+.wafer-fins {
+  stroke: #94a3b8;
+  stroke-width: 5;
+}
+
+.wafer-heat {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.wafer-stream {
+  fill: none;
+  stroke: #d9660b;
+  stroke-width: 7;
+  stroke-dasharray: 9 7;
+  animation: wafer-stream 0.35s linear infinite;
+}
+
+@keyframes wafer-stream {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.wafer-bang {
+  fill: #ffc62e;
+  stroke: #d97706;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.wafer-lane {
+  fill: var(--g-surface);
+  stroke: var(--g-tint-border);
+  stroke-width: 1.5;
+}
+
+.wafer-dead {
+  fill: var(--g-ok-fill);
+  opacity: 0.22;
+}
+
+.wafer-dead.is-late {
+  fill: var(--g-warn-fill);
+}
+
+.wafer-line {
+  fill: none;
+  stroke: var(--g-main);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.wafer-crash {
+  stroke: #f97316;
+  stroke-width: 7;
+}
+
+.wafer-close {
+  stroke: var(--g-second);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.wafer-dot {
+  fill: #ffc62e;
+  stroke: #13233c;
+  stroke-width: 2.5;
+}
+
+.wafer-part {
+  fill: var(--g-fill);
+}
+
+.wafer-part.is-second {
+  fill: var(--g-warn-fill);
+}
+
+.wafer-limit {
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.wafer-limit.is-over {
+  stroke: var(--g-second);
+}
+
+.wafer-note {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.wafer-note.is-main {
+  fill: var(--g-main);
+}
+
+.wafer-note.is-second {
+  fill: var(--g-second);
+}
+
+.wafer-note.is-quiet {
+  font-weight: 600;
+  fill: var(--g-ink-2);
+}
+
+.wafer-meters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.wafer-meters > .g-meter {
+  flex: 1;
+  min-width: 0;
+}
+
+.wafer-kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.wafer-kinds button {
+  min-height: 48px;
+  padding: 0.2rem;
+  border: 2px solid var(--g-border-2);
+  border-radius: 12px;
+  background: var(--g-surface);
+  color: var(--g-ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.wafer-kinds small {
+  display: block;
+  font-weight: 600;
+  color: var(--g-ink-2);
+}
+
+.wafer-kinds button[aria-pressed='true'] {
+  border-color: var(--g-main);
+  background: var(--g-tint);
+}
+
+.wafer-kinds button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .wafer-meters {
+    gap: 0.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .wafer-note {
+    font-size: 12px;
+  }
+
+  .g-scope.wafer-tight {
+    height: 290px;
+  }
+}

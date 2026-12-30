@@ -1,0 +1,216 @@
+.dragon-pipe {
+  fill: none;
+  stroke: var(--g-ink-2);
+}
+
+.dragon-pipe.is-inside {
+  stroke: var(--g-surface);
+}
+
+.dragon-flow {
+  fill: none;
+  stroke: #d9660b;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 12;
+  animation: dragon-flow 0.4s linear infinite;
+}
+
+.dragon-short {
+  fill: none;
+  stroke: #f97316;
+  stroke-dasharray: 22 8;
+  animation: dragon-flow 0.12s linear infinite;
+}
+
+@keyframes dragon-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.dragon-tag rect {
+  fill: #475569;
+}
+
+.dragon-tag.is-high rect {
+  fill: #d92d20;
+}
+
+.dragon-tag text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+
+.dragon-door {
+  fill: #94a3b8;
+  stroke: #13233c;
+  stroke-width: 2;
+}
+
+.dragon-door.is-open {
+  fill: #ffc62e;
+}
+
+.dragon-skin,
+.dragon-comb {
+  stroke: #13233c;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  fill: #7db7ff;
+}
+
+.dragon.is-second .dragon-skin,
+.dragon.is-second .dragon-comb {
+  fill: #ffb066;
+}
+
+.dragon.is-gone .dragon-skin,
+.dragon.is-gone .dragon-comb {
+  fill: #94a3b8;
+}
+
+.dragon-horn {
+  fill: #fff3cf;
+  stroke: #13233c;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.dragon-nose {
+  stroke: #13233c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.dragon-heat {
+  fill: #f59e0b;
+}
+
+.dragon-zzz {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--g-ink-2);
+}
+
+.dragon-bang {
+  fill: #ffc62e;
+  stroke: #d97706;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.dragon-lane {
+  fill: var(--g-surface);
+  stroke: var(--g-tint-border);
+  stroke-width: 1.5;
+}
+
+.dragon-wait {
+  fill: var(--g-ok-fill);
+  opacity: 0.28;
+}
+
+.dragon-wait.is-clash {
+  fill: #f97316;
+  opacity: 0.5;
+}
+
+.dragon-near {
+  fill: var(--g-warn-fill);
+  opacity: 0.2;
+}
+
+.dragon-off {
+  fill: #f97316;
+  opacity: 0.38;
+}
+
+.dragon-rule {
+  fill: none;
+  stroke: var(--g-second);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.dragon-rule.is-wake {
+  stroke: var(--g-ink-2);
+}
+
+.dragon-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.dragon-line.is-main {
+  stroke: var(--g-main);
+}
+
+.dragon-line.is-second {
+  stroke: var(--g-second);
+}
+
+.dragon-line.is-volts {
+  stroke: var(--g-ink);
+}
+
+.dragon-now {
+  stroke: var(--g-ink);
+  stroke-width: 2;
+}
+
+.dragon-note {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.dragon-note.is-main {
+  fill: var(--g-main);
+}
+
+.dragon-note.is-second {
+  fill: var(--g-second);
+}
+
+.dragon-note.is-quiet,
+.dragon-note.is-wake {
+  font-weight: 600;
+  fill: var(--g-ink-2);
+}
+
+.dragon-meters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.dragon-meters > .g-meter {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .g-scope.dragon-low {
+    height: 292px;
+  }
+
+  .g-scope.dragon-tight {
+    height: 250px;
+  }
+
+  .dragon-meters {
+    gap: 0.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .dragon-note {
+    font-size: 12px;
+  }
+}
