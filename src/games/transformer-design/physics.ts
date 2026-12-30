@@ -21,7 +21,7 @@ const OUT = { volts: 48, amps: 62.5 }
 const WINDING_VOLTS = OUT.volts + 1
 
 /**
- * `window.depth` is the room for the layers, from the centre leg to the outer leg. `window.height` is
+ * `window.depth` is the room for the layers, from the centre leg to the outer leg, after the former and some slack. `window.height` is
  * copper only: the bare margins at both ends keep primary and secondary apart along the surface.
  */
 export const CORE: Core = {
@@ -33,6 +33,8 @@ export const CORE: Core = {
 }
 /** What the example's requirement asks for between primary and secondary, in mm. Real values come from the standard. */
 export const REQUIRED_MM = 0.4
+/** Tape gets thinner under the pressure of the winding, so a design has to start above the requirement. A game value. */
+export const DESIGN_MM = 0.5
 /** A thin film between two layers of the same winding. */
 const FILM = 0.1e-3
 export const FOIL = 0.3e-3

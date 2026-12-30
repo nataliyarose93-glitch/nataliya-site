@@ -1,15 +1,15 @@
 import type { GameProps } from '../../levels/types'
 import { Game, type Round, type RoundProps } from '../kit/Game'
 import { Bench, type Why } from './Bench'
-import { ARRANGE, coolest, INSULATE, measure, TURNS, type Design, type Task } from './tasks'
+import { ARRANGE, INSULATE, measure, plain, TURNS, type Design } from './tasks'
 import './sandwich.css'
 
 const WHY: Why = {
   thin: {
     title: '绝缘不够，直接出局',
-    hint: '原边接着 400 V，副边是人会碰到的 48 V。绝缘一旦击穿，400 V 就窜到输出上，能电死人。先垫够 0.4 mm，再谈别的。',
+    hint: '原边接着 400 V，副边是人会碰到的 48 V。绝缘一旦击穿，400 V 就窜到输出上，能电死人。要求是 0.4 mm，还得留余量。先垫够，再谈别的。',
   },
-  full: { title: '塞不进去，磁芯合不上', hint: '原边和副边每挨着一处，就要多垫一层绝缘。让它们少挨几处。绝缘可以不加那么厚，但不能薄过 0.4 mm。' },
+  full: { title: '塞不进去，磁芯合不上', hint: '原边和副边每挨着一处，就要多垫一层绝缘。让它们少挨几处。绝缘可以不加那么厚，但至少要 0.5 mm：要求的 0.4，再加余量。' },
   saturated: { title: '磁芯饱和，电流冲上去了', hint: '圈数太少，每一圈分到的电压太高，磁芯装不下。多绕一圈。真的电路里，开关管会当场炸裂。' },
   core: { title: '磁芯太烫了', hint: '圈数少，磁芯里的磁场来回晃得厉害。多绕一圈。' },
   copper: { title: '铜太烫了', hint: '看哪一层最亮：它正挨着磁场的山顶。把原边和副边错开，让山矮下来。' },
@@ -27,16 +27,15 @@ function PickTurns(p: RoundProps) {
   return <Bench {...p} tasks={TURNS} why={{ ...WHY, copper: COPPER_BY_TURNS }} note={(d) => `你的方案：缝 ${d.gap.toFixed(1)} mm，电感 ${measure(d).magnetizing.toFixed(0)} µH。`} />
 }
 
-function compare(d: Design, task: Task) {
-  const best = coolest(d, task)
-  const mine = measure(d).heat
-  return mine - best < 0.05 ? `你排的 ${watts(d)} W，已经是最凉的一种。` : `你排的 ${watts(d)} W，合格。还有一种只要 ${best.toFixed(1)} W。`
+function compare(d: Design) {
+  const before = measure({ ...d, order: plain(d.order.length / 2) }).heat
+  return `你排的 ${watts(d)} W，比不错开时少了 ${(before - measure(d).heat).toFixed(1)} W。`
 }
 const Arrange = (p: RoundProps) => <Bench {...p} tasks={ARRANGE} why={WHY} note={compare} />
 
 function finished(d: Design) {
   const m = measure(d)
-  return `你的变压器：绝缘 ${d.paper.toFixed(1)} mm，漏感 ${m.leak.toFixed(1)} µH，发热 ${watts(d)} W，厚 ${m.depth.toFixed(1)} mm。`
+  return `你的变压器：绝缘 ${d.paper.toFixed(1)} mm（要求 0.4），漏感 ${m.leak.toFixed(1)} µH，发热 ${watts(d)} W，厚 ${m.depth.toFixed(1)} mm。`
 }
 const Insulate = (p: RoundProps) => <Bench {...p} tasks={INSULATE} why={{ ...WHY, leakLow: THICKER }} note={finished} />
 
@@ -55,7 +54,7 @@ const ROUNDS: Round[] = [
   {
     id: 'arrange',
     name: '怎么排',
-    goals: ['圈数不变，只换排法，再凉一点', '多绕一圈，还要留出 5 µH 漏感'],
+    goals: ['圈数不变，只换排法，再凉一点', '多绕一圈，还要留出 5 到 6 µH 漏感'],
     View: Arrange,
     won: {
       title: '错开排，山就矮了',
@@ -71,7 +70,7 @@ const ROUNDS: Round[] = [
     won: {
       title: '绝缘先定，别的再谈',
       text: '绝缘占的地方，不能拿去换凉快。错开得越多，要垫的地方越多，窗口就越挤。绝缘加厚，漏感也会变大。',
-      terms: '0.4 mm 只是这个例子的要求。真的要求来自安全标准，做好以后还要逐只做耐压测试。',
+      terms: '0.4 mm 的要求和 0.5 mm 的做法，都只是这个例子的数。真的要求来自安全标准，做好以后还要逐只做耐压测试。',
     },
   },
 ]

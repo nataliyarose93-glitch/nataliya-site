@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { acFactor, windingOhms } from '../../src/games/magnetics/physics.ts'
 import {
-  CORE, FREQ, gapFor, litz, magnetizing, peakFlux, primaryAmps, RATIO, REQUIRED_MM, saturates, wind, type Coil, type Layer,
+  CORE, DESIGN_MM, FREQ, gapFor, litz, magnetizing, peakFlux, primaryAmps, RATIO, REQUIRED_MM, saturates, wind, type Coil, type Layer,
 } from '../../src/games/transformer-design/physics.ts'
 import {
-  ARRANGE, coolest, INSULATE, inspect, layers, measure, orders, passes, plain, TURNS, type Design, type Task,
+  ARRANGE, INSULATE, inspect, layers, orders, passes, plain, TURNS, type Design, type Task,
 } from '../../src/games/transformer-design/tasks.ts'
 
 type Stack = { order: string; paper: number; foil: number; leakage: number; eddy?: number }
@@ -61,13 +61,13 @@ test('flux does not depend on the gap, and only one turn saturates', () => {
 const TASKS: [string, Task][] = [...TURNS, ...ARRANGE, ...INSULATE].map((t, i) => [`task ${i + 1}`, t])
 const PAPERS = Array.from({ length: 12 }, (_, i) => (i + 1) / 10)
 
-test('thin insulation always fails first, whatever else is right', () => {
+test('insulation without margin never passes and is always looked at first', () => {
   for (const [name, task] of TASKS)
     for (const turns of [1, 2, 3, 4])
       for (const order of orders(turns))
-        for (const paper of PAPERS.filter((p) => p < REQUIRED_MM)) {
+        for (const paper of PAPERS.filter((p) => p < DESIGN_MM)) {
           const design = { ...task.start, order, paper }
-          assert.equal(inspect(design, task).find((c) => c.fault)?.fault, 'thin', `${name} ${order.join('')} ${paper}`)
+          assert.equal(inspect(design, task).find((c) => c.fault)?.fault, paper < REQUIRED_MM ? 'thin' : 'slim', `${name} ${order.join('')} ${paper}`)
         }
 })
 
@@ -92,22 +92,17 @@ for (const [name, task] of TASKS)
 
 test('the third round: full insulation does not fit without a new arrangement', () => {
   const [first, second] = INSULATE
-  assert.equal(inspect({ ...first.start, paper: REQUIRED_MM }, first).find((c) => c.fault)?.fault, 'full')
-  assert.ok(passes({ ...first.start, order: layers('pssppssp'), paper: REQUIRED_MM }, first))
-  // The same arrangement passes with thicker insulation and not with the least allowed.
+  assert.equal(inspect({ ...first.start, paper: DESIGN_MM }, first).find((c) => c.fault)?.fault, 'full')
+  assert.ok(passes({ ...first.start, order: layers('pssppssp'), paper: DESIGN_MM }, first))
+  // Better margins win too, not only the least allowed.
+  assert.ok(passes({ ...first.start, order: layers('ppssspps'), paper: 0.7 }, first))
+  // Thicker insulation adds the leakage that is missing.
   const mixed = { ...second.start, order: layers('pppsspss') }
-  assert.equal(inspect({ ...mixed, paper: 0.4 }, second).find((c) => c.fault)?.fault, 'leakLow')
+  assert.equal(inspect({ ...mixed, paper: DESIGN_MM }, second).find((c) => c.fault)?.fault, 'leakLow')
   assert.ok(passes({ ...mixed, paper: 0.6 }, second))
-})
-
-test('the coolest arrangement is what the win card says', () => {
-  const task = ARRANGE[1]
-  const best = coolest(task.start, task)
-  assert.ok(best < measure({ ...task.start, order: layers('pppssssp') }).heat)
-  near(best, measure({ ...task.start, order: layers('ppspspss') }).heat, 1e-9, 'best')
 })
 
 test('every hint can come up', () => {
   const seen = new Set(TASKS.flatMap(([, task]) => reachable(task).map((d) => inspect(d, task).find((c) => c.fault)?.fault)))
-  for (const fault of ['thin', 'full', 'saturated', 'core', 'copper', 'gapSmall', 'gapLarge', 'leakLow', 'leakHigh'] as const) assert.ok(seen.has(fault), fault)
+  for (const fault of ['thin', 'slim', 'full', 'saturated', 'core', 'copper', 'gapSmall', 'gapLarge', 'leakLow', 'leakHigh'] as const) assert.ok(seen.has(fault), fault)
 })

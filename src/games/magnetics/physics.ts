@@ -48,6 +48,15 @@ const gapArea = (core: Core, gap: number) => (Math.sqrt(core.area) + gap) ** 2
 /** Ampere-turns that the gap needs for one tesla in the core. */
 const gapShare = (core: Core, gap: number) => (gap * core.area) / (MU0 * gapArea(core, gap))
 
+/**
+ * Flux density where the inductance of this core with this gap has fallen to half, T. A gap hides
+ * the first part of the bend, so this lies a little above `saturation`.
+ */
+export function fullAt(core: Core, gap: number, celsius = 100): number {
+  const share = Math.min(0.5, 1 / PERMEABILITY + (MU0 * gapShare(core, gap)) / core.path)
+  return kneeAt(celsius) + KNEE * Math.log(share / (1 - share))
+}
+
 /** Current in A that a flux density in T takes. */
 export const currentFor = (core: Core, turns: number, gap: number, b: number, celsius = 100) =>
   (field(b, celsius) * core.path + b * gapShare(core, gap)) / turns

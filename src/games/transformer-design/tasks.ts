@@ -1,4 +1,4 @@
-import { CORE, coreLoss, gapFor, magnetizing, REQUIRED_MM, saturates, wind, type Layer } from './physics.ts'
+import { CORE, coreLoss, DESIGN_MM, gapFor, magnetizing, REQUIRED_MM, saturates, wind, type Layer } from './physics.ts'
 
 /** What the player can change, and the order in which the finished part is checked. No React. */
 
@@ -14,7 +14,8 @@ export type Task = {
   /** Magnetising inductance, in µH. */
   magnetizing?: [number, number]
 }
-export type Fault = 'thin' | 'full' | 'saturated' | 'core' | 'copper' | 'gapSmall' | 'gapLarge' | 'leakLow' | 'leakHigh'
+/** `slim` meets the requirement with nothing to spare: sent back, but not a lost round. */
+export type Fault = 'thin' | 'slim' | 'full' | 'saturated' | 'core' | 'copper' | 'gapSmall' | 'gapLarge' | 'leakLow' | 'leakHigh'
 export type Check = { name: string; fault?: Fault }
 
 export const NAMES: Record<Layer, string> = { p: '原', s: '副' }
@@ -35,11 +36,13 @@ export function measure({ order, paper, gap }: Design) {
 
 const outside = (value: number, [lo, hi]: [number, number], low: Fault, high: Fault) => (value < lo ? low : value > hi ? high : undefined)
 
+const insulation = (paper: number): Fault | undefined => (paper < REQUIRED_MM - 1e-9 ? 'thin' : paper < DESIGN_MM - 1e-9 ? 'slim' : undefined)
+
 /** Insulation comes first and always counts, whatever the task asks for. */
 export function inspect(design: Design, task: Task): Check[] {
   const m = measure(design)
   const checks: Check[] = [
-    { name: '绝缘', fault: design.paper < REQUIRED_MM - 1e-9 ? 'thin' : undefined },
+    { name: '绝缘', fault: insulation(design.paper) },
     { name: '尺寸', fault: m.depth > ROOM_MM + 1e-9 ? 'full' : undefined },
   ]
   if (task.heat !== undefined) {
@@ -59,20 +62,16 @@ export function orders(turns: number): Layer[][] {
   return grow(turns, turns).map(layers)
 }
 
-/** The coolest arrangement that passes, with the insulation and gap the player chose. */
-export const coolest = (design: Design, task: Task) =>
-  Math.min(...orders(design.order.length / 2).map((order) => ({ ...design, order })).filter((d) => passes(d, task)).map((d) => measure(d).heat))
-
 export const TURNS: Task[] = [
-  { start: { order: plain(1), paper: REQUIRED_MM, gap: GAPS[1] }, controls: ['turns'], heat: 26 },
-  { start: { order: plain(3), paper: REQUIRED_MM, gap: 0.5 }, controls: ['gap'], magnetizing: [115, 135] },
+  { start: { order: plain(1), paper: DESIGN_MM, gap: GAPS[1] }, controls: ['turns'], heat: 26 },
+  { start: { order: plain(3), paper: DESIGN_MM, gap: 0.5 }, controls: ['gap'], magnetizing: [115, 135] },
 ]
 export const ARRANGE: Task[] = [
-  { start: { order: plain(3), paper: REQUIRED_MM, gap: GAPS[3] }, controls: ['order'], heat: 16 },
-  { start: { order: plain(4), paper: REQUIRED_MM, gap: GAPS[4] }, controls: ['order'], heat: 25, leak: [4.5, 5.5] },
+  { start: { order: plain(3), paper: DESIGN_MM, gap: GAPS[3] }, controls: ['order'], heat: 16 },
+  { start: { order: plain(4), paper: DESIGN_MM, gap: GAPS[4] }, controls: ['order'], heat: 25, leak: [5, 6] },
 ]
 export const INSULATE: Task[] = [
-  { start: { order: layers('pspspsps'), paper: 0.1, gap: GAPS[4] }, controls: ['order', 'paper'], heat: 15 },
-  { start: { order: plain(4), paper: REQUIRED_MM, gap: GAPS[4] }, controls: ['order', 'paper'], heat: 26, leak: [7, 8] },
+  { start: { order: layers('pspspsps'), paper: 0.1, gap: GAPS[4] }, controls: ['order', 'paper'], heat: 17 },
+  { start: { order: plain(4), paper: DESIGN_MM, gap: GAPS[4] }, controls: ['order', 'paper'], heat: 26, leak: [7, 8] },
 ]
 
