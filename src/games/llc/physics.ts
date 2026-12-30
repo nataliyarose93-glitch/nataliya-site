@@ -197,10 +197,28 @@ export function readCurve(curve: Curve, f: number): Steady {
 }
 
 /** The curve for a load between two solved ones. */
-export const blendCurves = (a: Curve, b: Curve, k: number): Curve => ({
+const blendCurves = (a: Curve, b: Curve, k: number): Curve => ({
   f: a.f,
   at: a.at.map((s, i) => mix(s, b.at[i], k)),
 })
+
+/** Loads that are solved. Further apart than this, a blend of two curves grows a second summit. */
+const LOADS = [0.1, 0.13, 0.17, 0.22, 0.29, 0.38, 0.5, 0.62, 0.75, 0.88, 1]
+
+/** Curves of one tank for any load from 10 to 100 %. Each load is solved when it is first needed. */
+export function curvesOf(t: Tank, fMin: number, fMax: number): (load: number) => Curve {
+  const solved = new Map<number, Curve>()
+  const solve = (load: number) => {
+    const known = solved.get(load) ?? sweep(t, load, fMin, fMax)
+    solved.set(load, known)
+    return known
+  }
+  return (load) => {
+    const i = LOADS.findIndex((l) => l >= load - 1e-9)
+    if (i <= 0 || LOADS[i] - load < 1e-9) return solve(LOADS[Math.max(0, i)])
+    return blendCurves(solve(LOADS[i - 1]), solve(LOADS[i]), (load - LOADS[i - 1]) / (LOADS[i] - LOADS[i - 1]))
+  }
+}
 
 /**
  * Highest frequency that gives `need` on the falling side of the curve, as a controller would

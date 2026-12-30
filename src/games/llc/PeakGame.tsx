@@ -6,17 +6,10 @@ import { Slider } from '../kit/Slider'
 import { Fence, Hiker } from './art'
 import './llc.css'
 import { Mountain, NEAR, RANGE, Readings, SOLVED } from './Mountain'
-import { blendCurves, neededGain, readCurve, regulate, softEdge, sweep, TANK, TOLERANCE, tryCondition, TURNS, VOUT, type Condition, type Curve, type Tank } from './physics'
+import { curvesOf, neededGain, readCurve, regulate, softEdge, TANK, TOLERANCE, tryCondition, TURNS, VOUT, type Condition, type Tank } from './physics'
 
 const FULL = 1
 const IDLE = 0.1
-type Pair = { full: Curve; idle: Curve }
-const solve = (t: Tank): Pair => ({
-  full: sweep(t, FULL, ...SOLVED),
-  idle: sweep(t, IDLE, ...SOLVED),
-})
-const curveAt = ({ full, idle }: Pair, load: number) =>
-  load === FULL ? full : load === IDLE ? idle : blendCurves(full, idle, (FULL - load) / (FULL - IDLE))
 const between = (a: Condition, b: Condition, k: number): Condition => ({
   vbus: a.vbus + (b.vbus - a.vbus) * k,
   load: a.load + (b.load - a.load) * k,
@@ -69,7 +62,7 @@ const WHY: Record<'cliff' | 'low' | 'high', Failure> = {
 function ClimbByHand({ step, nextStep, win, fail, live }: RoundProps) {
   const [f, setF] = useState(WORLDS[step].f)
   const still = useReducedMotion()
-  const pair = useMemo(() => solve(TANK), [])
+  const curveFor = useMemo(() => curvesOf(TANK, ...SOLVED), [])
 
   const s = useSim(
     live,
@@ -99,7 +92,7 @@ function ClimbByHand({ step, nextStep, win, fail, live }: RoundProps) {
         s.out += dt
         s.world = { vbus: busAt(s.out), load: FULL }
       }
-      const curve = curveAt(pair, s.world.load)
+      const curve = curveFor(s.world.load)
       const volts = (readCurve(curve, s.f).gain * s.world.vbus) / TURNS
       const near = Math.abs(volts - VOUT) <= NEAR
 
@@ -127,7 +120,7 @@ function ClimbByHand({ step, nextStep, win, fail, live }: RoundProps) {
     },
   )
 
-  const curve = curveAt(pair, s.world.load)
+  const curve = curveFor(s.world.load)
   const state = readCurve(curve, s.f)
   const volts = (state.gain * s.world.vbus) / TURNS
   const good = Math.abs(volts - VOUT) <= NEAR
@@ -213,18 +206,18 @@ function PickTheCapacitor({ step, nextStep, win, fail, live, kept }: RoundProps)
   const [going, setGoing] = useState(false)
   const still = useReducedMotion()
   const tank = useMemo((): Tank => ({ ...TANK, cr: farads }), [farads])
-  const pair = useMemo(() => solve(tank), [tank])
+  const curveFor = useMemo(() => curvesOf(tank, ...SOLVED), [tank])
   const trip = TRIPS[step]
   const stops = [NORMAL, ...trip.map((leg) => leg.at)]
   const outcomes = useMemo(
-    () => [NORMAL, ...trip.map((leg) => leg.at)].map((c) => tryCondition(tank, c, curveAt(pair, c.load), FENCES)),
-    [tank, pair, trip],
+    () => [NORMAL, ...trip.map((leg) => leg.at)].map((c) => tryCondition(tank, c, curveFor(c.load), FENCES)),
+    [tank, curveFor, trip],
   )
 
   /** Where the controller goes, stopped by the fences. */
   const steer = (world: Condition) => {
-    const wanted = regulate(curveAt(pair, world.load), neededGain(world.vbus))
-    const tooHigh = readCurve(curveAt(pair, world.load), FENCES.fMax).gain > neededGain(world.vbus)
+    const wanted = regulate(curveFor(world.load), neededGain(world.vbus))
+    const tooHigh = readCurve(curveFor(world.load), FENCES.fMax).gain > neededGain(world.vbus)
     return tooHigh ? FENCES.fMax : Math.max(FENCES.fMin, wanted ?? FENCES.fMin)
   }
 
@@ -264,7 +257,7 @@ function PickTheCapacitor({ step, nextStep, win, fail, live, kept }: RoundProps)
   })
 
   const f = s.f || steer(NORMAL)
-  const curve = curveAt(pair, s.world.load)
+  const curve = curveFor(s.world.load)
   const state = readCurve(curve, f)
   const volts = (state.gain * s.world.vbus) / TURNS
   const good = Math.abs(volts - VOUT) <= NEAR
@@ -295,7 +288,7 @@ function PickTheCapacitor({ step, nextStep, win, fail, live, kept }: RoundProps)
                 <Fence x={right} y={Math.min(height - 24, Math.max(84, ground(FENCES.fMax)))} hit={s.end === 'high'} />
                 {preview
                   ? trip.map(({ name, at }) => {
-                      const wanted = regulate(curveAt(pair, at.load), neededGain(at.vbus))
+                      const wanted = regulate(curveFor(at.load), neededGain(at.vbus))
                       const to = Math.max(RANGE[0], Math.min(RANGE[1], wanted ?? RANGE[1]))
                       const bad = to < FENCES.fMin || to > FENCES.fMax
                       return (

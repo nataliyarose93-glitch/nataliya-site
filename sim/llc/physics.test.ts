@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+  curvesOf,
   NODE_CAP,
   resonantTurnOff,
   steadyState,
   sweep,
   swing,
+  TANK,
   TURNS,
   voltsAtTurnOn,
   type Steady,
@@ -49,3 +51,21 @@ for (const { name, params: p, ns, v } of ref.swings) {
     assert.ok(Math.abs(mine - theirs) <= 40, `reaches zero after ${mine} ns, ngspice ${theirs} ns`)
   })
 }
+
+for (const cr of [47e-9, 100e-9, 220e-9])
+  test(`a load between two solved ones still gives one summit: ${Math.round(cr * 1e9)} nF`, () => {
+    const curveFor = curvesOf({ ...TANK, cr }, 36e3, 226e3)
+    for (let load = 0.1; load < 1; load += 0.03) {
+      // The game never shows more than about this gain.
+      const gains = curveFor(load).at.map((s) => Math.min(s.gain, 2.5))
+      const summits = gains.filter((g, i) => i > 0 && i < gains.length - 1 && g > gains[i - 1] + 1e-6 && g >= gains[i + 1])
+      assert.ok(summits.length <= 1, `load ${load.toFixed(2)} has ${summits.length} summits`)
+      const direct = sweep({ ...TANK, cr }, load, 36e3, 226e3)
+      const resonance = 1 / (2 * Math.PI * Math.sqrt(TANK.lr * cr))
+      curveFor(load).f.forEach((f, i) => {
+        if (f < resonance * 0.7) return
+        const got = curveFor(load).at[i].gain
+        assert.ok(Math.abs(got / direct.at[i].gain - 1) < 0.01, `load ${load.toFixed(2)}, ${f} Hz: ${got}, solved directly ${direct.at[i].gain}`)
+      })
+    }
+  })
