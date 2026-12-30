@@ -41,7 +41,7 @@ export const PARAMS = {
   dischargeTime: { effect: '等得越久，母线电压越低，但仍要用仪表确认', name: '放电时间', unit: 's' },
   probeSetup: { effect: '接法不对，读数不可信，还可能造成短路', name: '测量接法' },
   pulseWidth: { effect: '脉冲越宽，电流升得越高', name: '脉冲宽度', unit: 'µs' },
-  currentLimit: { effect: '定得越低，出故障时放出的能量越少', name: '限流值', unit: 'A' },
+  currentLimit: { effect: '定得越低，出故障时电源送进去的能量越少', name: '限流值', unit: 'A' },
   busVoltage: { effect: '升得越高，越接近真实工况，也越危险', name: '母线电压', unit: 'V' },
   loadPoint: { effect: '负载不同，测出来的效率也不同', name: '负载点', unit: '%' },
   resistance: { effect: '电阻越大，电流越小', name: '电阻', unit: 'Ω' },
