@@ -98,7 +98,9 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
   const still = useReducedMotion()
   const runs = useMemo(() => places.map((p) => outcome({ ratio, lm, cr }, p.at, chip)), [places, ratio, lm, cr, chip])
 
-  const s = useSim(live, () => ({ leg: 0, t: 0, f: runs[0].f, volts: runs[0].volts, slope: 0, vbus: DAY.at.vbus, speed: 1, way: 0, turns: 0.1, heat: 0, end: '' as '' | Trouble, after: 0, party: 0 }), (s, dt) => {
+  const s = useSim(live, () => ({ passed: -1, leg: 0, t: 0, f: runs[0].f, volts: runs[0].volts, slope: 0, vbus: DAY.at.vbus, speed: 1, way: 0, turns: 0.1, heat: 0, end: '' as '' | Trouble, after: 0, party: 0 }), (s, dt) => {
+    // A slow device can run more ticks before the next step is on screen. They must not count towards it.
+    if (s.passed === step) return
     const place = places[s.leg]
     const run = runs[s.leg]
     s.f = ease(s.f, run.f, dt, 0.25)
@@ -125,7 +127,7 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
         const spare = free > 1 ? `，离山顶还有 ${Math.round(runs[runs.length - 1].margin * 100)}%` : ''
         return win(`你选的${parts}。频率在 ${kHz(Math.min(...all))} 到 ${kHz(Math.max(...all))} kHz 之间${spare}。`)
       }
-      Object.assign(s, { leg: 0, t: 0 })
+      Object.assign(s, { passed: step, leg: 0, t: 0 })
       kept.delete('陡坡')
       setGoing(false)
       return nextStep()

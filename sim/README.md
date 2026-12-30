@@ -198,3 +198,43 @@ What the game leaves out:
 - Burst mode, which real controllers use when the load is too light for their highest frequency.
 - The voltage on the resonant capacitor. The win card says that it rises; nothing in the game fails because of it.
 - The 15 % of gain in reserve, the 11.5 A and the frequency limits of the three chips are game values.
+
+## magnetics
+
+Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.
+
+| Quantity | Largest difference |
+|---|---|
+| Peak current, saturated or not | 1.3 % |
+| Copper loss | 0.35 % |
+| Core loss, against the improved Steinmetz equation | 6.3 %, always too high |
+
+What the games leave out:
+
+- The gap uses one simple fringing formula, good to roughly 10 %. The stray field beside the gap also heats nearby wire in a real part: at this size the closest turns lose an estimated 2 to 3.5 times the average. The page says so; the game does not count it.
+- The knee stands for a generic power ferrite: half the inductance is gone near 0.4 T at 100 °C, later when cold. Real curves differ by material.
+- Core loss comes from curves without direct current. With it, a real ferrite loses more.
+- Temperature is one number for the whole part, from a rule of thumb for its volume, and settles in seconds instead of many minutes.
+- The limits of 0.6 A, 6 A and 20 A and the core sizes are made up, and so is the rule that the core stays at or below 85 % of full. The 100 °C is the average winding limit for the lowest insulation class.
+- The wire of `inductor-design` is a bundle of 0.1 mm strands. A solid wire of the same width would run far hotter.
+- `magnetics-basics` leaves out winding resistance and loss, and draws its gap wider than it is.
+
+## transformer-design
+
+The LLC transformer of level 9 on a core about the size of an ETD49: 8:1, 100 kHz, 3 kW, litz primary, 0.3 mm foil secondary, copper at 100 °C. Core loss, saturation, gap and inductance come from `src/games/magnetics/physics.ts`; this folder checks the winding. Its `run.py` also needs scipy.
+
+| Quantity | Largest error, arrangements with up to 4 + 4 layers |
+|---|---|
+| Foil loss against ngspice, one dimension | 0.5 % |
+| Leakage inductance against ngspice, one dimension | 2 % |
+| Foil loss against a field solver in two dimensions | 16 %, mostly too high |
+| Leakage inductance against the same solver | 17 %, too high |
+| Primary current against the converter in ngspice | 7 %, too low |
+
+What the game leaves out:
+
+- The bare margins at both ends let the field spread, so real leakage is lower than the game says. The game's target bands are narrower than this error: they make a puzzle, not a tolerance. A real design measures the leakage and corrects it.
+- Heat from the fringing field at the gap, in the leads and in the turns' ends. The magnetising current heats the primary as an even current. It is not in the field, which costs about 0.5 W in one dimension. Near the gap it is much worse: for the arrangements that meet the heat and leakage of a task, `fringe` in `run.py` adds 6 to 21 W with a primary layer next to the centre leg and 21 to 38 W with a foil there, up to more than the whole loss the game shows. It is a flat estimate, for the size of the problem only. The inspection therefore turns down a foil next to the gap. The watts on screen still leave out the rest, and it can change which of the remaining arrangements is coolest, so the winning order is not a recommendation.
+- Harmonics, winding temperature and its feedback on resistance, and cooling: a hot spot inside the winding can matter more than total watts. In still air a core this size rises about 8 to 11 °C per watt, so every winning design needs a fan or a heat sink. The page says so.
+- Capacitance between the windings, which grows with every place they meet and carries common-mode noise. The page says so.
+- The insulation rule is one number, 0.4 mm, for this example only. It is also the least thickness IEC 62368-1 allows for a single layer of reinforced insulation, so the page says that thickness is only one part. Several thin layers and frequencies above 30 kHz have other rules. The game accepts a design from 0.5 mm, so that nobody wins on the bare minimum; the extra 0.1 mm is a game value. The 8.5 mm for the winding is what the window leaves after the former and some slack. The margins stand for creepage and cannot be changed. Insulation to the core, leads, layer counts and the withstand test are named on the page and not modelled. Every task fails on thin insulation before anything else is looked at, and a test covers all arrangements.

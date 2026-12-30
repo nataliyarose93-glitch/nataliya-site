@@ -81,8 +81,10 @@ function FindTheAngle({ step, nextStep, win, fail, live }: RoundProps) {
   const still = useReducedMotion()
   const s = useSim(
     live,
-    () => ({ shift: degrees / 180, volts: step ? VOUT : settle(degrees / 180, 0.3, 400).volts, load: WORLDS[step].load[0][1], vbus: 400, phase: STILL_AT, roll: 0, run: -1, hold: 0, low: 0, high: 0, end: '' as '' | 'low' | 'high', after: 0, party: 0, from: degrees, to: degrees }),
+    () => ({ shift: degrees / 180, volts: step ? VOUT : settle(degrees / 180, 0.3, 400).volts, load: WORLDS[step].load[0][1], vbus: 400, phase: STILL_AT, roll: 0, passed: -1, run: -1, hold: 0, low: 0, high: 0, end: '' as '' | 'low' | 'high', after: 0, party: 0, from: degrees, to: degrees }),
     (s, dt) => {
+      // A slow device can run more ticks before the next step is on screen. They must not count towards it.
+      if (s.passed === step) return
       if (!still) {
         s.phase = frac(s.phase + dt / PERIOD)
         s.roll += dt * 1.1
@@ -97,7 +99,7 @@ function FindTheAngle({ step, nextStep, win, fail, live }: RoundProps) {
         s.party -= dt
         if (s.party > 0) return
         if (step === WORLDS.length - 1) return win(`最后这一段，你的移相角在 ${s.from.toFixed(0)}° 到 ${s.to.toFixed(0)}° 之间来回调。`)
-        Object.assign(s, { run: -1, hold: 0, low: 0, high: 0 })
+        Object.assign(s, { passed: step, run: -1, hold: 0, low: 0, high: 0 })
         return nextStep()
       }
       s.shift = ease(s.shift, degrees / 180, dt, 0.08)
@@ -230,7 +232,9 @@ function TimeTheGap({ step, nextStep, win, fail, live, kept }: RoundProps) {
   const still = useReducedMotion()
   const dead = nanos * 1e-9
   const vbus = 400
-  const s = useSim(live, () => ({ load: step ? 1 : 0.5, volts: VOUT, phase: STILL_AT, roll: 0, run: -1, hold: 0, bad: 0, off: 0, heat: 0, end: '' as '' | Trouble, after: 0, party: 0 }), (s, dt) => {
+  const s = useSim(live, () => ({ load: step ? 1 : 0.5, volts: VOUT, phase: STILL_AT, roll: 0, passed: -1, run: -1, hold: 0, bad: 0, off: 0, heat: 0, end: '' as '' | Trouble, after: 0, party: 0 }), (s, dt) => {
+    // As in round 1: wait for the next step to be on screen.
+    if (s.passed === step) return
     if (!still) {
       s.phase = frac(s.phase + dt / 3.4)
       s.roll += dt * 0.9
@@ -248,7 +252,7 @@ function TimeTheGap({ step, nextStep, win, fail, live, kept }: RoundProps) {
         const rest = laggingRest(settle(degrees / 180, LEAST, vbus).lagging, vbus)!
         return win(`你定的空档是 ${nanos} ns。客人最少时，左手只在 ${(rest.from * 1e9).toFixed(0)} 到 ${(rest.to * 1e9).toFixed(0)} ns 之间停在底上。`)
       }
-      Object.assign(s, { run: -1, hold: 0 })
+      Object.assign(s, { passed: step, run: -1, hold: 0 })
       return nextStep()
     }
     s.load = ease(s.load, step === 0 ? 0.5 : follow(LEAVING, Math.max(0, s.run)), dt, 0.3)
