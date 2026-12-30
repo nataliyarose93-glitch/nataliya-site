@@ -108,3 +108,15 @@ What the game leaves out:
 - Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
 - A 16 A breaker trips in one to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
 - Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.
+
+## llc
+
+Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 268 to 420 V and the resonant capacitor from 33 to 330 nF in the game; the comparison covers 47 to 220 nF.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage, 268 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
+| Tank current, rms | 3.5 % |
+| Time for the switch voltage to reach zero in one dead time | 40 ns |
+
+What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.

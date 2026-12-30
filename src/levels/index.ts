@@ -3,11 +3,12 @@ import { CAPACITOR } from './capacitor'
 import { FIRST_LED } from './firstLed'
 import { HOW_SMPS_WORKS } from './howSmpsWorks'
 import { INDUCTOR } from './inductor'
+import { LLC } from './llc'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
 import type { LevelContent } from './types'
 
-/** Games and written text by lesson id. To add a game: `llc: { Game: LlcGame }`. */
+/** Games and written text by lesson id. To add a game: `'<lesson id>': { Game }`. */
 export const LEVELS: Record<string, LevelContent> = {
   'first-led': FIRST_LED,
   'how-smps-works': HOW_SMPS_WORKS,
@@ -16,6 +17,7 @@ export const LEVELS: Record<string, LevelContent> = {
   'mosfet-pwm': MOSFET_PWM,
   buck: BUCK,
   pfc: PFC,
+  llc: LLC,
 }
 
 export const hasGame = (id: string) => LEVELS[id]?.Game !== undefined

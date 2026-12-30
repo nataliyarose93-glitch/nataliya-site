@@ -281,7 +281,7 @@ export const COURSE: CoursePart[] = [
         hazard: 'theory',
         block: 'bridge',
         game: {
-          mission: `负载一直在变，把输出稳在 ${EXAMPLE.outputVolts}`,
+          mission: `输入和负载都在变，把输出稳在 ${EXAMPLE.outputVolts}`,
           teaches: ['resonantCap'],
           rounds: [
             {
@@ -289,7 +289,7 @@ export const COURSE: CoursePart[] = [
               task: '跟着负载调频率，把输出拉回来',
               effect: '频率往下降，输出往上走，但不能降过头',
             },
-            { param: 'resonantCap', task: '换谐振电容，让频率不用跑太远' },
+            { param: 'resonantCap', task: '换谐振电容，让频率落在芯片能用的范围里' },
           ],
           win: '输出留在范围内，全程保持零电压开通',
           fail: '频率降得太低，掉进容性区，丢掉零电压开通',
