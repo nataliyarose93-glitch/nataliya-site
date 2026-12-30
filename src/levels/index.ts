@@ -1,3 +1,4 @@
+import { BRIDGE } from './bridge'
 import { CAPACITOR } from './capacitor'
 import { FIRST_LED } from './firstLed'
 import { FLYBACK } from './flyback'
@@ -14,6 +15,7 @@ export const LEVELS: Record<string, LevelContent> = {
   inductor: INDUCTOR,
   'mosfet-pwm': MOSFET_PWM,
   flyback: FLYBACK,
+  bridge: BRIDGE,
 }
 
 export const hasGame = (id: string) => LEVELS[id]?.Game !== undefined
