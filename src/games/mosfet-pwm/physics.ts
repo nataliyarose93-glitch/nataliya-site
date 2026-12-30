@@ -70,6 +70,9 @@ export function stretches(f: number): Stretch[] {
   return out
 }
 
+/** Width of the spike a change-over leaves on the screen. The same for each, so that more of them are visibly more heat. */
+export const HEAT_WIDTH = 0.32e-6
+
 /** Moments at which the switches change over. Each costs a little heat. */
 export const edges = (f: number) => stretches(f).slice(1).map((s) => s.from)
 

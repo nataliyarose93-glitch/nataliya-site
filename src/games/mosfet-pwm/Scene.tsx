@@ -4,7 +4,7 @@ import { Scope, type Lane } from '../kit/Scope'
 import { usePlayhead } from '../kit/usePlayhead'
 import { Circuit } from './Circuit'
 import {
-  AMPS, celsius, coilAmpsAt, edges, FIRST, HOT, isOn, onTime, RIPPLE, ripple, SPAN, stretches, type Site,
+  AMPS, celsius, coilAmpsAt, edges, FIRST, HEAT_WIDTH, HOT, isOn, onTime, RIPPLE, ripple, SPAN, stretches, type Site,
 } from './physics'
 
 /** One sweep of the screen. */
@@ -131,7 +131,6 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
   const di = ripple(f, henries)
   const blocks = parts.filter((p) => p.on)
   const sparks = edges(f)
-  const width = Math.min(0.32e-6, 0.12 / f)
   const lanes: Lane[] = [
     {
       id: 'switch',
@@ -178,7 +177,7 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
       share: 1.1,
       y: [0, 1],
       traces: [
-        { tone: 'heat', lines: sparks.map((t) => [[t - width, 0], [t, 1], [t + width, 0]]), fill: 0 },
+        { tone: 'heat', lines: sparks.map((t) => [[t, 0], [t, 1], [t + HEAT_WIDTH, 0]]), fill: 0 },
       ],
     },
   ]

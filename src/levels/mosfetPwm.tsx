@@ -6,7 +6,7 @@ export const MOSFET_PWM: LevelContent = {
   found: (
     <div className="prose">
       <ol>
-        <li>每次接通的时间短，电流爬不高，起伏就小。</li>
+        <li>每次接通的时间短，电流爬不高，起伏就小。剩下的起伏由电容吸收，小灯的电流几乎不变。</li>
         <li>每次切换都热一下。开关得越快，次数越多，开关管越热。</li>
         <li>线圈小，电流爬得急，开关就要更快。反过来，开关快了，线圈就能做小。</li>
       </ol>
@@ -20,6 +20,7 @@ export const MOSFET_PWM: LevelContent = {
       <p className="prose-formula">开关损耗 ≈ ½ × 输入电压 × 电流 × 切换时间 × 频率</p>
       <p>½ × 12 V × 1 A × 14 ns × 500 kHz ≈ 0.04 W。频率翻倍，这一项也翻倍，导通损耗不变。</p>
       <p className="fine-print">切换时间是开和关加起来的。这是粗略估算，没有算管子的寄生电容，实际会再高一些。</p>
+      <p className="fine-print">波形 3 把每次切换都画成一样热。真的管子，开通通常比关断更热，两样都跟当时的电流有关。画面上的温度还包括机箱的温度和导通损耗，波形 3 没有画它们。</p>
     </div>
   ),
   mistakes: (

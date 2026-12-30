@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { outputVolts, rippleAmps, rippleVolts, switchingLoss } from '../../src/games/how-smps-works/physics.ts'
-import { JOINTS, LOOPS, PINS, WIRES, type Point as Place } from '../../src/games/mosfet-pwm/board.ts'
+import { LAMP_OHMS, outputVolts, rippleAmps, rippleVolts, switchingLoss } from '../../src/games/how-smps-works/physics.ts'
+import { FLOWS, JOINTS, LOOPS, PINS, WIRES, type Point as Place } from '../../src/games/mosfet-pwm/board.ts'
 import {
-  AMPS, celsius, coilAmpsAt, DUTY, edges, FASTEST, FIRST, isOn, KNOWN, NEW_SITES, ripple, SLOWEST, SMALLER, SPAN,
+  AMPS, celsius, coilAmpsAt, DUTY, edges, FASTEST, FIRST, HEAT_WIDTH, isOn, KNOWN, NEW_SITES, ripple, SLOWEST, SMALLER, SPAN,
   stretches, troubleOf, type Site,
 } from '../../src/games/mosfet-pwm/physics.ts'
 
@@ -58,6 +58,17 @@ test('the drawn current rises while the upper switch is on, falls while it is of
   }
   assert.ok(edges(FASTEST).length > 6 * edges(SLOWEST).length)
   assert.equal(DUTY, 5 / 12)
+})
+
+test('the capacitor takes the ripple, so the lamp is drawn with a steady current', () => {
+  for (const p of ref.game) assert.ok(p.ripple / LAMP_OHMS < 0.025 * AMPS, `${p.l} H, ${p.f} Hz: ${p.ripple / LAMP_OHMS} A`)
+})
+
+test('the heat spikes never run into each other, so twice as many are twice the area', () => {
+  for (let f = SLOWEST; f <= FASTEST; f *= 1.05) {
+    const at = edges(f)
+    for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] > HEAT_WIDTH, `${f}`)
+  }
 })
 
 /* —— The tasks —— */
@@ -122,8 +133,12 @@ test('the current drawn passes the conducting switch and not the other, and join
   const passes = (loop: Place[]) => ref.netlist.map(([p]) => p).filter((p) => touches(middle(p), loop)).sort()
   assert.deepEqual(passes(LOOPS.on), ['battery', 'coil', 'load', 'upper'])
   assert.deepEqual(passes(LOOPS.off), ['coil', 'load', 'lower'])
+  assert.deepEqual(passes(FLOWS.on), ['battery', 'coil', 'upper'])
+  assert.deepEqual(passes(FLOWS.off), ['coil', 'lower'])
+  assert.deepEqual(passes(FLOWS.capacitor), ['capacitor'])
+  assert.deepEqual(passes(FLOWS.load), ['load'])
   const drawn = [...WIRES.flatMap(steps), ...Object.values(PINS)]
-  for (const [a, b] of Object.values(LOOPS).flatMap(steps)) {
+  for (const [a, b] of [...Object.values(LOOPS), ...Object.values(FLOWS)].flatMap(steps)) {
     const [dx, dy] = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]
     for (let p: Place = [...a]; p[0] !== b[0] || p[1] !== b[1]; p = [p[0] + dx, p[1] + dy])
       assert.ok(drawn.some((s) => on(p, s)), `nothing drawn at ${p}`)

@@ -40,4 +40,12 @@ Level 4 is the sample of this order:
 3. Limits drawn on the waveform, and a button to commit. Being in range by chance is not a win.
 4. New conditions, with the old waveform still on screen and nothing moving until the player commits. A miss names the cause, and a retry has other numbers.
 
+What a copy also has to do:
+
+- Say on the page that the current colours are not wire colours. In mains wiring in China blue is neutral and green-yellow is protective earth, so a level with mains or bus voltage says it next to the drawing.
+- Mark every limit as 本例, on the drawing and on the card.
+- Say on the loss card what the mistake does to a real supply.
+- Say on the page what the drawing leaves out, not only in `sim/README.md`.
+- Check that the takeaway holds for the circuit it is carried over to.
+
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.
