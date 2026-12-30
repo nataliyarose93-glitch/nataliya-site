@@ -30,28 +30,28 @@ function remembered(task: Task, step: number, kept: Map<string, number>): Setup 
 const DEADLY = '市电就到了人会碰的 48 V 这边，碰到就可能丧命。'
 
 function failureOf(task: Task, setup: Setup, { air, surface, verdict }: Report) {
-  if (verdict === 'cut') return { title: '槽铣到铜了', hint: '槽离铜太近，铣刀会切断走线，断口还会翘起来。槽的四周离铜至少留 0.5 mm。' }
+  if (verdict === 'cut') return { title: '槽铣到铜了', hint: '槽离铜太近，铣刀会切断走线，断口还会翘起来。本例里，槽的四周离铜至少留 0.5 mm。' }
   const viaScrew = (free?: number[]) => (free ? '它踩着螺丝跳，螺丝占的那一段不算距离。把螺丝也挪开。' : '')
   if (verdict === 'spark') {
     const why = viaScrew(air.free) || (task.slot ? '火花从槽上面直接飞过去，槽拦不住它，只能把芯片移远。' : '把蓝色的一侧移远些，走线也算。')
-    return { title: '火花跳过来了', hint: `空气里最短才 ${mm(air.length)} mm，火花能跳 ${mm(task.needAir)} mm。${DEADLY}${why}` }
+    return { title: '火花跳过来了', hint: `空气里最短才 ${mm(air.length)} mm，本例里火花能跳 ${mm(task.needAir)} mm。${DEADLY}${why}` }
   }
   const slot = setup.slot
   const why =
     slot && slot.width < SLOT_COUNTS - 1e-9
-      ? '槽不到 1 mm 宽，脏东西一堵，蚂蚁就跨过去了。'
+      ? '本例里，槽不到 1 mm 宽就不算数。脏东西一堵，蚂蚁就跨过去了。'
       : slot
         ? surface.points.length > 2 && !surface.free
           ? '它从槽的一头绕过去了，让槽的两头都伸得够远。'
           : viaScrew(surface.free) || '槽没有挡在它的路上。'
         : viaScrew(surface.free) || '把蓝色的一侧再移远些。'
-  return { title: '漏电沿着板面爬过来了', hint: `沿表面最短才 ${mm(surface.length)} mm，要 8 mm。受潮积灰的板面会慢慢烧出导电的黑线，${DEADLY}${why}` }
+  return { title: '漏电沿着板面爬过来了', hint: `沿表面最短才 ${mm(surface.length)} mm，本例要 8 mm。受潮积灰的板面会慢慢烧出导电的黑线，${DEADLY}${why}` }
 }
 
 const SLIM = {
   air: '火花差一点就碰到了。做板子有误差，要留余量：空气里再多留 0.5 mm。',
   surface: '蚂蚁差一点就爬到了。做板子有误差，要留余量：表面上再多留 0.5 mm。',
-  slot: '槽刚好 1 mm，铣窄一点点就不算数了。开到 1.2 mm 以上。',
+  slot: '本例的槽至少要 1 mm，现在刚好，铣窄一点点就不算数了。开到 1.2 mm 以上。',
 }
 
 function Board({ task, step, last, kept, live, win, nextStep, fail }: RoundProps & { task: Task; last: boolean }) {
@@ -263,11 +263,11 @@ function Board({ task, step, last, kept, live, win, nextStep, fail }: RoundProps
           <div className="ss-meters">
             <div>
               <svg width="34" height="34" viewBox="-17 -17 34 34" aria-hidden="true"><Spark time={0} tired={false} /></svg>
-              <Meter label="走空气" value={seen ? shownAir : 0} max={14} text={seen ? `${mm(shownAir)} mm` : '？'} goal={[task.needAir + SPARE, 14]} goalText={`要 ${task.needAir}，再多留 ${SPARE}`} />
+              <Meter label="走空气" value={seen ? shownAir : 0} max={14} text={seen ? `${mm(shownAir)} mm` : '？'} goal={[task.needAir + SPARE, 14]} goalText={`本例要 ${task.needAir}，再多留 ${SPARE}`} />
             </div>
             <div>
               <svg width="34" height="34" viewBox="-19 -17 38 34" aria-hidden="true"><Ant step={0} tired={false} /></svg>
-              <Meter label="走表面" value={seen ? shownSurface : 0} max={14} text={seen ? `${mm(shownSurface)} mm` : '？'} goal={[NEED.surface + SPARE, 14]} goalText={`要 ${NEED.surface}，再多留 ${SPARE}`} />
+              <Meter label="走表面" value={seen ? shownSurface : 0} max={14} text={seen ? `${mm(shownSurface)} mm` : '？'} goal={[NEED.surface + SPARE, 14]} goalText={`本例要 ${NEED.surface}，再多留 ${SPARE}`} />
             </div>
           </div>
         </div>

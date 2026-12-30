@@ -6,6 +6,7 @@ The game traces corners instead, so the two share no method. Writes reference.js
 import heapq
 import json
 import math
+import multiprocessing
 import pathlib
 import random
 
@@ -67,6 +68,9 @@ def march(source, targets, slot):
     heap = []
     for c in inside:
         i, j = c % NX, c // NX
+        # The wave leaves from the edge of the copper; the many cells inside it add nothing.
+        if all(b * NX + a in inside for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1))):
+            continue
         for di in range(-12, 13):
             for dj in range(-12, 13):
                 a, b = i + di, j + dj
@@ -135,16 +139,21 @@ def make(rng, n):
     return case
 
 
+def solve(case):
+    slot = case.get("slot")
+    case["air"] = round(measure(case, None), 3)
+    case["surface"] = round(measure(case, slot), 3) if slot and slot["width"] >= 1 else case["air"]
+    return case
+
+
 def main():
     rng = random.Random(12)
     out = []
-    for n in range(28):
-        case = make(rng, n)
-        slot = case.get("slot")
-        case["air"] = round(measure(case, None), 3)
-        case["surface"] = round(measure(case, slot), 3) if slot and slot["width"] >= 1 else case["air"]
-        out.append(case)
-        print(n, case["air"], case["surface"], slot)
+    boards = [make(rng, n) for n in range(28)]
+    with multiprocessing.Pool() as pool:
+        for n, case in enumerate(pool.imap(solve, boards)):
+            out.append(case)
+            print(n, case["air"], case["surface"], case.get("slot"), flush=True)
     pathlib.Path(__file__).with_name("reference.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
 
 
