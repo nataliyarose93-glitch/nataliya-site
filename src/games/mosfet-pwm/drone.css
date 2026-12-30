@@ -1,0 +1,55 @@
+.drone-scene {
+  padding: 0;
+  overflow: hidden;
+}
+
+.drone-bench {
+  display: grid;
+  align-content: space-evenly;
+  gap: 0.4rem;
+  height: 330px;
+  padding: 0.8rem 1.1rem;
+}
+
+@media (max-width: 720px) {
+  .g-scene.drone-scene {
+    height: 160px;
+  }
+
+  /* Three sliders have to fit above a phone browser's toolbars. */
+  .g-scene.drone-scene.is-tight {
+    height: 134px;
+  }
+
+  .g-sliders:has(> :nth-child(3)) {
+    gap: 0.15rem;
+  }
+
+  .g-sliders:has(> :nth-child(3)) .g-nudge,
+  .g-sliders:has(> :nth-child(3)) input {
+    height: 44px;
+  }
+
+  .drone-bench {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.2rem 0.8rem;
+    height: auto;
+    padding: 0.35rem 0.7rem 0.45rem;
+  }
+
+  .drone-bench .g-meter-head {
+    font-size: 0.78rem;
+  }
+
+  .drone-bench .g-meter-head strong {
+    font-size: 1.05rem;
+  }
+
+  .drone-bench .g-meter-bar {
+    height: 14px;
+  }
+
+  .drone-bench small {
+    font-size: 0.72rem;
+  }
+}

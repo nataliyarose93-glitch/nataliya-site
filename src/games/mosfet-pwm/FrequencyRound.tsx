@@ -1,19 +1,16 @@
 import { useState } from 'react'
 import { switchingLoss, rippleShape, rippleVolts } from '../how-smps-works/physics'
-import { Dock, Stage, type Round, type RoundProps } from '../kit/Game'
+import { Dock, Stage, type RoundProps } from '../kit/Game'
 import { ease, useReducedMotion, useSim } from '../kit/hooks'
 import { Meter } from '../kit/Meter'
 import { Plot } from '../kit/Plot'
 import { Slider } from '../kit/Slider'
 import { Chip, Device } from './art'
-
-/** A finished round for level 4, not registered yet: frequency alone, less ripple against more heat. */
+import { CHIP_THERMAL, showRipple } from './chip'
 
 const SUPPLY = 12
 const DUTY = 5 / 12
 const PARTY = 0.9
-/** A small converter chip with little copper around it. */
-const CHIP_THERMAL = 200
 const BURN = 95
 const ORDERS = [
   { kind: 'lamp', ripple: 0.15, room: 25, hot: 60, name: '小灯' },
@@ -22,9 +19,8 @@ const ORDERS = [
 ] as const
 const WINDOW = 50e-6
 
-const showRipple = (v: number) => (v >= 0.01 ? `${(v * 1e3).toFixed(0)} mV` : `${(v * 1e3).toFixed(1)} mV`)
-
-function PickFrequency({ step, nextStep, win, fail, live }: RoundProps) {
+/** Round 1: frequency alone. Less ripple against more heat. */
+export function PickFrequency({ step, nextStep, win, fail, live }: RoundProps) {
   const [f, setF] = useState(45e3)
   const [burnt, setBurnt] = useState(false)
   const still = useReducedMotion()
@@ -121,16 +117,4 @@ function PickFrequency({ step, nextStep, win, fail, live }: RoundProps) {
       </Dock>
     </>
   )
-}
-
-export const FREQUENCY_ROUND: Round = {
-  id: 'frequency',
-  name: '调快慢',
-  goals: ['小灯在闪，调到不闪、也不烫', '收音机更挑剔，波动要更小', '45 °C 的车里，还要伺候好相机'],
-  View: PickFrequency,
-  won: {
-    title: '太慢会抖，太快会烫',
-    text: '开关得越快，电压越平稳。可每开关一次都要发一点热，所以频率要选在中间。',
-    terms: '电压的小波动叫“纹波”。每次开关发的热叫“开关损耗”。',
-  },
 }
