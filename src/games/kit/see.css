@@ -1,0 +1,341 @@
+/* The look-first pieces: Scope, Guess, Verdicts, Brief. */
+.g {
+  --g-on: var(--g-main);
+  --g-on-fill: var(--g-fill);
+  --g-off: #0b7a6f;
+  --g-hot: #f97316;
+}
+
+:root[data-theme='dark'] .g {
+  --g-off: #3fd8c5;
+}
+
+.s-no {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--g-ink);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--g-surface);
+}
+
+/* —— Scope —— */
+.s-scope {
+  position: relative;
+  height: 350px;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.s-scope[role='img'] {
+  cursor: default;
+}
+
+.s-scope > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.s-scope.is-faded > svg {
+  opacity: 0.5;
+}
+
+.s-column {
+  fill: var(--g-on-fill);
+  opacity: 0.13;
+}
+
+.s-column.is-lit {
+  fill: var(--g-off);
+  opacity: 0.16;
+}
+
+.s-column.is-lit.is-on {
+  fill: var(--g-on-fill);
+  opacity: 0.26;
+}
+
+.s-steps {
+  fill: none;
+  stroke: var(--g-off);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+
+.s-steps.is-on {
+  stroke: var(--g-on);
+}
+
+.s-pulse {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 3;
+}
+
+.s-trace {
+  --c: var(--g-guide);
+}
+
+.s-trace.is-on {
+  --c: var(--g-on);
+}
+
+.s-trace.is-off {
+  --c: var(--g-off);
+}
+
+.s-trace.is-heat {
+  --c: var(--g-hot);
+}
+
+.s-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.s-trace.is-heat .s-line {
+  stroke-width: 1.5;
+}
+
+.s-trace.is-dashed .s-line {
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+.s-fill {
+  fill: var(--c);
+  opacity: 0.3;
+}
+
+.s-trace.is-heat .s-fill {
+  opacity: 1;
+}
+
+.s-title {
+  position: absolute;
+  inset-inline: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 21px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.s-title > span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.s-title em {
+  font-style: normal;
+}
+
+.s-title em.is-bad {
+  padding: 0 0.35em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.s-foot {
+  position: absolute;
+  inset-inline: 10px;
+  bottom: 3px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--g-ink-2);
+  pointer-events: none;
+}
+
+.s-text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--g-ink-2);
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.s-text.is-limit {
+  fill: var(--g-ok);
+}
+
+.s-head {
+  --c: var(--g-on);
+}
+
+.s-head.is-off {
+  --c: var(--g-off);
+}
+
+.s-head path {
+  stroke: var(--g-ink);
+  stroke-width: 2;
+}
+
+.s-head circle {
+  fill: var(--c);
+  stroke: var(--g-surface);
+  stroke-width: 2.5;
+}
+
+.s-head rect {
+  fill: var(--c);
+}
+
+.s-head text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-surface);
+}
+
+.s-pause {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px auto;
+  color: var(--g-ink-2);
+}
+
+.s-pause svg {
+  width: 22px;
+  fill: currentColor;
+}
+
+/* —— Guess —— */
+.s-guess > p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.s-guess > p span {
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--g-yellow);
+  font-size: 0.85rem;
+  color: var(--g-on-art);
+}
+
+.s-guess > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.s-option {
+  min-height: 52px;
+  border: 2px solid var(--g-border-2);
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  background: var(--g-surface);
+  font-size: 1.05rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.s-option:hover {
+  background: var(--g-tint);
+}
+
+.s-option:active {
+  border-bottom-width: 2px;
+}
+
+.s-verdicts {
+  display: grid;
+  flex: 1;
+  gap: 0.3rem;
+  animation: g-up 0.35s;
+}
+
+.s-verdicts li {
+  display: flex;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.s-verdicts .s-no {
+  margin-top: 3px;
+}
+
+.s-verdicts p {
+  margin: 0;
+}
+
+.s-verdicts .is-right strong {
+  color: var(--g-ok);
+}
+
+/* —— Brief —— */
+.s-brief {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin: 0;
+}
+
+.s-brief > div {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 10px;
+  background: var(--g-tint);
+}
+
+.s-brief dt {
+  color: var(--g-ink-2);
+}
+
+.s-brief dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .s-scope {
+    height: 212px;
+  }
+
+  .s-title {
+    font-size: 0.78rem;
+  }
+
+  .s-guess > p {
+    font-size: 1rem;
+  }
+
+  .s-verdicts {
+    font-size: 0.92rem;
+  }
+
+  .s-brief {
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  .s-brief > div {
+    padding-inline: 0.5rem;
+  }
+}

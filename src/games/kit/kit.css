@@ -195,16 +195,11 @@
   animation: g-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
-.g-duel,
-.g-pair {
+.g-duel {
   display: flex;
+  flex: 1;
   gap: 0.75rem;
   min-height: 0;
-}
-
-.g-duel,
-.g-pair:first-child {
-  flex: 1;
 }
 
 .g-duel figcaption b,
@@ -219,11 +214,6 @@
 
 .g-duel .g-hot {
   color: var(--g-second);
-}
-
-.g-pair > .g-meter {
-  flex: 1;
-  min-width: 0;
 }
 
 .g-with-lamp {
@@ -723,14 +713,9 @@
   min-height: 0;
 }
 
-.g-glass,
-.g-case {
+.g-glass {
   stroke: var(--g-ink);
   stroke-width: 3;
-}
-
-.g-case {
-  fill: var(--g-fill);
 }
 
 .g-crack,
@@ -749,18 +734,6 @@
 .g-sink,
 .g-pin {
   fill: #7f93ab;
-}
-
-.g-knob {
-  fill: var(--g-yellow);
-  stroke: var(--g-ink);
-  stroke-width: 3;
-}
-
-.g-sound {
-  fill: none;
-  stroke: #a84a08;
-  stroke-width: 3;
 }
 
 .g-ring {

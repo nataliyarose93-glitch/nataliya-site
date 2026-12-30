@@ -64,13 +64,15 @@ def run(**kw):
         if not Path(d, "out.txt").exists():
             raise RuntimeError(r.stdout[-1500:] + r.stderr[-1500:])
         m = np.loadtxt(Path(d, "out.txt"))
-    tt, out, i_in = m[:, 0], m[:, 1], -m[:, 7]
+    tt, out, sw, coil, i_in = m[:, 0], m[:, 1], m[:, 3], m[:, 5], -m[:, 7]
     span = tt[-1] - tt[0]
     mean = lambda y: float(np.trapezoid(y, tt) / span) if hasattr(np, "trapezoid") else float(np.trapz(y, tt) / span)
     return dict(
         **p,
         vout=mean(out),
         ripple=float(out.max() - out.min()),
+        coil_ripple=float(coil.max() - coil.min()),
+        upper_loss=mean((p["vin"] - sw) * i_in),
         # Everything that is not in the lamp is lost in the two switches: L and C are ideal.
         loss=p["vin"] * mean(i_in) - mean(out**2) / R,
     )
