@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { GameProps } from '../../levels/types'
 import { Dock, Game, Stage, type Round, type RoundProps } from '../kit/Game'
-import { useReducedMotion, useSim, useSize } from '../kit/hooks'
+import { useKept, useReducedMotion, useSim, useSize } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { Bridge, Rail, roofOf, Station, Tram, type TramMood } from './art'
 import { BURN, canSize, REBOOT, ride, step as charge, STRIPE, STRIPES, TRACK, type Gap } from './physics'
@@ -38,8 +38,8 @@ const LEGS: Leg[] = [
 ]
 const BRIDGE_AT = 0.86
 
-function CrossTheGap({ step, nextStep, win, fail, live }: RoundProps) {
-  const [farads, setFarads] = useState(START)
+function CrossTheGap({ step, nextStep, win, fail, live, kept }: RoundProps) {
+  const [farads, setFarads] = useKept(kept, 'farads', START)
   const [going, setGoing] = useState(false)
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const leg = LEGS[step]

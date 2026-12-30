@@ -22,6 +22,7 @@
 
   background: var(--g-surface);
   color: var(--g-ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .g :focus-visible {

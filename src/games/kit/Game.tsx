@@ -26,6 +26,8 @@ export type RoundProps = {
   live: boolean
   /** Failed attempts so far. Use it to go easier on somebody who is struggling. */
   misses: number
+  /** Settings that survive a retry. Use it through `useKept`. */
+  kept: Map<string, number>
 }
 
 export type Round = {
@@ -76,6 +78,7 @@ export function Game({ title, rounds, onComplete }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [misses, setMisses] = useState(0)
   const [overlay, setOverlay] = useState<Overlay>(null)
+  const [kept, setKept] = useState(() => new Map<string, number>())
   const root = useRef<HTMLElement>(null)
   const refocus = useRef(false)
   /** A round ends once, even if its clock ticks again before React renders. */
@@ -94,6 +97,7 @@ export function Game({ title, rounds, onComplete }: Props) {
   const nextRound = () => {
     setIndex(index + 1)
     setStep(0)
+    setKept(new Map())
     restart()
   }
   const fail = useCallback((failure: Failure) => {
@@ -187,6 +191,7 @@ export function Game({ title, rounds, onComplete }: Props) {
             fail={fail}
             live={live}
             misses={misses}
+            kept={kept}
           />
         </div>
 

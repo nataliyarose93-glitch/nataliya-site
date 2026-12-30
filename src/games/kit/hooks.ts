@@ -56,3 +56,13 @@ export function useSize<T extends Element>() {
 /** Moves `from` towards `to` with time constant `tau`, whatever the frame rate. */
 export const ease = (from: number, to: number, dt: number, tau: number) =>
   to + (from - to) * Math.exp(-dt / tau)
+
+/** A setting that a retry does not reset. `kept` comes with the round. */
+export function useKept(kept: Map<string, number>, key: string, initial: number) {
+  const [value, setValue] = useState(() => kept.get(key) ?? initial)
+  const set = (v: number) => {
+    kept.set(key, v)
+    setValue(v)
+  }
+  return [value, set] as const
+}
