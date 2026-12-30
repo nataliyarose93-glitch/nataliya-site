@@ -149,10 +149,10 @@ def point(job):
 
 if __name__ == "__main__":
     layouts = [(p, turned) for p in permutations(("switch", "coil", "valve")) for turned in (False, True)]
-    jobs = [("buck", v, d) for v in (12.0, 16.0, 18.0) for d in (0.2, 0.3, 0.42, 0.5, 0.67, 0.75, 0.8)]
-    jobs += [("boost", v, d) for v in (8.0, 9.0, 12.0) for d in (0.2, 0.33, 0.4, 0.5, 0.6, 0.7, 0.76)]
+    jobs = [("buck", v, d) for v in (12.0, 18.0, 20.0) for d in (0.2, 0.3, 0.42, 0.5, 0.67, 0.75, 0.8)]
+    jobs += [("boost", v, d) for v in (8.0, 9.0, 12.0) for d in (0.2, 0.33, 0.4, 0.5, 0.6, 0.7, 0.76, 0.85)]
     jobs += [("inverting", 12.0, d) for d in (0.3, 0.5, 0.6)]
-    seen = [("buck", 12.0, 0.3), ("buck", 12.0, 0.5), ("buck", 12.0, 0.75), ("buck", 16.0, 0.75), ("buck", 18.0, 0.67)]
+    seen = [("buck", 12.0, 0.3), ("buck", 12.0, 0.5), ("buck", 12.0, 0.75), ("buck", 20.0, 0.6), ("buck", 18.0, 0.67)]
     seen += [("boost", 12.0, 0.3), ("boost", 12.0, 0.5), ("boost", 12.0, 0.6), ("boost", 8.0, 0.33), ("boost", 9.0, 0.25)]
     seen += [("inverting", 12.0, 0.5)]
     with ThreadPoolExecutor(os.cpu_count()) as ex:

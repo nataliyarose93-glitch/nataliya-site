@@ -67,7 +67,7 @@
 
 .board-lit {
   stroke-width: 13;
-  opacity: 0.22;
+  stroke-opacity: 0.22;
 }
 
 .board-flow {
@@ -81,7 +81,7 @@
 }
 
 .is-hot .board-lit {
-  opacity: 0.5;
+  stroke-opacity: 0.5;
 }
 
 .board-part {
@@ -221,13 +221,34 @@
 /* —— Waveforms —— */
 .buck-level {
   fill: none;
-  stroke: #2b7fc4;
+  stroke: var(--g-ink-2);
   stroke-width: 1.5;
 }
 
 .buck-sea {
   fill: #3a9be0;
   opacity: 0.16;
+}
+
+.buck-goal {
+  fill: var(--g-ok-fill);
+  fill-opacity: 0.32;
+  stroke: var(--g-ok);
+  stroke-width: 1;
+}
+
+.buck-rated {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 2.5;
+}
+
+.buck-spike {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .buck-out {

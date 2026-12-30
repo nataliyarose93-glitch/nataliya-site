@@ -12,9 +12,11 @@ export const PERIOD = 10e-6
 /** The output capacitor and the valve are only good for this much. */
 export const RATED = 50
 
-const COIL_OHMS = 0.08
+/** With the 5 mΩ of the battery. */
+const COIL_OHMS = 0.085
 const SWITCH_OHMS = 0.02
-const VALVE_DROP = 0.38
+const VALVE_DROP = 0.36
+const VALVE_OHMS = 0.02
 
 export type Part = 'switch' | 'coil' | 'valve'
 /** `in` leads to battery plus, `out` to the load, `low` to battery minus. The other ends all meet. */
@@ -66,7 +68,7 @@ export function resultOf(parts: Layout, turned = false): Result {
 /** Average output with the coil current never reaching zero, which holds at any duty in the game. */
 export function outputVolts(kind: Kind, vin: number, duty: number) {
   const off = 1 - duty
-  const ohms = COIL_OHMS + duty * SWITCH_OHMS
+  const ohms = COIL_OHMS + duty * SWITCH_OHMS + off * VALVE_OHMS
   if (kind === 'buck') return Math.max(0, duty * vin - off * VALVE_DROP) / (1 + ohms / LOAD_OHMS)
   const lift = kind === 'boost' ? vin / off : (duty * vin) / off
   const volts = Math.max(0, lift - VALVE_DROP) / (1 + ohms / (LOAD_OHMS * off * off))
@@ -101,11 +103,13 @@ export function flowOf(parts: Layout, turned = false): { on: Flow; off: Flow } {
 
 /** Voltage of the point in the middle where the three parts meet. */
 export function nodeVolts(kind: Kind, vin: number, duty: number, on: boolean) {
-  const switchDrop = SWITCH_OHMS * coilAmps(kind, vin, duty)
+  const amps = coilAmps(kind, vin, duty)
+  const switchDrop = SWITCH_OHMS * amps
+  const valveDrop = VALVE_DROP + VALVE_OHMS * amps
   if (on) return kind === 'boost' ? switchDrop : vin - switchDrop
-  if (kind === 'buck') return -VALVE_DROP
+  if (kind === 'buck') return -valveDrop
   const out = outputVolts(kind, vin, duty)
-  return kind === 'boost' ? out + VALVE_DROP : out - VALVE_DROP
+  return kind === 'boost' ? out + valveDrop : out - valveDrop
 }
 
 /** How far the coil current climbs in one on-time. It falls by as much in the off-time. */
@@ -172,7 +176,7 @@ export const LONGEST = 0.85
 export const FIRST_DUTY = 0.3
 /** Round 2: 12 V in, wiring given, on-time to find. */
 export const LESSONS: { kind: Kind; target: Target }[] = [
-  { kind: 'buck', target: { volts: 9, from: 8.3, to: 9.7 } },
+  { kind: 'buck', target: { volts: 9, from: 8.5, to: 9.5 } },
   { kind: 'boost', target: { volts: 28, from: 26, to: 30 } },
 ]
 /** What round 2 leaves on the screen for round 3. */
@@ -181,7 +185,7 @@ export const KNOWN: Record<'buck' | 'boost', { vin: number; duty: number }> = {
   boost: { vin: BATTERY, duty: 0.6 },
 }
 /** Round 3: first above the target, then below it. A retry gets the other number. */
-export const NEW_INPUTS = [[16, 18], [8, 9]]
+export const NEW_INPUTS = [[18, 20], [8, 9]]
 export const WANTED: Target = { volts: 12, from: 11, to: 13 }
 
 /** `never`: no on-time gets there with this wiring. */

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Face, type Mood } from '../how-smps-works/art'
-import { ARMS, BOARD, JOINTS, PINS, RETURNS, SPOT_AT, TILE, WIRES, type Point } from './board'
+import { ARMS, BOARD, dotSize, JOINTS, PINS, RETURNS, SPOT_AT, TILE, WIRES, type Point } from './board'
 import type { Currents, Layout, Part, Spot } from './physics'
 
 const SPOTS: Spot[] = ['in', 'out', 'low']
@@ -110,9 +110,11 @@ export function Board({ parts, turned, battery, mood, now, hot, bang, locked = [
 
   const coilAt = SPOTS.find((s) => parts[s] === 'coil')!
   const [coilX, coilY] = SPOT_AT[coilAt]
+  // Keeps clear of the reading in the middle.
+  const side = coilAt === 'in' ? -20 : 8
   const [nodeX, nodeY] = JOINTS[0]
   const [loadX] = PINS.load[0]
-  const running = now ? FLOWS.filter((f) => Math.abs(now.amps[f]) > 0.02) : []
+  const running = now ? FLOWS.filter((f) => Math.abs(now.amps[f]) > 0) : []
   return (
     <svg
       ref={svg}
@@ -127,11 +129,11 @@ export function Board({ parts, turned, battery, mood, now, hot, bang, locked = [
         const d = line(ARMS[f]) + (RETURNS[f] ? line(RETURNS[f]) : '')
         return (
           <g key={f} className={hot ? 'is-hot' : undefined}>
-            <path className="board-lit" d={d} />
+            <path className="board-lit" d={d} opacity={Math.min(1, Math.abs(amps) / 0.05)} />
             <path
               className="board-flow"
               d={d}
-              strokeWidth={Math.min(11, 4 + 2.2 * Math.abs(amps))}
+              strokeWidth={dotSize(amps)}
               strokeDashoffset={-Math.sign(amps) * (now.charge % 1) * GAP}
             />
           </g>
@@ -155,7 +157,7 @@ export function Board({ parts, turned, battery, mood, now, hot, bang, locked = [
           <Face mood={mood} x={0} y={-5} />
         </g>
       </g>
-      <text className="board-text" x={loadX} y={PINS.load[1][1] + 22} textAnchor="middle">小船</text>
+      <text className="board-text" x={loadX} y={BOARD.height - 5} textAnchor="middle">小船</text>
 
       <No at={[nodeX - 24, 13]} n={1} />
       <text className="board-text" x={nodeX - 12} y="17.5">中间点</text>
@@ -219,9 +221,9 @@ export function Board({ parts, turned, battery, mood, now, hot, bang, locked = [
         )
       })}
       {/* On top of the tile, and beside the lower one, where the name is. */}
-      <No at={coilAt === 'low' ? [coilX + 48, coilY - 17] : [coilX - 28, 13]} n={2} />
+      <No at={coilAt === 'low' ? [coilX + 48, coilY - 17] : [coilX + side - 28, 13]} n={2} />
       {now?.coil === undefined ? null : (
-        <text className="board-read" x={coilAt === 'low' ? coilX + 41 : coilX - 15} y={coilAt === 'low' ? coilY + 26 : 18.5}>
+        <text className="board-read" x={coilAt === 'low' ? coilX + 41 : coilX + side - 15} y={coilAt === 'low' ? coilY + 26 : 18.5}>
           {now.coil.toFixed(1)} A {now.coil < 0.02 ? '' : now.on ? '↗' : '↘'}
         </text>
       )}

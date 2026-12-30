@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { ARMS, JOINTS, PINS, RETURNS, WIRES, type Point } from '../../src/games/buck/board.ts'
+import { ARMS, dotSize, JOINTS, PINS, RETURNS, WIRES, type Point } from '../../src/games/buck/board.ts'
 import {
-  coilAmps, coilAmpsAt, currentsOf, faultAt, flowOf, isOn, LAYOUT_OF, LOAD_OHMS, nodeVolts, outputVolts, PERIOD, resultOf,
+  BATTERY, coilAmps, coilAmpsAt, currentsOf, faultAt, flowOf, isOn, inside, KNOWN, LAYOUT_OF, LESSONS, LOAD_OHMS, LONGEST, NEW_INPUTS,
+  nodeVolts, outputVolts, PERIOD, RATED, resultOf, SHORTEST, TARGETS, troubleOf, WANTED, FIRST_DUTY, HALF_ON,
   type Kind, type Layout, type Part, type Result, type Spot,
 } from '../../src/games/buck/physics.ts'
 
@@ -95,7 +96,60 @@ for (const a of ref.starts) {
   })
 }
 
+/* —— The tasks —— */
+
+const settings = Array.from({ length: Math.round((LONGEST - SHORTEST) * 100) + 1 }, (_, i) => SHORTEST + i / 100)
+const solves = (kind: Kind, vin: number, target: typeof WANTED) => settings.filter((d) => !troubleOf(kind, vin, d, target))
+
+test('round 1: every arrangement ends well inside its target', () => {
+  for (const kind of ['buck', 'boost', 'inverting'] as const) {
+    const [volts, t] = [outputVolts(kind, BATTERY, HALF_ON), TARGETS[kind]]
+    assert.ok(volts > t.from + 0.3 && volts < t.to - 0.3, `${kind} ${volts}`)
+  }
+})
+
+test('round 2: the target is not where the slider starts, and has room on both sides', () => {
+  for (const { kind, target } of LESSONS) {
+    assert.ok(!inside(outputVolts(kind, BATTERY, FIRST_DUTY), target))
+    assert.ok(solves(kind, BATTERY, target).length >= 3, kind)
+    for (const end of [SHORTEST, LONGEST]) assert.ok(troubleOf(kind, BATTERY, end, target))
+    // What round 3 shows as the last picture did solve this one.
+    assert.equal(troubleOf(kind, KNOWN[kind as 'buck' | 'boost'].vin, KNOWN[kind as 'buck' | 'boost'].duty, target), undefined)
+  }
+})
+
+test('round 3: only one wiring can do it, neither old setting fits, and the rule from round 2 does', () => {
+  NEW_INPUTS.forEach((inputs, i) => {
+    const [good, bad] = i === 0 ? (['buck', 'boost'] as const) : (['boost', 'buck'] as const)
+    for (const vin of inputs) {
+      assert.equal(solves(bad, vin, WANTED).length, 0)
+      for (const d of settings) assert.ok(['never', 'burst'].includes(troubleOf(bad, vin, d, WANTED)!))
+      assert.ok(solves(good, vin, WANTED).length >= 5, `${good} from ${vin} V`)
+      assert.ok(troubleOf(good, vin, KNOWN[good].duty, WANTED), `${good} from ${vin} V at the old setting`)
+      assert.ok(troubleOf(good, vin, HALF_ON, WANTED), 'the slider does not start on the answer')
+      const rule = good === 'buck' ? WANTED.volts / vin : 1 - vin / WANTED.volts
+      assert.equal(troubleOf(good, vin, rule, WANTED), undefined, `${good} from ${vin} V by the rule`)
+    }
+  })
+})
+
+test('above its rating the capacitor bursts, whatever was wanted', () => {
+  assert.ok(outputVolts('boost', BATTERY, LONGEST) > RATED)
+  assert.equal(troubleOf('boost', BATTERY, LONGEST, LESSONS[1].target), 'burst')
+})
+
 /* —— The drawing —— */
+
+test('a larger current never has smaller dots, and no current has none', () => {
+  assert.equal(dotSize(0), 0)
+  const largest = coilAmpsAt('boost', BATTERY, LONGEST, LONGEST * PERIOD)
+  let last = 0
+  for (let a = 0.01; a < largest; a *= 1.05) {
+    assert.ok(dotSize(a) > last, `${a} A`)
+    assert.equal(dotSize(-a), dotSize(a))
+    last = dotSize(a)
+  }
+})
 
 const on = ([x, y]: Point, [[ax, ay], [bx, by]]: [Point, Point]) =>
   (bx - ax) * (y - ay) === (by - ay) * (x - ax) &&

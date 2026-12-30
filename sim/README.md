@@ -77,22 +77,26 @@ What the game leaves out:
 
 ## buck
 
-12 V, a switch, a 220 µH coil and a diode on three spots around one node, 24 Ω load, 100 kHz. All six arrangements, with the diode both ways round.
+A switch, a 120 µH coil and a diode on three spots around one node, 24 Ω load, 100 µF, 100 kHz. All six arrangements, with the diode both ways round, from 12 V; the working ones also from 8 to 20 V. `waves` is one settled cycle, `starts` the first cycle from rest.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | What each arrangement does, and which way the current runs in it | all the same |
-| Output voltage | 0.11 V in a buck, 0.7 % in a boost, 0.9 % when it goes negative |
-| Average coil current | 0.06 A |
+| Output voltage | 0.07 V in a buck, 0.7 % in a boost, 0.05 V when it goes negative |
+| Average coil current | 0.05 A |
+| Voltage of the middle point through the cycle | 0.09 V |
+| Coil current through the cycle | 0.02 A |
+| Current into the capacitor through the cycle | 0.01 A |
 | Connections in the drawing | the same as the netlist, tested |
 
 What the game leaves out:
 
-- Breakdown of the switch. The game says only that the voltage jumps very high, without a number.
+- Breakdown of the switch. The waveform leaves the screen, and the game gives no number.
 - The capacitor breaks above its 50 V rating at once. A real one may last a while, or not.
 - Low load, where the coil current stops for part of the cycle and the output of a boost climbs. The load here is large enough that it never does.
 - Loss in the switch grows with switching speed; only its resistance is counted. A real boost above about 80 % on-time falls short of these numbers.
-- Slow motion: the output takes some tenths of a second to settle, a real one a few milliseconds.
+- Start-up. The scope shows the settled cycle at once, while a real output needs a few milliseconds. The rush of current that first fills the capacitor is not shown either.
+- The ripple of the output, below 0.1 V, drawn as a straight line.
 
 ## pfc
 

@@ -55,3 +55,12 @@ export const RETURNS: Partial<Record<keyof typeof ARMS, Point[]>> = {
   in: [[AT.x, LOW], [AT.battery, LOW], [AT.battery, MIDDLE]],
   out: [[AT.capacitor, LOW], [AT.x, LOW]],
 }
+
+/**
+ * Width of the dots for a current. One rule for every branch, so more current never looks like less: from
+ * nothing, over the tenths of an amp in a buck, to the 19 A of a boost pushed far beyond its limit.
+ */
+export const dotSize = (amps: number) => {
+  const a = Math.abs(amps)
+  return Math.min(13, 2.5 * Math.min(1, a / 0.05) + 2.3 * Math.sqrt(a))
+}

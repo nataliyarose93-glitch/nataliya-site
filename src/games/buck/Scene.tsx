@@ -7,7 +7,7 @@ import { usePlayhead } from '../kit/usePlayhead'
 import { Board, volts, type Now } from './Board'
 import { Boat, type Rig } from './Boat'
 import {
-  climb, coilAmps, coilAmpsAt, currentsOf, faultAt, flowOf, inside, isOn, nodeVolts, outputVolts, PERIOD, resultOf, works,
+  climb, coilAmps, coilAmpsAt, currentsOf, faultAt, flowOf, inside, isOn, nodeVolts, outputVolts, PERIOD, RATED, resultOf, works,
   type Kind, type Layout, type Result, type Spot, type Target,
 } from './physics'
 
@@ -161,9 +161,12 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
   const rig = powered && kind ? RIGS[kind] : 'dive'
   const face = mood ?? (powered && kind && inside(out, target) ? 'happy' : powered && kind ? 'worried' : 'sleepy')
 
+  // Closer in for ordinary settings. The dashed picture shrinks along, so the two stay comparable.
+  const roof = powered && kind === 'boost' ? Math.max(range[1], 1.08 * nodeVolts(kind, vin, duty, false)) : range[1]
+  const crest = powered && kind ? Math.max(amps[1], 1.05 * coilAmpsAt(kind, vin, duty, duty * PERIOD)) : amps[1]
   const lanes = useMemo(
-    () => lanesOf({ waves, old, vin, target, range, amps }),
-    [waves, old, vin, target, range, amps],
+    () => lanesOf({ waves, old, vin, target, range: [range[0], roof], amps: [amps[0], crest] }),
+    [waves, old, vin, target, range, roof, amps, crest],
   )
   const text = noteOf(setting, kind)
   const label: Record<string, ReactNode> = powered && notes && kind && !drawing ? text : !powered && ghost ? { node: ghost.name } : {}
@@ -202,13 +205,16 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
         }}
         lit={kind ? { from: start, to: Math.min(shown, start + (on ? duty : 1 - duty) * PERIOD) } : undefined}
         summary={powered ? `${state}，输出 ${out.toFixed(1)} 伏` : ghost ? `${ghost.name}的波形` : '通电后才有波形'}
-        foot={powered ? `慢放 ${SLOW / PERIOD / 1e4} 万倍${drawing || !kind ? '' : ' · 按住波形，停在那一刻'}` : ghost ? `这是${ghost.name}的波形，通电才看得到新的` : '通电后，波形画在这里'}
+        foot={powered ? `慢放 ${(SLOW / PERIOD / 1e4).toFixed(0)} 万倍${drawing || !kind ? '' : ' · 按住波形，停在那一刻'}` : ghost ? `这是${ghost.name}的波形，通电才看得到新的` : '通电后，波形画在这里'}
         faded={!powered}
         overlay={(px, py) => (
           <>
+            {bang && result === 'spark' ? (
+              <path className="buck-spike" d={parts.low === 'coil' ? `M${px(PERIOD / 2)} ${py('node', vin)}V${py('node', range[0]) + 4}l-7 -9m7 9l7 -9` : `M${px(PERIOD / 2)} ${py('node', 0)}V${py('node', range[1]) - 6}l-7 9m7 -9l7 9`} />
+            ) : null}
             <Boat
               x={px(SPAN) - 22}
-              y={py('out', Math.max(range[0], Math.min(range[1], floats)))}
+              y={py('out', Math.max(range[0], Math.min(roof, floats)))}
               rig={rig}
               mood={bang ? 'dead' : face}
               turn={swim}
@@ -257,7 +263,7 @@ function lanesOf({ waves, old, vin, target, range, amps }: LaneProps): Lane[] {
       draw: (px, py) => (
         <>
           <path className="buck-level" d={`M${px(0)} ${py(vin)}H${px(SPAN)}`} />
-          <text className="s-text" x={px(SPAN) - 2} y={py(vin) - 4} textAnchor="end">输入 {vin} V</text>
+          <text className="s-text" x={px(SPAN) - 2} y={py(vin) - 4} textAnchor="end">输入</text>
         </>
       ),
     },
@@ -268,16 +274,22 @@ function lanesOf({ waves, old, vin, target, range, amps }: LaneProps): Lane[] {
       title: '输出电压',
       share: 1.35,
       y: range,
-      bands: [target],
       traces: old ? [{ tone: 'guide', lines: [old.out], dashed: true }] : [],
       draw: (px, py) => (
         <>
           <rect className="buck-sea" x={px(0)} width={px(SPAN) - px(0)} y={py(vin)} height={Math.max(0, py(range[0]) - py(vin) + 8)} />
+          <rect className="buck-goal" x={px(0)} width={px(SPAN) - px(0)} y={py(target.to)} height={py(target.from) - py(target.to)} />
           <path className="buck-level" d={`M${px(0)} ${py(vin)}H${px(SPAN)}`} />
+          {range[1] > RATED * 0.95 ? (
+            <>
+              <path className="buck-rated" d={`M${px(0)} ${py(RATED)}H${px(SPAN)}`} />
+              <text className="s-text" x={px(0) + 4} y={py(RATED) + 13}>本例电容最多 {RATED} V</text>
+            </>
+          ) : null}
           {waves ? <path className="buck-out" d={waves.out.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t)} ${py(v)}`).join('')} /> : null}
           <text className="s-text" x={px(0) + 4} y={py(vin) + (target.volts > vin || target.volts < 0 ? 13 : -4)}>海面：输入 {vin} V</text>
-          <text className="s-text is-limit" x={px(SPAN) - 48} y={target.volts < vin ? py(target.from) + 12 : py(target.to) - 4} textAnchor="end">
-            本例 {volts(target.from).slice(0, -2)} 到 {volts(target.to)}
+          <text className="s-text is-limit" x={px(SPAN) - 48} y={target.volts > 0 ? py(target.from) + 13 : py(target.to) - 4} textAnchor="end">
+            本例 {`${target.from} 到 ${target.to}`.replaceAll('-', '−')} V
           </text>
         </>
       ),

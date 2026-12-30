@@ -54,9 +54,9 @@ const onEnter = (act: () => void, off: boolean) => (e: KeyboardEvent) => {
 }
 
 /** The button or question just answered is gone, so hand the keyboard on to what replaced it. */
-function useHandOver(stage: number | string) {
+function useHandOver(stage: number | string, atOnce = false) {
   const dock = useRef<HTMLDivElement>(null)
-  const last = useRef(stage)
+  const last = useRef<number | string | undefined>(atOnce ? undefined : stage)
   useEffect(() => {
     if (last.current === stage) return
     last.current = stage
@@ -93,17 +93,20 @@ const LANES: { range: [number, number]; amps: [number, number] }[] = [
 /** Moved this far, the change is plain to see. */
 const PLAIN = 0.12
 
-export function Watch({ step, nextStep, win, fail, live, kept }: RoundProps) {
+/** Each step has its own answers and slider. */
+export const Watch = (p: RoundProps) => <Lesson key={p.step} {...p} />
+
+function Lesson({ step, nextStep, win, fail, live, kept }: RoundProps) {
   const { kind, target } = LESSONS[step]
   const asked = QUESTIONS[step]
-  // Answers count from 1. They and the slider belong to their step, and a retry does not ask again.
+  // Answers count from 1. A retry does not ask again.
   const [first, setFirst] = useKept(kept, `first-${step}`, 0)
   const [second, setSecond] = useKept(kept, `second-${step}`, 0)
   const [duty, setDuty] = useKept(kept, `duty-${step}`, FIRST_DUTY)
   const [seen, setSeen] = useKept(kept, `seen-${step}`, 0)
   const answers = [first, second].slice(0, asked.length)
   const open = answers.indexOf(0)
-  const dock = useHandOver(`${step} ${open}`)
+  const dock = useHandOver(open, step > 0)
 
   const trial = useTrial(live, 0.9, () => {
     const trouble = troubleOf(kind, BATTERY, duty, target)
@@ -120,7 +123,6 @@ export function Watch({ step, nextStep, win, fail, live, kept }: RoundProps) {
   return (
     <>
       <Scene
-        key={step}
         setting={setOf(kind, BATTERY, duty)}
         live={live}
         powered
@@ -182,6 +184,7 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
   const [duty, setDuty] = useKept(kept, 'duty', HALF_ON)
   const [done, setDone] = useState(false)
   const { kind } = WAYS[way]
+  const before = kept.get('solved') ?? BATTERY
   const trial = useTrial(live, RUN, () => {
     const trouble = troubleOf(kind, vin, duty, WANTED)
     if (trouble) return fail(whyNot(trouble, kind, vin, duty, WANTED))
@@ -192,7 +195,8 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
   const dock = useHandOver(`${step} ${done}`)
   const next = () => {
     if (step === NEW_INPUTS.length - 1)
-      return win(`输入 ${NEW_INPUTS[0][first % 2]} V，你往下降；只剩 ${vin} V，你换个接法往上升。小船一直有 12 V 左右。`)
+      return win(`输入 ${before} V，你往下降；只剩 ${vin} V，你换个接法往上升。小船一直有 12 V 左右。`)
+    kept.set('solved', vin)
     setDone(false)
     nextStep()
   }
@@ -225,7 +229,7 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
           ) : (
             <>
               <div className="buck-plan">
-                <Brief changes={[{ what: '电池', from: String(step === 0 ? BATTERY : NEW_INPUTS[0][first % 2]), to: `${vin} V` }]} />
+                <Brief changes={[{ what: '电池', from: String(before), to: `${vin} V` }]} />
                 <div className="buck-ways" role="group" aria-label="线圈放哪边">
                   {WAYS.map((w, i) => (
                     <button key={w.kind} type="button" className="buck-way" aria-pressed={way === i} disabled={trial.running} onClick={() => setWay(i)}>
