@@ -81,6 +81,11 @@ const WHEEL: Task = {
 
 const LEG = 2.3
 const SHOWN: [number, number] = [Math.log(34e3), Math.log(280e3)]
+/** A label at a limit of the chip: outside its range when there is room, so that two never meet. */
+const beside = (x: number, side: 1 | -1, room: number) => {
+  const way = room > 62 ? side : -side
+  return { x: x + 5 * way, textAnchor: way > 0 ? ('start' as const) : ('end' as const) }
+}
 const kHz = (f: number) => (f / 1e3).toFixed(0)
 
 function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { task: Task }) {
@@ -154,7 +159,7 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
   const low = { slow: true, gain: true, edge: false, hot: false, fast: false, '': false }[s.end]
   return (
     <>
-      <div className="g-stage ride-stage">
+      <div className={`g-stage ride-stage${free > 2 ? ' is-tight' : ''}`}>
         <div className="g-panel g-scene ride-scene">
           <Ride
             slope={s.slope}
@@ -187,16 +192,16 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
               <>
                 <rect className="ride-out" x="0" width={px(x(chip.min))} y="0" height={py(34)} />
                 <rect className="ride-out" x={px(x(chip.max))} width={Math.max(0, px(SHOWN[1]) - px(x(chip.max)))} y="0" height={py(34)} />
-                <text className="ride-tag" x={px(x(chip.min)) + 5} y={py(34) - 5}>
+                <text className="ride-tag" {...beside(px(x(chip.min)), -1, px(x(chip.min)) - px(SHOWN[0]))} y={py(34) - 5}>
                   {kHz(chip.min)} kHz
                 </text>
-                <text className="ride-tag" x={px(x(chip.max)) - 5} y={py(34) - 5} textAnchor="end">
+                <text className="ride-tag" {...beside(px(x(chip.max)), 1, px(SHOWN[1]) - px(x(chip.max)))} y={py(34) - 5}>
                   {kHz(chip.max)} kHz
                 </text>
                 {seen.map(({ name, f }) => (
                   <g key={name} opacity="0.65">
                     <circle className={`ride-dot${f <= chip.min * 1.001 || f >= chip.max * 0.999 ? ' is-warn' : ''}`} cx={px(x(f))} cy={py(VOUT)} r="6" />
-                    <text className="ride-tag" x={px(x(f))} y={py(VOUT) + 21} textAnchor="middle">
+                    <text className="ride-tag" x={px(x(f))} y={py(VOUT) - 12} textAnchor="middle">
                       {name}
                     </text>
                   </g>
@@ -225,7 +230,7 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
         <div className="g-dock-row" onKeyDown={(e) => e.key === 'Enter' && e.target instanceof HTMLInputElement && start()}>
           <div className="g-sliders ride-sliders">
             {free === 2 ? null : <Slider compact={free > 1} disabled={going} label="匝比" hint="大了踩得慢" unit=": 1" value={ratio} onChange={setRatio} min={6} max={12} step={0.5} format={(v) => v.toFixed(1)} />}
-            {free > 1 ? <Slider compact={free > 2} disabled={going} label="励磁电感" hint="小了更有劲，也更费电" unit="µH" value={lm * 1e6} onChange={(v) => setLm(v * 1e-6)} min={40} max={400} step={5} /> : null}
+            {free > 1 ? <Slider compact disabled={going} label="励磁电感" hint="小了更有劲，也更费电" unit="µH" value={lm * 1e6} onChange={(v) => setLm(v * 1e-6)} min={40} max={400} step={5} /> : null}
             {free > 2 ? <Slider compact disabled={going} label="谐振电容" hint="大了踩得慢" unit="nF" value={cr} onChange={setCr} min={33e-9} max={220e-9} log format={(v) => (v * 1e9).toFixed(0)} /> : null}
           </div>
           <button type="button" className="g-btn" onClick={start} disabled={going}>

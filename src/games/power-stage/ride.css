@@ -112,6 +112,10 @@
     padding: 0;
   }
 
+  .is-tight .ride-scene {
+    height: 132px;
+  }
+
   .ride-sign {
     font-size: 0.8rem;
   }

@@ -19,7 +19,7 @@ type Props = {
   night: boolean
 }
 
-const HUB = 168
+const HUB = 188
 const GROUND = 196
 
 /** The controller chip on a bicycle. Speed is the output voltage, cadence the switching frequency. */
