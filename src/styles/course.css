@@ -1584,11 +1584,11 @@
 
 .sa-diode {
   fill: var(--scope-ch1);
-  stroke: var(--bg-surface);
-  stroke-width: 1;
+  stroke: var(--scope-ch1);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
 }
 
-.sa-diode,
 @keyframes sa-flow {
   to {
     stroke-dashoffset: -15;
