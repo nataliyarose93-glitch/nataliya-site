@@ -197,7 +197,10 @@ What the game leaves out:
 - Everything the level 9 model leaves out.
 - Burst mode, which real controllers use when the load is too light for their highest frequency.
 - The voltage on the resonant capacitor. The win card says that it rises; nothing in the game fails because of it.
+- A check of the chip's lowest frequency. It can lie past the summit in a winning design, where an overload would take a real converter over the top. The page says so.
 - The 15 % of gain in reserve, the 11.5 A and the frequency limits of the three chips are game values.
+
+The area marked 危险 ends at the summit. Over all slider positions the resonant current starts to lead the bridge voltage there, give or take 7 %.
 
 ## magnetics
 

@@ -38,7 +38,7 @@ const why = (free: 1 | 2 | 3): Task['why'] => ({
   },
   slow: {
     title: '踩到最慢，还是爬不上去',
-    hint: `芯片不能再慢了，输出撑不住 48 V，设备可能断电。${free === 1 ? '匝比选小一点，踏频就快起来。' : free === 2 ? '励磁电感小一点，频率范围就收窄。' : '电容小一点，整段频率往快处搬；或者励磁电感小一点。'}`,
+    hint: `芯片不能再慢了，输出撑不住 48 V，设备可能断电。真机上输出没了，母线里还有两三百伏，别碰。${free === 1 ? '匝比选小一点，踏频就快起来。' : free === 2 ? '励磁电感小一点，频率范围就收窄。' : '电容小一点，整段频率往快处搬；或者励磁电感小一点。'}`,
   },
   gain: {
     title: '爬到一半，没劲了',
@@ -46,7 +46,7 @@ const why = (free: 1 | 2 | 3): Task['why'] => ({
   },
   edge: {
     title: '勉强爬上去，没留余量',
-    hint: `离山顶不到 15%。零件有误差，或者再过载一点，就会翻过山顶。${BLAST}励磁电感小一点${free > 2 ? '，或者电容大一点' : ''}。`,
+    hint: `离山顶不到 15%，本例要求留够这么多。零件有误差，或者再过载一点，就会翻过山顶。${BLAST}励磁电感小一点${free > 2 ? '，或者电容大一点' : ''}。`,
   },
   hot: {
     title: '平路上就累坏了',
@@ -149,6 +149,7 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
 
   const place = places[s.leg]
   const run = runs[s.leg]
+  const summit = run.curve.f[run.curve.at.reduce((best, a, i, all) => (a.gain > all[best].gain ? i : best), 0)]
   const climbing = place.slope < 0
   const good = Math.abs(s.volts - VOUT) < 1
   const tired = free > 1 && runs[0].amps > TIRED
@@ -194,6 +195,14 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
               <>
                 <rect className="ride-out" x="0" width={px(x(chip.min))} y="0" height={py(34)} />
                 <rect className="ride-out" x={px(x(chip.max))} width={Math.max(0, px(SHOWN[1]) - px(x(chip.max)))} y="0" height={py(34)} />
+                {climbing ? (
+                  <>
+                    <rect x="0" width={px(x(summit))} y="0" height={py(34)} fill="var(--g-second)" opacity="0.18" />
+                    <text className="ride-tag is-warn" x={px(x(summit)) - 5} y={py(60)} textAnchor="end">
+                      危险
+                    </text>
+                  </>
+                ) : null}
                 <text className="ride-tag" {...beside(px(x(chip.min)), -1, px(x(chip.min)) - px(SHOWN[0]))} y={py(34) - 5}>
                   {kHz(chip.min)} kHz
                 </text>
@@ -220,7 +229,7 @@ function Trip({ step, nextStep, win, fail, live, kept, task }: RoundProps & { ta
             {free > 1 ? (
               <>
                 <Meter label="平时电流" value={runs[0].amps - 6} max={10} text={`${runs[0].amps.toFixed(1)} A`} goal={[0, TIRED - 6]} goalText={`平路上不超过 ${TIRED} A`} />
-                <Meter label="离山顶" value={going && climbing ? Math.max(0, run.margin) : 0} max={0.6} text={going && climbing ? `${Math.round(run.margin * 100)}%` : '—'} goal={going && climbing ? [MARGIN, 0.6] : undefined} goalText="陡坡上至少 15%" />
+                <Meter label="离山顶" value={going && climbing ? Math.max(0, run.margin) : 0} max={0.6} text={going && climbing ? `${Math.round(run.margin * 100)}%` : '—'} goal={going && climbing ? [MARGIN, 0.6] : undefined} goalText="陡坡上，本例至少 15%" />
               </>
             ) : (
               <Meter label="踏频" value={s.f - 40e3} max={150e3} text={`${kHz(s.f)} kHz`} goal={[chip.min - 40e3, chip.max - 40e3 - 100]} goalText={`芯片能用 ${kHz(chip.min)} 到 ${kHz(chip.max)} kHz`} />
@@ -252,11 +261,11 @@ const ROUNDS: Round[] = [
   {
     id: 'ratio',
     name: '匝比',
-    goals: ['选匝比，平路和下坡都要 48 V', '停电了，陡坡上也要 48 V'],
+    goals: ['选匝比，平路和下坡都要 48 V', '停电了，母线还有 300 V，别碰。陡坡也要 48 V'],
     View: PickGear,
     won: {
       title: '上坡下坡，都是 48 V',
-      text: '匝比太小，深夜没人用电时，输出压不下来；太大，停电时频率又要降得太低。先定匝比，让平时的频率落在中间，两头都有地方走。',
+      text: '匝比太小，深夜没人用电时，输出压不下来；太大，停电时频率又要降得太低。先定匝比，让平时的频率落在中间，两头都有地方走。真机停电以后，母线上往往还有两三百伏，别碰。',
       terms: '平时要的增益 = 匝比 × 48 ÷ 400。匝比 8 左右时它接近 1，频率就在谐振频率附近。',
     },
   },
@@ -268,7 +277,7 @@ const ROUNDS: Round[] = [
     won: {
       title: '最陡的坡，还有余力',
       text: '励磁电感越小，山顶越高，频率范围也越窄。可它会让一股电流白白来回跑，平时也在发热，所以够用就好。真机停机以后，母线上往往还有两百多伏，别碰。',
-      terms: '白白来回跑的电流叫“环流”。离山顶还有多少，叫“增益余量”；15% 是游戏的要求，真机要按误差和过载来算。',
+      terms: '白白来回跑的电流叫“环流”。离山顶还有多少，叫“增益余量”；15% 是游戏的要求，过载两成就几乎用光了。真机要按误差和过载来算。',
     },
   },
   {

@@ -37,3 +37,14 @@ test('the capacitor moves the range, the magnetising inductance changes its widt
   assert.ok(strong.width < big.width * 0.92)
   assert.ok(strong.margin > big.margin)
 })
+
+test('the current starts to lead the voltage at the summit, where the marked danger ends', () => {
+  for (const ratio of [7, 8.5, 10])
+    for (const lm of [60, 110, 180, 360])
+      for (const cr of [33, 47, 100, 220]) {
+        const { f, at } = curveOf({ ratio, lm: lm * 1e-6, cr: cr * 1e-9 }, 1)
+        const summit = f[at.reduce((best, a, i) => (a.gain > at[best].gain ? i : best), 0)]
+        const leads = f[at.findLastIndex((a) => a.ir <= 0)] ?? f[0]
+        assert.ok(Math.abs(leads / summit - 1) < 0.08, `${ratio} : 1, ${lm} µH, ${cr} nF: ${leads} against ${summit}`)
+      }
+})
