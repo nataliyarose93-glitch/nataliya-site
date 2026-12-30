@@ -2,8 +2,9 @@
 
 A switch, a coil and a diode on three spots that share node x: `in` to battery plus, `out` to the
 load, `low` to battery minus. Runs all six arrangements with the diode both ways round, and sweeps
-the working ones. The switch has no breakdown, so a spike is only as high as the stray capacitance
-allows. Values are generic.
+the working ones. `waves` is one settled cycle of them, `starts` the first cycle of every arrangement: the
+two kinds of picture on the scope in the game. The switch has no breakdown, so a spike is only as high as
+the stray capacitance allows. Values are generic.
 """
 import json
 import os
@@ -16,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent
-L, C, R, F = 220e-6, 100e-6, 24.0, 100e3
+L, C, R, F = 120e-6, 100e-6, 24.0, 100e3
 SPOTS = ("in", "out", "low")
 NODE = {"in": "plus", "out": "out", "low": "0"}
 WORKING = {
@@ -37,7 +38,7 @@ def parts_of(layout, turned):
     return out
 
 
-def deck(layout, turned, vin, duty, tstop, tsave):
+def deck(layout, turned, vin, duty, tstop, tsave, out0):
     t = 1 / F
     lines = []
     for i, (part, a, b) in enumerate(parts_of(layout, turned)):
@@ -52,7 +53,7 @@ Vb b 0 {vin}
 Rb b plus 5m
 {chr(10).join(lines)}
 Cx x 0 200p IC=0
-Co out 0 {C} IC=0
+Co out 0 {C} IC={out0}
 Rload out 0 {R}
 Vg g 0 PULSE(0 1 0 20n 20n {duty * t - 20e-9} {t})
 .model smod SW(Ron=20m Roff=100meg Vt=0.5 Vh=0.01)
@@ -68,10 +69,10 @@ quit
 """
 
 
-def run(layout, turned, vin, duty, cycles, keep):
+def run(layout, turned, vin, duty, cycles, keep, out0=0):
     t = 1 / F
     with tempfile.TemporaryDirectory() as d:
-        Path(d, "deck.cir").write_text(deck(layout, turned, vin, duty, cycles * t, (cycles - keep) * t))
+        Path(d, "deck.cir").write_text(deck(layout, turned, vin, duty, cycles * t, (cycles - keep) * t, out0))
         r = subprocess.run(["ngspice", "-b", "deck.cir"], cwd=d, capture_output=True, text=True)
         if not Path(d, "out.txt").exists():
             raise RuntimeError(r.stdout[-1500:] + r.stderr[-1500:])
@@ -107,6 +108,37 @@ def arrangement(job):
     )
 
 
+def samples(t, y, layout, turned):
+    """Reads moments of one cycle, with currents signed as in `arrangement`."""
+    against = {s: -1 if turned and part == "valve" else 1 for s, part in zip(SPOTS, layout)}
+    return lambda phases, cycle: [
+        dict(
+            phase=round(p, 4),
+            node=round(float(np.interp((cycle + p) / F, t, y["x"])), 4),
+            coil=round(abs(float(np.interp((cycle + p) / F, t, y["coil"]))), 4),
+            volts=round(float(np.interp((cycle + p) / F, t, y["out"])), 4),
+            **{s: round(against[s] * float(np.interp((cycle + p) / F, t, y[f"{s}_a"])), 4) + 0.0 for s in SPOTS},
+        )
+        for p in phases
+    ]
+
+
+def wave(job):
+    kind, vin, duty = job
+    layout, turned = WORKING[kind]
+    t, y = run(layout, turned, vin, duty, 3000, 4)
+    phases = [duty * k for k in (0.06, 0.25, 0.5, 0.75, 0.94)] + [duty + (1 - duty) * k for k in (0.06, 0.25, 0.5, 0.75, 0.94)]
+    return dict(kind=kind, vin=vin, duty=duty, samples=samples(t, y, layout, turned)(phases, 2997))
+
+
+def start(job):
+    """From rest. Where switch and valve lead straight to the output, the rush that fills the capacitor is over."""
+    layout, turned = job
+    filled = layout[2] == "coil" and not turned
+    t, y = run(layout, turned, 12.0, 0.5, 2, 2, 11.62 if filled else 0)
+    return dict(parts=list(layout), turned=turned, samples=samples(t, y, layout, turned)((0.1, 0.25, 0.45, 0.501, 0.75, 0.95), 0))
+
+
 def point(job):
     kind, vin, duty = job
     layout, turned = WORKING[kind]
@@ -117,11 +149,15 @@ def point(job):
 
 if __name__ == "__main__":
     layouts = [(p, turned) for p in permutations(("switch", "coil", "valve")) for turned in (False, True)]
-    jobs = [("buck", v, d) for v in (9.0, 12.0, 17.0) for d in (0.1, 0.2, 0.42, 0.5, 0.7, 0.9)]
-    jobs += [("boost", v, d) for v in (8.0, 12.0, 17.0) for d in (0.05, 0.25, 0.4, 0.5, 0.6, 0.67, 0.75)]
+    jobs = [("buck", v, d) for v in (12.0, 16.0, 18.0) for d in (0.2, 0.3, 0.42, 0.5, 0.67, 0.75, 0.8)]
+    jobs += [("boost", v, d) for v in (8.0, 9.0, 12.0) for d in (0.2, 0.33, 0.4, 0.5, 0.6, 0.7, 0.76)]
     jobs += [("inverting", 12.0, d) for d in (0.3, 0.5, 0.6)]
+    seen = [("buck", 12.0, 0.3), ("buck", 12.0, 0.5), ("buck", 12.0, 0.75), ("buck", 16.0, 0.75), ("buck", 18.0, 0.67)]
+    seen += [("boost", 12.0, 0.3), ("boost", 12.0, 0.5), ("boost", 12.0, 0.6), ("boost", 8.0, 0.33), ("boost", 9.0, 0.25)]
+    seen += [("inverting", 12.0, 0.5)]
     with ThreadPoolExecutor(os.cpu_count()) as ex:
-        out = dict(arrangements=list(ex.map(arrangement, layouts)), points=list(ex.map(point, jobs)))
+        out = dict(arrangements=list(ex.map(arrangement, layouts)), points=list(ex.map(point, jobs)),
+                   waves=list(ex.map(wave, seen)), starts=list(ex.map(start, layouts)))
     Path(HERE, "reference.json").write_text(json.dumps(out) + "\n")
     for a in out["arrangements"]:
         print(a["parts"], a["turned"], *(f"{k}={a[k]:.1f}" for k in ("volts", "battery_amps", "spike")),

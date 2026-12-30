@@ -6,9 +6,9 @@
  * SI units, duty as a fraction.
  */
 export const BATTERY = 12
-export const HENRIES = 220e-6
+export const HENRIES = 120e-6
 export const LOAD_OHMS = 24
-export const FREQUENCY = 100e3
+export const PERIOD = 10e-6
 /** The output capacitor and the valve are only good for this much. */
 export const RATED = 50
 
@@ -31,7 +31,10 @@ export const INVERTING: Layout = { in: 'switch', out: 'valve', low: 'coil' }
  * short: closing the switch joins plus and minus, straight or through a coil that never lets go.
  * dead: nothing reaches the output.
  */
-export type Result = 'buck' | 'boost' | 'inverting' | 'spark' | 'short' | 'dead'
+export type Kind = 'buck' | 'boost' | 'inverting'
+export type Result = Kind | 'spark' | 'short' | 'dead'
+export const works = (r: Result): r is Kind => r === 'buck' || r === 'boost' || r === 'inverting'
+export const LAYOUT_OF: Record<Kind, Layout> = { buck: BUCK, boost: BOOST, inverting: INVERTING }
 
 /**
  * `turned` is false while the valve points the usual way: away from `in`, towards `out`, up from `low`.
@@ -61,7 +64,7 @@ export function resultOf(parts: Layout, turned = false): Result {
 }
 
 /** Average output with the coil current never reaching zero, which holds at any duty in the game. */
-export function outputVolts(kind: 'buck' | 'boost' | 'inverting', vin: number, duty: number) {
+export function outputVolts(kind: Kind, vin: number, duty: number) {
   const off = 1 - duty
   const ohms = COIL_OHMS + duty * SWITCH_OHMS
   if (kind === 'buck') return Math.max(0, duty * vin - off * VALVE_DROP) / (1 + ohms / LOAD_OHMS)
@@ -71,10 +74,10 @@ export function outputVolts(kind: 'buck' | 'boost' | 'inverting', vin: number, d
 }
 
 /** Average coil current. A boost draws more than its load gets, because power in equals power out. */
-export const coilAmps = (kind: 'buck' | 'boost' | 'inverting', vin: number, duty: number) =>
+export const coilAmps = (kind: Kind, vin: number, duty: number) =>
   Math.abs(outputVolts(kind, vin, duty)) / LOAD_OHMS / (kind === 'buck' ? 1 : 1 - duty)
 
-/** Current with the switch on and off: 1 from battery plus, to the load and up from battery minus; −1 the other way. */
+/** Which way current runs with the switch on and off: 1 from battery plus, to the load and up from battery minus; −1 the other way. */
 export type Flow = Partial<Record<Spot, 1 | -1>>
 
 export function flowOf(parts: Layout, turned = false): { on: Flow; off: Flow } {
@@ -92,4 +95,100 @@ export function flowOf(parts: Layout, turned = false): { on: Flow; off: Flow } {
     case 'dead':
       return { on: {}, off: {} }
   }
+}
+
+/* —— One cycle: the switch is on from 0 to `duty`, and off for the rest —— */
+
+/** Voltage of the point in the middle where the three parts meet. */
+export function nodeVolts(kind: Kind, vin: number, duty: number, on: boolean) {
+  const switchDrop = SWITCH_OHMS * coilAmps(kind, vin, duty)
+  if (on) return kind === 'boost' ? switchDrop : vin - switchDrop
+  if (kind === 'buck') return -VALVE_DROP
+  const out = outputVolts(kind, vin, duty)
+  return kind === 'boost' ? out + VALVE_DROP : out - VALVE_DROP
+}
+
+/** How far the coil current climbs in one on-time. It falls by as much in the off-time. */
+export function climb(kind: Kind, vin: number, duty: number) {
+  const across = vin - (kind === 'buck' ? outputVolts(kind, vin, duty) : 0) - coilAmps(kind, vin, duty) * (COIL_OHMS + SWITCH_OHMS)
+  return (across * duty * PERIOD) / HENRIES
+}
+
+export const isOn = (t: number, duty: number) => (t / PERIOD) % 1 < duty
+
+export function coilAmpsAt(kind: Kind, vin: number, duty: number, t: number) {
+  const phase = (t / PERIOD) % 1
+  const share = phase < duty ? phase / duty : (1 - phase) / (1 - duty)
+  return coilAmps(kind, vin, duty) + (share - 0.5) * climb(kind, vin, duty)
+}
+
+/** Amps in each arm, counted as in `Flow`; the capacitor's into its upper plate, the load's down through it. */
+export type Currents = Record<Spot | 'capacitor' | 'load', number>
+
+export function currentsOf(flow: Flow, coil: number, volts: number): Currents {
+  const arm = (s: Spot) => (flow[s] ?? 0) * coil
+  const load = volts / LOAD_OHMS
+  return { in: arm('in'), out: arm('out'), low: arm('low'), load, capacitor: arm('out') - load }
+}
+
+/* —— The first cycle of an arrangement that does not work, half on and half off —— */
+
+/**
+ * What a scope shows until something gives. No `node` where plus and minus are joined: its voltage then
+ * depends on nothing but the wires. After a spark the switch is gone, and so is the picture.
+ */
+export function faultAt(parts: Layout, turned: boolean, t: number): { node?: number; coil?: number; volts: number } {
+  const result = resultOf(parts, turned)
+  const on = t < PERIOD / 2
+  // Switch and valve lead straight to the output, so the battery has filled the capacitor.
+  const filled = parts.low === 'coil' && !turned
+  const volts = filled ? BATTERY - VALVE_DROP : 0
+  if (result === 'dead') return { node: 0, coil: 0, volts }
+  if (result === 'short') {
+    if (!filled) return { volts }
+    const node = BATTERY - VALVE_DROP
+    return { node, coil: (node * t) / HENRIES, volts }
+  }
+  if (!on) return { coil: 0, volts }
+  return { node: filled ? BATTERY : 0, coil: (BATTERY * t) / HENRIES, volts }
+}
+
+/* —— The tasks —— */
+
+export type Target = { volts: number; from: number; to: number }
+export const inside = (v: number, t: Target) => v >= t.from && v <= t.to
+
+/** Round 1: half on, half off all the time. Only the wiring changes. */
+export const HALF_ON = 0.5
+export const TARGETS: Record<Kind, Target> = {
+  buck: { volts: 6, from: 5, to: 7 },
+  boost: { volts: 24, from: 22, to: 26 },
+  inverting: { volts: -12, from: -13, to: -11 },
+}
+
+export const SHORTEST = 0.2
+export const LONGEST = 0.85
+/** Round 2 starts here, and the picture keeps it as the old one. */
+export const FIRST_DUTY = 0.3
+/** Round 2: 12 V in, wiring given, on-time to find. */
+export const LESSONS: { kind: Kind; target: Target }[] = [
+  { kind: 'buck', target: { volts: 9, from: 8.3, to: 9.7 } },
+  { kind: 'boost', target: { volts: 28, from: 26, to: 30 } },
+]
+/** What round 2 leaves on the screen for round 3. */
+export const KNOWN: Record<'buck' | 'boost', { vin: number; duty: number }> = {
+  buck: { vin: BATTERY, duty: 0.75 },
+  boost: { vin: BATTERY, duty: 0.6 },
+}
+/** Round 3: first above the target, then below it. A retry gets the other number. */
+export const NEW_INPUTS = [[16, 18], [8, 9]]
+export const WANTED: Target = { volts: 12, from: 11, to: 13 }
+
+/** `never`: no on-time gets there with this wiring. */
+export type Trouble = 'never' | 'low' | 'high' | 'burst'
+export function troubleOf(kind: Kind, vin: number, duty: number, target: Target): Trouble | undefined {
+  const volts = outputVolts(kind, vin, duty)
+  if (volts > RATED) return 'burst'
+  if (kind === 'buck' ? vin <= target.from : vin >= target.to) return 'never'
+  return volts < target.from ? 'low' : volts > target.to ? 'high' : undefined
 }

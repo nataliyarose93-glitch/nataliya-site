@@ -2,7 +2,7 @@ import { lazy } from 'react'
 import type { LevelContent } from './types'
 
 export const BUCK: LevelContent = {
-  Game: lazy(() => import('../games/buck/SeaGame')),
+  Game: lazy(() => import('../games/buck/BuckGame')),
   found: (
     <div className="prose">
       <ol>

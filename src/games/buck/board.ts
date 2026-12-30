@@ -1,5 +1,5 @@
 /**
- * Where everything on the board of round 1 sits. `sim/buck/physics.test.ts` joins these wires up and
+ * Where everything in the circuit sits. `sim/buck/physics.test.ts` joins these wires up and
  * checks that every pin ends on the node it has in the ngspice netlist.
  */
 import type { Spot } from './physics.ts'
@@ -12,7 +12,7 @@ export const TILE = { width: 68, height: 62 }
 
 const TOP = 62
 const LOW = 200
-const AT = { battery: 30, in: 104, x: 178, out: 252, capacitor: 310, load: 356 }
+const AT = { battery: 30, in: 104, x: 178, out: 252, capacitor: 310, load: 352 }
 const MIDDLE = 131
 
 export const SPOT_AT: Record<Spot, Point> = { in: [AT.in, TOP], out: [AT.out, TOP], low: [AT.x, MIDDLE] }
@@ -24,7 +24,7 @@ export const PINS: Record<Spot | 'battery' | 'capacitor' | 'load', [Point, Point
   low: [[AT.x, MIDDLE + TILE.height / 2], [AT.x, MIDDLE - TILE.height / 2]],
   battery: [[AT.battery, 104], [AT.battery, 158]],
   capacitor: [[AT.capacitor, 122], [AT.capacitor, 138]],
-  load: [[AT.load, 112], [AT.load, 152]],
+  load: [[AT.load, 107], [AT.load, 155]],
 }
 
 /** Wires join only where an end touches another wire or a pin. */
@@ -43,10 +43,15 @@ export const WIRES: Point[][] = [
 export const JOINTS: Point[] = [[AT.x, TOP], [AT.x, LOW], [AT.capacitor, TOP], [AT.capacitor, LOW]]
 
 /** The way current takes along each arm, from the battery side to the load side. */
-export const ARMS: Record<Spot, Point[]> = {
+export const ARMS: Record<Spot | 'capacitor' | 'load', Point[]> = {
   in: [[AT.battery, MIDDLE], [AT.battery, TOP], [AT.x, TOP]],
-  out: [[AT.x, TOP], [AT.load, TOP], [AT.load, LOW], [AT.x, LOW]],
+  out: [[AT.x, TOP], [AT.capacitor, TOP]],
   low: [[AT.x, LOW], [AT.x, TOP]],
+  capacitor: [[AT.capacitor, TOP], [AT.capacitor, LOW]],
+  load: [[AT.capacitor, TOP], [AT.load, TOP], [AT.load, LOW], [AT.capacitor, LOW]],
 }
-/** Closes the loop from battery minus. */
-export const RETURN: Point[] = [[AT.x, LOW], [AT.battery, LOW], [AT.battery, MIDDLE]]
+/** Along the bottom, back to where the arm began. */
+export const RETURNS: Partial<Record<keyof typeof ARMS, Point[]>> = {
+  in: [[AT.x, LOW], [AT.battery, LOW], [AT.battery, MIDDLE]],
+  out: [[AT.capacitor, LOW], [AT.x, LOW]],
+}

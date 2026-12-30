@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { ARMS, JOINTS, PINS, RETURN, WIRES, type Point } from '../../src/games/buck/board.ts'
+import { ARMS, JOINTS, PINS, RETURNS, WIRES, type Point } from '../../src/games/buck/board.ts'
 import {
-  coilAmps, flowOf, outputVolts, resultOf, type Layout, type Part, type Result, type Spot,
+  coilAmps, coilAmpsAt, currentsOf, faultAt, flowOf, isOn, LAYOUT_OF, LOAD_OHMS, nodeVolts, outputVolts, PERIOD, resultOf,
+  type Kind, type Layout, type Part, type Result, type Spot,
 } from '../../src/games/buck/physics.ts'
 
 type Arms = Record<Spot, number>
@@ -11,13 +12,16 @@ type Arrangement = {
   parts: Part[]; turned: boolean; volts: number; battery_amps: number; spike: number
   netlist: [string, string, string][]; on: Arms; off: Arms
 }
-type Run = { kind: 'buck' | 'boost' | 'inverting'; vin: number; duty: number; volts: number; coil: number; lowest: number }
-const ref: { arrangements: Arrangement[]; points: Run[] } = JSON.parse(
+type Run = { kind: Kind; vin: number; duty: number; volts: number; coil: number; lowest: number }
+type Moment = Arms & { phase: number; node: number; coil: number; volts: number }
+type Wave = { kind: Kind; vin: number; duty: number; samples: Moment[] }
+type Start = { parts: Part[]; turned: boolean; samples: Moment[] }
+const ref: { arrangements: Arrangement[]; points: Run[]; waves: Wave[]; starts: Start[] } = JSON.parse(
   readFileSync(new URL('./reference.json', import.meta.url), 'utf8'),
 )
 
 const SPOTS: Spot[] = ['in', 'out', 'low']
-const layoutOf = ({ parts }: Arrangement) => ({ in: parts[0], out: parts[1], low: parts[2] }) as Layout
+const layoutOf = ({ parts }: { parts: Part[] }) => ({ in: parts[0], out: parts[1], low: parts[2] }) as Layout
 
 const simulated = (a: Arrangement): Result =>
   a.battery_amps > 50 ? 'short'
@@ -54,6 +58,42 @@ for (const p of ref.points)
     const amps = coilAmps(p.kind, p.vin, p.duty)
     assert.ok(Math.abs(amps - p.coil) < 0.02 + 0.01 * p.coil, `got ${amps} A, ngspice ${p.coil} A`)
   })
+
+/* —— The waveforms —— */
+
+const near = (got: number, want: number, by: number, what: string) =>
+  assert.ok(Math.abs(got - want) <= by, `${what}: got ${got}, ngspice ${want}`)
+
+for (const { kind, vin, duty, samples } of ref.waves)
+  test(`${kind} from ${vin} V at duty ${duty}: node, coil and every current through the cycle match ngspice`, () => {
+    for (const s of samples) {
+      const t = s.phase * PERIOD
+      const on = isOn(t, duty)
+      const volts = outputVolts(kind, vin, duty)
+      const coil = coilAmpsAt(kind, vin, duty, t)
+      near(nodeVolts(kind, vin, duty, on), s.node, 0.15, `node at ${s.phase}`)
+      near(coil, s.coil, 0.02 + 0.01 * s.coil, `coil at ${s.phase}`)
+      const flow = flowOf(LAYOUT_OF[kind], kind === 'inverting')
+      const amps = currentsOf(on ? flow.on : flow.off, coil, volts)
+      for (const arm of SPOTS) near(amps[arm], s[arm], 0.05, `${arm} at ${s.phase}`)
+      near(amps.capacitor, s.out - s.volts / LOAD_OHMS, 0.05, `capacitor at ${s.phase}`)
+    }
+  })
+
+for (const a of ref.starts) {
+  const result = resultOf(layoutOf(a), a.turned)
+  if (!['spark', 'short', 'dead'].includes(result) || (a.turned && a.parts[2] !== 'coil')) continue
+  test(`${a.parts.join(', ')}${a.turned ? ', valve turned' : ''}: the first cycle on the scope is the one in ngspice`, () => {
+    for (const s of a.samples) {
+      // From here on a real switch is gone. ngspice has one that cannot break.
+      if (result === 'spark' && s.phase > 0.5) continue
+      const at = faultAt(layoutOf(a), a.turned, s.phase * PERIOD)
+      near(at.volts, s.volts, 0.05, 'output')
+      if (at.node !== undefined) near(at.node, s.node, 0.05, 'node')
+      if (at.coil !== undefined) near(at.coil, s.coil, 0.03, 'coil')
+    }
+  })
+}
 
 /* —— The drawing —— */
 
@@ -99,7 +139,7 @@ for (const a of ref.arrangements)
 test('the moving current follows the wires and has a dot at every joint', () => {
   const steps = (path: Point[]) => path.slice(1).map((b, i): [Point, Point] => [path[i], b])
   const drawn = [...WIRES.flatMap(steps), ...Object.values(PINS)]
-  for (const [a, b] of [...Object.values(ARMS), RETURN].flatMap(steps)) {
+  for (const [a, b] of [...Object.values(ARMS), ...Object.values(RETURNS)].flatMap(steps)) {
     const [dx, dy] = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]
     for (let p: Point = [...a]; p[0] !== b[0] || p[1] !== b[1]; p = [p[0] + dx, p[1] + dy])
       assert.ok(drawn.some((s) => on(p, s)), `nothing drawn at ${p}`)
