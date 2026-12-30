@@ -6,8 +6,8 @@ import { Meter } from '../kit/Meter'
 import { Plot } from '../kit/Plot'
 import { Slider } from '../kit/Slider'
 import { squareWave } from '../kit/wave'
-import { Bulb, Chip, Device, Egg } from './art'
-import { linearLoss, outputVolts, rippleShape, rippleVolts, switchingLoss } from './physics'
+import { Bulb, Egg } from './art'
+import { linearLoss, outputVolts, switchingLoss } from './physics'
 
 /** The filament follows the voltage in a moment, not instantly, so brushing past the limit is safe. */
 const LAMP_LAG = 0.12
@@ -116,34 +116,48 @@ function LightTheLamp({ step, nextStep, win, fail, live }: RoundProps) {
 
 const RATED = 5
 const FIXED_F = 200e3
-const STEADY_FOR = 20
+/** Seconds inside the band: first a slow drift, then a rough one. */
+const STEADY_FOR = [7, 14]
 /** Both supplies sit on the same heat sink. */
 const SINK = 8
 const ROOM = 25
-const DRIFT: [number, number][] = [
-  [0, 12], [1.5, 12], [4, 9], [6, 9], [9, 14], [11, 14], [13.5, 10], [15, 10], [18.5, 18], [20.5, 18], [24, 8], [26, 8], [29, 12],
+/** Input voltage over time, repeating. */
+const DRIFTS: [number, number][][] = [
+  [[0, 12], [0.6, 12], [3, 9], [4.5, 9], [8, 14], [9.5, 14], [11.5, 12]],
+  [[0, 12], [0.5, 12], [2.5, 18], [4, 18], [7, 8], [8.5, 8], [10.5, 14], [11.5, 14], [13.5, 9], [14.5, 9], [16, 12]],
 ]
-function supplyAt(t: number) {
-  const time = t % DRIFT[DRIFT.length - 1][0]
-  const i = DRIFT.findIndex(([at]) => at > time)
-  const [t0, v0] = DRIFT[i - 1]
-  const [t1, v1] = DRIFT[i]
+function supplyAt(drift: [number, number][], t: number) {
+  const time = t % drift[drift.length - 1][0]
+  const i = drift.findIndex(([at]) => at > time)
+  const [t0, v0] = drift[i - 1]
+  const [t1, v1] = drift[i]
   return v0 + ((v1 - v0) * (time - t0)) / (t1 - t0)
 }
 
-function HoldSteady({ win, fail, live }: RoundProps) {
+function HoldSteady({ step, nextStep, win, fail, live }: RoundProps) {
   const [duty, setDuty] = useState(25)
   const [popped, setPopped] = useState(false)
   const still = useReducedMotion()
 
   const s = useSim(live, () => ({
-    volts: 3, vin: 12, time: -1, steady: 0, over: 0, phase: 0, oldHeat: 0, newHeat: 0, oldTemp: ROOM, newTemp: ROOM,
+    volts: 3, vin: 12, time: -1, steady: 0, over: 0, party: 0, phase: 0, held: 0, oldHeat: 0, newHeat: 0, oldTemp: ROOM, newTemp: ROOM,
   }), (s, dt) => {
     if (!still) s.phase += dt * 0.8
+    if (s.party > 0) {
+      s.party -= dt
+      if (s.party > 0) return
+      if (step === DRIFTS.length - 1)
+        return win(
+          `你的开关平均只发热 ${(s.newHeat / s.held).toFixed(2)} 瓦，老式电源是 ${(s.oldHeat / s.held).toFixed(1)} 瓦。`,
+        )
+      s.steady = 0
+      s.time = 0
+      return nextStep()
+    }
     const before = s.vin
     // The input waits until the player has found 5 V once.
     if (s.time >= 0) s.time += dt
-    s.vin = supplyAt(Math.max(0, s.time))
+    s.vin = supplyAt(DRIFTS[step], Math.max(0, s.time))
     const d = duty / 100
     s.volts = ease(s.volts, outputVolts(s.vin, d), dt, LAMP_LAG)
     const oldLoss = linearLoss(s.vin, RATED)
@@ -161,14 +175,15 @@ function HoldSteady({ win, fail, live }: RoundProps) {
     if (Math.abs(s.volts - RATED) <= 0.4) {
       if (s.time < 0) s.time = 0
       s.steady += dt
+      s.held += dt
       s.oldHeat += oldLoss * dt
       s.newHeat += newLoss * dt
     }
-    if (s.steady >= STEADY_FOR)
-      win(`刚才老式电源平均发热 ${(s.oldHeat / s.steady).toFixed(1)} 瓦，你的开关只有 ${(s.newHeat / s.steady).toFixed(2)} 瓦。`)
+    if (s.steady >= STEADY_FOR[step]) s.party = PARTY
   })
 
   const top = 21
+  const joy = s.party > 0
   return (
     <>
       <Stage>
@@ -190,14 +205,14 @@ function HoldSteady({ win, fail, live }: RoundProps) {
             </figure>
           </div>
           <div className="g-with-lamp">
-            <Bulb glow={(s.volts / RATED) ** 2} mood={popped ? 'dead' : mood(s.volts, RATED)} ring={s.steady / STEADY_FOR} />
+            <Bulb glow={(s.volts / RATED) ** 2} mood={popped ? 'dead' : joy ? 'happy' : mood(s.volts, RATED)} ring={joy ? 1 : s.steady / STEADY_FOR[step]} />
             <Meter
-              label="灯上的电压"
+              label={joy ? '稳住了！' : '灯上的电压'}
               value={s.volts}
               max={10}
               text={`${s.volts.toFixed(1)} V`}
               goal={[RATED - 0.4, RATED + 0.4]}
-              goalText={s.time < 0 ? '先调到 5 V，输入就开始晃' : `已经稳住 ${Math.floor(s.steady)} / ${STEADY_FOR} 秒`}
+              goalText={s.time < 0 ? '先调到 5 V，输入就开始晃' : `已经稳住 ${Math.min(STEADY_FOR[step], Math.floor(s.steady))} / ${STEADY_FOR[step]} 秒`}
             />
           </div>
         </div>
@@ -221,157 +236,30 @@ function HoldSteady({ win, fail, live }: RoundProps) {
   )
 }
 
-/* —— Round 3: frequency, with the duty handed over —— */
-
-const LAMP_DUTY = RATED / SUPPLY
-/** A small converter chip with little copper around it. */
-const CHIP_THERMAL = 200
-const BURN = 95
-const ORDERS = [
-  { kind: 'lamp', ripple: 0.15, room: 25, hot: 60, name: '小灯' },
-  { kind: 'radio', ripple: 0.02, room: 25, hot: 60, name: '收音机' },
-  { kind: 'camera', ripple: 0.006, room: 45, hot: 65, name: '相机' },
-] as const
-const WINDOW = 50e-6
-
-const showRipple = (v: number) => (v >= 0.01 ? `${(v * 1e3).toFixed(0)} mV` : `${(v * 1e3).toFixed(1)} mV`)
-
-function PickFrequency({ step, nextStep, win, fail, live }: RoundProps) {
-  const [f, setF] = useState(45e3)
-  const [burnt, setBurnt] = useState(false)
-  const still = useReducedMotion()
-  const order = ORDERS[step]
-  const ripple = rippleVolts(SUPPLY, LAMP_DUTY, f)
-  const target = order.room + CHIP_THERMAL * switchingLoss(SUPPLY, LAMP_DUTY, f)
-  const good = ripple <= order.ripple && target <= order.hot
-
-  const s = useSim(live, () => ({ temp: ORDERS[step].room as number, hold: 0, over: 0, party: 0, time: 0 }), (s, dt) => {
-    if (!still) s.time += dt
-    if (s.party > 0) {
-      s.party -= dt
-      if (s.party > 0) return
-      s.hold = 0
-      return step === ORDERS.length - 1 ? win() : nextStep()
-    }
-    s.temp = ease(s.temp, target, dt, 0.35)
-    s.over = s.temp > BURN ? s.over + dt : 0
-    if (s.over > 0.5) {
-      setBurnt(true)
-      return fail({ title: '芯片冒烟了', hint: '每开关一次都会发一点热。一秒钟开关太多次，热就积起来了。慢一点。' })
-    }
-    s.hold = good && s.temp <= order.hot ? s.hold + dt : 0
-    if (s.hold >= 1.2) s.party = PARTY
-  })
-
-  const joy = s.party > 0
-  const cycles = WINDOW * f
-  const per = cycles > 40 ? 8 : 24
-  const count = Math.ceil(cycles * per)
-  const shift = s.time * 0.6
-  const points = Array.from({ length: count + 1 }, (_, i): [number, number] => {
-    const x = Math.min(1, i / (cycles * per))
-    return [x, rippleShape(SUPPLY, LAMP_DUTY, f, x * cycles + shift)]
-  })
-  return (
-    <>
-      <Stage>
-        <div className="g-panel g-scene">
-          <div className="g-pair">
-            <figure key={step} className="g-figure">
-              <Device kind={order.kind} noise={ripple / order.ripple} time={s.time} />
-              <figcaption>{joy ? '好用！' : order.name}</figcaption>
-            </figure>
-            <figure>
-              <Chip celsius={s.temp} dead={burnt} />
-              <figcaption>开关芯片</figcaption>
-            </figure>
-          </div>
-          <div className="g-pair">
-            <Meter
-              label="电压波动"
-              value={ripple}
-              max={order.ripple * 2}
-              text={showRipple(ripple)}
-              goal={[0, order.ripple]}
-              goalText={`不超过 ${showRipple(order.ripple)}`}
-            />
-            <Meter
-              label="芯片温度"
-              value={s.temp - 20}
-              max={BURN - 20}
-              text={`${s.temp.toFixed(0)} °C`}
-              goal={[0, order.hot - 20]}
-              goalText={`不超过 ${order.hot} °C`}
-            />
-          </div>
-          <div className="g-progress" aria-hidden="true">
-            <i style={{ width: `${joy ? 100 : Math.min(100, (s.hold / 1.2) * 100)}%` }} />
-          </div>
-        </div>
-        <Plot
-          title="电压的波动，要收进绿色里"
-          summary={`每秒开关 ${(f / 1e3).toFixed(0)} 千次，电压波动 ${showRipple(ripple)}`}
-          x={[0, 1]}
-          y={[-order.ripple * 1.5, order.ripple * 1.5]}
-          bands={[{ from: -order.ripple / 2, to: order.ripple / 2, tone: 'goal' }]}
-          traces={[{ points, tone: 'second' }]}
-        />
-      </Stage>
-      <Dock>
-        <Slider
-          label="开关频率"
-          hint="每秒开关多少千次"
-          unit="kHz"
-          value={f}
-          onChange={setF}
-          min={40e3}
-          max={3e6}
-          log
-          format={(v) => (v / 1e3).toFixed(0)}
-          ends={['慢', '快']}
-        />
-      </Dock>
-    </>
-  )
-}
-
 const ROUNDS: Round[] = [
   {
     id: 'duty',
     name: '点灯',
     goals: ['拖动滑块，点亮 3 V 的小灯', '换成 9 V 的灯，再点亮它', '6 V 的灯：先猜位置，再通电'],
     View: LightTheLamp,
-    discovery: {
-      title: '接通多久，就给多少电压',
-      text: '开关只会“通”和“断”。快速切换以后，灯得到的是平均值。',
-      formula: '输出电压 = 输入电压 × 接通时间占比',
-      terms: '这个占比，工程师叫它“占空比”。',
+    won: {
+      title: '三盏灯都亮了',
+      text: '接通的时间越长，灯得到的电压越高。你手里的这个比例，工程师叫它“占空比”。',
     },
   },
   {
     id: 'steady',
     name: '稳住',
-    goals: ['输入电压在晃，把小灯稳在 5 V'],
+    goals: ['输入电压在慢慢变，把小灯稳在 5 V', '晃得更厉害了，继续稳住'],
     View: HoldSteady,
-    discovery: {
-      title: '输入变了，改占空比就能稳住',
-      text: '线性电源把多余的电压变成热。开关要么全通、要么全断，自己几乎不发热。',
-      terms: '这里只算了开关的发热。真实电源还有线圈等损耗，但仍然比线性电源小得多。',
-    },
-  },
-  {
-    id: 'frequency',
-    name: '调快慢',
-    goals: ['小灯在闪，调到不闪、也不烫', '收音机更挑剔，波动要更小', '45 °C 的车里，还要伺候好相机'],
-    View: PickFrequency,
-    discovery: {
-      title: '太慢会抖，太快会烫',
-      text: '开关得越快，电压越平稳。可每开关一次都要发一点热，所以频率要选在中间。',
-      terms: '电压的小波动叫“纹波”。每次开关发的热叫“开关损耗”。',
+    won: {
+      title: '一路晃过来，灯一直没事',
+      text: '老式电源把多余的电压全变成热，上面的蛋都熟了。你的还是凉的。',
+      terms: '这里只算了开关的发热。真实电源还有线圈等损耗，但仍然比老式的小得多。',
     },
   },
 ]
 
 export default function SmpsGame({ onComplete }: GameProps) {
-  return <Game id="how-smps-works" title="开关电源怎么工作" part="basics" rounds={ROUNDS} onComplete={onComplete} />
+  return <Game title="开关电源怎么工作" rounds={ROUNDS} onComplete={onComplete} />
 }

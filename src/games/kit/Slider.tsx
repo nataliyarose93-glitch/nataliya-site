@@ -16,12 +16,15 @@ type Props = {
   format?: (value: number) => string
   /** What the two ends mean, such as 慢 and 快. */
   ends?: [string, string]
+  disabled?: boolean
+  /** For rounds with two or three of them. */
+  compact?: boolean
 }
 
 const LOG_STEPS = 120
 
 /** One parameter: drag, tap − and + (hold to repeat), or use the arrow keys. */
-export function Slider({ label, hint, unit, value, onChange, min, max, step = 1, log, format, ends }: Props) {
+export function Slider({ label, hint, unit, value, onChange, min, max, step = 1, log, format, ends, disabled, compact }: Props) {
   const ratio = log ? Math.log(max / min) / LOG_STEPS : 0
   const toPos = (v: number) => (log ? Math.log(v / min) / ratio : v)
   const toValue = (pos: number) => (log ? min * Math.exp(pos * ratio) : pos)
@@ -55,6 +58,7 @@ export function Slider({ label, hint, unit, value, onChange, min, max, step = 1,
     <button
       type="button"
       className="g-nudge"
+      disabled={disabled}
       aria-label={`${label}${name}一点`}
       onPointerDown={(e) => {
         if (e.button === 0) hold(d)
@@ -73,7 +77,7 @@ export function Slider({ label, hint, unit, value, onChange, min, max, step = 1,
   )
 
   return (
-    <div className="g-slider">
+    <div className={`g-slider${compact ? ' is-compact' : ''}${disabled ? ' is-off' : ''}`}>
       <div className="g-slider-head">
         <span className="g-slider-label">
           {label}
@@ -88,6 +92,7 @@ export function Slider({ label, hint, unit, value, onChange, min, max, step = 1,
         {nudge(-by, '−', '减')}
         <input
           type="range"
+          disabled={disabled}
           data-main-control
           aria-label={label}
           aria-valuetext={`${shown} ${unit}`}

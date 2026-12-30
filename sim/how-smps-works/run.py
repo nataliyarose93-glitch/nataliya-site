@@ -19,6 +19,7 @@ import numpy as np
 HERE = Path(__file__).parent
 L, C, R = 22e-6, 22e-6, 5.0
 BASE = dict(vin=12.0, duty=0.5, f=200e3)
+# The level 4 game changes the inductor; see sim/mosfet-pwm/run.py.
 
 
 def netlist(p, tstop, tsave):
@@ -36,7 +37,7 @@ Vg1 d1 sw PULSE(0 5 0 {edge} {edge} {on} {t})
 Rg1 d1 g1 8
 Vg2 d2 0 PULSE(0 5 {p['duty'] * t + dead} {edge} {edge} {low} {t})
 Rg2 d2 g2 4
-L1 sw out {L} IC={v0 / R}
+L1 sw out {p.get('l', L)} IC={v0 / R}
 C1 out 0 {C} IC={v0}
 Rlamp out 0 {R}
 .model nfet VDMOS(NCHAN VTO=1.6 KP=25 RD=20m RS=5m RG=1 RDS=1e7 CGS=350p CGDMAX=250p CGDMIN=40p A=0.6 CJO=150p IS=1e-12 RB=10m TT=5n)

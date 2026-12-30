@@ -1,0 +1,31 @@
+import { lazy } from 'react'
+import type { LevelContent } from './types'
+
+export const CAPACITOR: LevelContent = {
+  Game: lazy(() => import('../games/capacitor/TramGame')),
+  found: (
+    <div className="prose">
+      <ol>
+        <li>电容两端的电压不会一下子变掉。没电的时候，它把存的电慢慢放出来。</li>
+        <li>电容越大，电压掉得越慢，起伏越小，个头也越大。</li>
+        <li>用电的东西耗电越多，电压掉得越快，要重新选电容。</li>
+      </ol>
+    </div>
+  ),
+  example: (
+    <div className="prose">
+      <p className="prose-formula">掉下去的电压 = 电流 × 断电时间 ÷ 电容量</p>
+      <p>小电脑用 50 mA，断电 60 ms，电容 2200 µF：0.05 A × 0.06 s ÷ 0.0022 F ≈ 1.4 V。原来有 5 V，还剩约 3.6 V，够用。</p>
+      <p className="fine-print">适用于这段时间里电流不变，而且电容自身的电阻可以忽略。</p>
+    </div>
+  ),
+  mistakes: (
+    <div className="prose">
+      <ul>
+        <li>按标称容量算陶瓷电容。加上直流电压以后，很多陶瓷电容的实际容量会少一大截，要查规格书里的曲线。</li>
+        <li>以为电容越大越好。它更占地方，刚上电时要灌满它，那一下的电流也更大。</li>
+        <li>忘了断电以后电容里还有电。高压电容里剩下的电，足以致命。</li>
+      </ul>
+    </div>
+  ),
+}

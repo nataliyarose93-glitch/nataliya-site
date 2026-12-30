@@ -44,7 +44,7 @@ export function SupplyMap({ stars }: { stars: StarMap }) {
       </header>
       <div className="supply-chain">
         <span className="supply-end">
-          220 V
+          220 V{' '}
           <br />
           交流
         </span>
@@ -60,7 +60,7 @@ export function SupplyMap({ stars }: { stars: StarMap }) {
           <ul>{blocks(zone('low'))}</ul>
         </div>
         <span className="supply-end">
-          {EXAMPLE.outputVolts}
+          {EXAMPLE.outputVolts}{' '}
           <br />
           {EXAMPLE.power}
         </span>

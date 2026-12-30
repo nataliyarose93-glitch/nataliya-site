@@ -10,20 +10,20 @@ export const HAZARDS: Record<HazardLevel, { label: string; note: string }> = {
     note: '这一关涉及市电或约 400 V 的直流母线，碰到可能致命。这里不用接线，也不要照着接。',
   },
   bench: {
-    label: '高压 · 只模拟流程，不要照做',
-    note: '这里模拟工程师的做法，不是给你照着操作的步骤。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
+    label: '高压 · 只看流程，不要照做',
+    note: '这里讲的是工程师的做法，不是给你照着操作的步骤。只有受过高压培训并得到许可的人才能操作，而且不能独自做。',
   },
 }
 
 /** Said on every hazardous level, next to the game. */
-export const GAME_IS_NOT_REAL = '游戏里失败了可以重来，真的高压没有第二次机会。'
+export const GAME_IS_NOT_REAL = '游戏里失败了可以重来，真的高压没有第二次机会。过关也不等于有资格操作高压。'
 
 export type TestSafetyLevel = 'never-alone' | 'output-side'
 
 const TEST_LABELS: Record<TestSafetyLevel, { label: string; note: string }> = {
   'never-alone': {
     label: '新手不要独自做',
-    note: '这里讲工程师怎么测。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
+    note: '这里讲工程师怎么测。只有受过高压培训并得到许可的人才能操作，而且不能独自做。',
   },
   'output-side': {
     label: '新手先看懂，不要独自做',
@@ -39,11 +39,11 @@ const TESTS_ON_EXAMPLE: Record<string, { level: TestSafetyLevel; use: string }> 
   },
   'gate-drive': {
     level: 'never-alone',
-    use: '检查全桥上下管的驱动电压、死区和抗干扰能力。',
+    use: '母线断电时，检查全桥上下管的驱动电压、死区和互锁。',
   },
   'voltage-ripple': {
     level: 'output-side',
-    use: '核对输出电容。母线纹波也能这样看，但要换成高压探头。',
+    use: '核对 48 V 输出电容。母线在市电侧，不能用这里的接法：短地弹簧、同轴线和普通高压探头的地都接大地，会造成短路。',
   },
   'current-ripple': {
     level: 'never-alone',
@@ -51,7 +51,7 @@ const TESTS_ON_EXAMPLE: Record<string, { level: TestSafetyLevel; use: string }> 
   },
   'switching-spike': {
     level: 'never-alone',
-    use: '看 PFC 开关节点和同步整流管的尖峰，核对耐压余量。',
+    use: '看 PFC 开关节点和同步整流管的尖峰，核对耐压余量。原边只能用高压差分探头或光隔离探头。',
   },
   efficiency: {
     level: 'never-alone',
@@ -59,7 +59,7 @@ const TESTS_ON_EXAMPLE: Record<string, { level: TestSafetyLevel; use: string }> 
   },
   'thermal-rise': {
     level: 'never-alone',
-    use: '看功率管、磁性元件和母线电容的温度。原边器件带高压，不能用手摸。',
+    use: '看功率管、磁性元件和母线电容的温度。原边器件带高压，不能用手摸，也不能贴普通热电偶。',
   },
   'dynamic-response': {
     level: 'output-side',
@@ -67,7 +67,7 @@ const TESTS_ON_EXAMPLE: Record<string, { level: TestSafetyLevel; use: string }> 
   },
   ocp: {
     level: 'never-alone',
-    use: '核对过流和短路时，能不能在器件损坏之前关断。',
+    use: '核对过流时，能不能在器件损坏之前关断。这一页不包括直接短路输出的试验。',
   },
   hipot: {
     level: 'never-alone',

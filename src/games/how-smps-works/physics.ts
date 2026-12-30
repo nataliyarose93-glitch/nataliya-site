@@ -1,5 +1,5 @@
 /**
- * Physics of the level 1 game: a small synchronous buck converter feeding a resistive lamp.
+ * Physics of the level 1 and level 4 games: a small synchronous buck converter feeding a resistor.
  * No React here. `npm test` compares it with the ngspice runs in
  * `sim/how-smps-works/reference.json`; limits are listed in `sim/README.md`.
  *
@@ -20,16 +20,17 @@ const FIXED_CYCLE_ENERGY = 40e-9
 export const outputVolts = (vin: number, duty: number) => vin * duty
 
 /** Inductor ripple current, peak to peak. */
-export const rippleAmps = (vin: number, duty: number, f: number) =>
-  (vin * duty * (1 - duty)) / (INDUCTANCE * f)
+export const rippleAmps = (vin: number, duty: number, f: number, henries = INDUCTANCE) =>
+  (vin * duty * (1 - duty)) / (henries * f)
 
 /** Output ripple voltage, peak to peak, with an ideal capacitor and f far above the filter. */
-export const rippleVolts = (vin: number, duty: number, f: number) =>
-  rippleAmps(vin, duty, f) / (8 * CAPACITANCE * f)
+export const rippleVolts = (vin: number, duty: number, f: number, henries = INDUCTANCE) =>
+  rippleAmps(vin, duty, f, henries) / (8 * CAPACITANCE * f)
 
 /** Heat in the two switches. */
-export function switchingLoss(vin: number, duty: number, f: number, amps = outputVolts(vin, duty) / LAMP_OHMS) {
-  const conduction = (amps ** 2 + rippleAmps(vin, duty, f) ** 2 / 12) * SWITCH_OHMS
+export function switchingLoss(vin: number, duty: number, f: number, henries = INDUCTANCE) {
+  const amps = outputVolts(vin, duty) / LAMP_OHMS
+  const conduction = (amps ** 2 + rippleAmps(vin, duty, f, henries) ** 2 / 12) * SWITCH_OHMS
   const perCycle = 0.5 * vin * amps * OVERLAP_TIME + FIXED_CYCLE_ENERGY
   return conduction + perCycle * f
 }
@@ -42,9 +43,9 @@ export const linearLoss = (vin: number, vout: number, amps = vout / LAMP_OHMS) =
  * One switching period of output ripple around the average, from 0 at `phase` 0.
  * Two parabolas: the capacitor integrates the triangular inductor ripple.
  */
-export function rippleShape(vin: number, duty: number, f: number, phase: number) {
+export function rippleShape(vin: number, duty: number, f: number, phase: number, henries = INDUCTANCE) {
   const t = phase - Math.floor(phase)
-  const di = rippleAmps(vin, duty, f)
+  const di = rippleAmps(vin, duty, f, henries)
   const scale = di / (f * CAPACITANCE)
   const q =
     t < duty
