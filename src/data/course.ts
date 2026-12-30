@@ -211,10 +211,11 @@ export const COURSE: CoursePart[] = [
           rounds: [
             {
               param: 'duty',
-              task: '一段一段地调，把电流拉成正弦波',
+              task: '一段一段地捏，让电流和电压长得一样',
               effect: '每一小段接通多久，决定这一段电流有多高',
             },
-            { param: 'currentRef', task: '负载变了，再调电流大小，把母线拉回来' },
+            { param: 'currentRef', task: '一场演出，用电忽大忽小，调电流稳住母线' },
+            { param: 'currentRef', task: '晚高峰电网电压往下掉，演出还得继续' },
           ],
           win: `功率因数达标，母线稳在${EXAMPLE.bus}`,
           fail: '电流全挤在电压峰值附近，变成又高又窄的尖峰',

@@ -67,3 +67,44 @@ What the game leaves out:
 - Loss in the coil itself, which grows with ripple current and frequency.
 - Coil weight is a rule of thumb: for the same current it grows with the inductance, 0.4 g per µH. The number is made up.
 - Temperatures assume 200 °C/W for the chip, and settle in under a second.
+
+## buck
+
+12 V, a switch, a 220 µH coil and a diode on three spots around one node, 24 Ω load, 100 kHz. All six arrangements, with the diode both ways round.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| What each arrangement does, and which way the current runs in it | all the same |
+| Output voltage | 0.11 V in a buck, 0.7 % in a boost, 0.9 % when it goes negative |
+| Average coil current | 0.06 A |
+| Connections in the drawing | the same as the netlist, tested |
+
+What the game leaves out:
+
+- Breakdown of the switch. A spark in the game says "several hundred volts" without a number to rely on.
+- The capacitor breaks above its 50 V rating at once. A real one may last a while, or not.
+- Low load, where the coil current stops for part of the cycle and the output of a boost climbs. The load here is large enough that it never does.
+- Loss in the switch grows with switching speed; only its resistance is counted. A real boost above about 80 % on-time falls short of these numbers.
+- Slow motion: the output takes some tenths of a second to settle, a real one a few milliseconds.
+
+## pfc
+
+A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus. The game draws no circuit.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Power and current, one on-time per eighth of a half cycle | 2 % |
+| Power factor | 0.001 |
+| Bus voltage under a changing load, half cycle by half cycle | 3.5 V of 400 V |
+
+The bus runs lower in ngspice because about 2 % of the power is lost there. The game has no losses.
+
+What the game leaves out:
+
+- Losses, so 3 kW in is 3 kW out. The worked example below the game counts 95 % efficiency.
+- The first round uses a 12.5 µH coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
+- Switching ripple. The current shown is the average that an input filter leaves.
+- The voltage loop of a real converter, which does what the player does with the slider. The current changes only at a zero crossing, so that its shape stays intact.
+- Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
+- A 16 A breaker trips in a second or two above its rating. A real one takes minutes to hours at a small overload.
+- Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.
