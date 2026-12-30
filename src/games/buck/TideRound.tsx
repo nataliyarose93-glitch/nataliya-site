@@ -52,7 +52,7 @@ export function HoldTheLamp({ step, nextStep, win, fail, live, misses, kept }: R
     if (s.over > 0.2) {
       setPopped(true)
       drive.restartAtZero()
-      return fail({ title: '冲得太高，电容烧了', hint: '起飞接法只要推一点点。海面在 9 V 时，25% 左右就够 12 V。' })
+      return fail({ title: '冲得太高，电容爆了', hint: '起飞接法只要推一点点。海面在 9 V 时，25% 左右就够 12 V。真的电容爆开，会伤到眼睛。' })
     }
     const lit = Math.abs(s.volts - LAMP) <= SLACK
     if (lit && s.t < 0) s.t = 0

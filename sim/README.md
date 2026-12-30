@@ -81,7 +81,7 @@ What the game leaves out:
 
 What the game leaves out:
 
-- Breakdown of the switch. A spark in the game says "several hundred volts" without a number to rely on.
+- Breakdown of the switch. The game says only that the voltage jumps very high, without a number.
 - The capacitor breaks above its 50 V rating at once. A real one may last a while, or not.
 - Low load, where the coil current stops for part of the cycle and the output of a boost climbs. The load here is large enough that it never does.
 - Loss in the switch grows with switching speed; only its resistance is counted. A real boost above about 80 % on-time falls short of these numbers.
@@ -106,5 +106,5 @@ What the game leaves out:
 - Switching ripple. The current shown is the average that an input filter leaves.
 - The voltage loop of a real converter, which does what the player does with the slider. The current changes only at a zero crossing, so that its shape stays intact.
 - Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
-- A 16 A breaker trips in a second or two above its rating. A real one takes minutes to hours at a small overload.
+- A 16 A breaker trips in one to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
 - Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.

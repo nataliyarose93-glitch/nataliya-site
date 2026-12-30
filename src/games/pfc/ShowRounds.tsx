@@ -29,9 +29,9 @@ const SHOW: Plan[] = [
       song('开场', 1100, 4),
       song('鼓手独奏', 2600, 6),
       song('清唱', 700, 5),
-      song('灯海', 3200, 6),
+      song('灯海', 2800, 6),
       song('吉他', 1800, 4),
-      song('大合唱', 3400, 5),
+      song('大合唱', 3000, 5),
       song('谢幕', 1100, 4),
     ],
   },
@@ -116,7 +116,7 @@ function Show({ plans, step, nextStep, win, fail, live, misses }: RoundProps & {
         setDark(true)
         return fail({
           title: '母线冲过 450 V',
-          hint: `${inOut}用不完的电全堆在电容里。真实的母线电容会爆裂，断电后还存着致命的电。下一首歌小声，就提前把电流调小。`,
+          hint: `${inOut}用不完的电全堆在电容里。真机在更低的电压就要停机保护，不然母线电容会爆裂，断电后还存着致命的电。下一首歌小声，就提前把电流调小。`,
         })
       }
       if (s.volts < LOW) {
@@ -124,8 +124,8 @@ function Show({ plans, step, nextStep, win, fail, live, misses }: RoundProps & {
         return fail({
           title: '母线掉到 350 V，音响全停了',
           hint: s.mains < 210
-            ? `${inOut}电网只剩 ${Math.round(s.mains)} V，要同样的功率，就得要更大的电流。`
-            : `${inOut}不够的部分只能靠电容垫着。让橙线追上方块的高度。`,
+            ? `${inOut}电网只剩 ${Math.round(s.mains)} V，要同样的功率，就得要更大的电流。灯灭了，母线上还有 350 V，碰到照样致命。`
+            : `${inOut}不够的部分只能靠电容垫着。让橙线追上方块的高度。灯灭了，母线上还有 350 V，碰到照样致命。`,
         })
       }
       if (s.beat >= end) s.party = PARTY
@@ -167,7 +167,7 @@ function Show({ plans, step, nextStep, win, fail, live, misses }: RoundProps & {
               ))}
               <path className="pfc-peak" d={`M0 ${y(MAINS_PEAK)}H${width}`} />
               <text className="pfc-text is-dim" x={width - 8} y={y(MAINS_PEAK) - 5} textAnchor="end">
-                电网峰值 311 V
+                220 V 电网的峰值 311 V
               </text>
               {plan.mains ? (
                 <text className={`pfc-text is-mains${s.mains < 212 ? ' is-low' : ''}`} x={width - 8} y={y(BUS) + 5} textAnchor="end">
@@ -218,7 +218,7 @@ function Show({ plans, step, nextStep, win, fail, live, misses }: RoundProps & {
           max={SOCKET}
           step={0.5}
           format={(v) => v.toFixed(1)}
-          ends={['进来得少', '插座上限']}
+          ends={['进来得少', '16 A 极限']}
         />
       </Dock>
     </>
