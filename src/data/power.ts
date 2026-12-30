@@ -1,3 +1,5 @@
+import { EXAMPLE_SPECS } from './example.ts'
+
 /**
  * How a 48 V supply is usually built at the power a visitor picks on the home page. No React here.
  * Every limit is a typical choice with a reason and a public source, not a rule and not a design.
@@ -7,7 +9,10 @@ export const MAINS = 220
 export const VOUT = 48
 /** Power factor of a supply with PFC, as in level 6. */
 const PF = 0.99
-/** 供电营业规则, article 57: a 220 V supply may sit 10 % low. The current is highest there. */
+/**
+ * 供电营业规则, article 57: a 220 V supply may sit 10 % low. The mains is judged there, as if the supply
+ * still gave full power. One that gives less at low voltage, like the levels' example, draws less.
+ */
 export const LOW_MAINS = MAINS * 0.9
 
 export const LIMITS = {
@@ -65,6 +70,8 @@ export const PRESETS = [
 ]
 /** The same as the levels' example, so a first visit matches what the games show. */
 export const DEFAULT_POWER = 3000
+/** The example's input range and where its full power starts. Written only in `example.ts`; empty until settled there. */
+export const exampleInputRange = () => EXAMPLE_SPECS.find((s) => s.label === '输入电压范围')?.value
 
 /** The nearest power on the slider, or the default when `value` is not a number. */
 export function snapPower(value: unknown) {
@@ -135,7 +142,9 @@ export function mainsNote({ mains, inputAmps }: Plan) {
   if (mains === 'socket10') return '10 A 插座够用，别和其他大电器挤一路'
   if (mains === 'socket16') return '10 A 插座不够，要单独一路 16 A 插座'
   if (mains === 'three') return '一根相线太吃力，要由电工接三相电'
-  return `${inputAmps < LIMITS.socket16 ? '电压偏低时会超过 16 A' : '超过了 16 A 插座'}，要由电工接专用回路`
+  return inputAmps < LIMITS.socket16
+    ? '接近 16 A，电压偏低时要少输出一些。由电工接专用回路'
+    : '超过了 16 A 插座，要由电工接专用回路'
 }
 
 /** One sentence on why it is built this way. */
@@ -198,8 +207,8 @@ export const CHOICES: Choice[] = [
   },
   {
     name: '插座还是专用回路',
-    here: `${LOW_MAINS} V 时超过 ${LIMITS.socket16} A`,
-    range: '看当地规范和线路，由电工定',
+    here: `${LOW_MAINS} V、满功率时超过 ${LIMITS.socket16} A`,
+    range: '看当地规范和线路，由电工定。电源也可以在电压偏低时少输出，把电流压住',
     why: '单相供电允许比 220 V 低 10%，那时电流最大。普通墙插是 10 A，大一号的是 16 A。',
     sources: [
       { name: '供电营业规则 第五十七条', url: 'https://www.gov.cn/zhengce/202403/content_6940033.htm' },
@@ -208,7 +217,7 @@ export const CHOICES: Choice[] = [
   },
   {
     name: '单相还是三相',
-    here: `${LOW_MAINS} V 时超过 ${LIMITS.onePhaseMains} A`,
+    here: `${LOW_MAINS} V、满功率时超过 ${LIMITS.onePhaseMains} A`,
     range: '常见 6~12 kW。也可以不用三台单相模块，做成一台三相 PFC，那时母线更高',
     why: '单相插座标准最大到 32 A。供电规则里，单相设备合计 12 kW 以下可以用 220 V。',
     sources: [

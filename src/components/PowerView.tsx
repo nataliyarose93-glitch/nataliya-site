@@ -1,7 +1,9 @@
 import {
   ampsText,
   CHOICES,
+  DEFAULT_POWER,
   efficiencyAt,
+  exampleInputRange,
   heatText,
   mainsNote,
   planAt,
@@ -36,6 +38,7 @@ export function PowerView() {
   const plan = planAt(usePower())
   const { mains, modules, topology } = plan
   const why = whyOf(plan)
+  const range = plan.watts === DEFAULT_POWER ? exampleInputRange() : undefined
   return (
     <section className="power-view" aria-labelledby="power-view-title">
       <h2 id="power-view-title">{powerText(plan.watts)}，通常这样造</h2>
@@ -67,6 +70,7 @@ export function PowerView() {
           note={howBuilt(plan)}
         />
       </dl>
+      {range ? <p className="power-range">关卡里的例子，输入 {range}。</p> : null}
       <details className="power-how">
         <summary>这些分界是怎么来的</summary>
         <p>

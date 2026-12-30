@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ampsText, CHOICES, DEFAULT_POWER, efficiencyAt, heatText, LIMITS, LOW_MAINS, MAINS, mainsNote, planAt, POWERS, powerText, PRESETS, snapPower, whyOf,
+  ampsText, CHOICES, DEFAULT_POWER, efficiencyAt, exampleInputRange, heatText, LIMITS, LOW_MAINS, MAINS, mainsNote, planAt, POWERS, powerText, PRESETS, snapPower, whyOf,
 } from '../../src/data/power.ts'
+import { EXAMPLE, EXAMPLE_SPECS } from '../../src/data/example.ts'
 import { SUPPLY_BLOCKS, supplyAt } from '../../src/data/supply.ts'
 import { EFFICIENCY, MAINS as LEVEL_MAINS, SOCKET } from '../../src/games/pfc/physics.ts'
 
@@ -25,13 +26,20 @@ test('3 kW agrees with the levels', () => {
   assert.equal(plan.phases, 2)
   assert.equal(plan.topology, 'full')
   assert.equal(plan.modules, 1)
-  // Level 11: at 95 % this supply passes 16 A below about 200 V, so it needs its own circuit.
-  near(3000 / (EFFICIENCY * 0.99 * SOCKET), 199.4, 0.1)
-  assert.ok(LOW_MAINS < 199.4)
   assert.equal(plan.mains, 'dedicated')
   near(plan.heat, 158, 1)
-  assert.match(mainsNote(plan), /电压偏低时会超过 16 A.*电工/)
+  assert.match(mainsNote(plan), /接近 16 A，电压偏低时要少输出.*电工/)
   assert.match(mainsNote(planAt(4000)), /^超过了 16 A/)
+})
+
+test('the example keeps its socket current down by giving less at low voltage', () => {
+  assert.equal(powerText(DEFAULT_POWER), EXAMPLE.power)
+  assert.ok(EXAMPLE_SPECS.some((s) => s.label === '输入电压范围'), 'the home page looks this label up')
+  const range = exampleInputRange()
+  if (!range) return // Not settled in `example.ts` yet, so the home page leaves it out.
+  const knee = Number(range.match(/(\d+) V 以上/)?.[1])
+  const amps = DEFAULT_POWER / (EFFICIENCY * knee * 0.99)
+  assert.ok(amps > 15 && amps <= 15.5, `${amps} A at ${knee} V`)
 })
 
 test('smallest and largest', () => {

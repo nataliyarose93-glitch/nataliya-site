@@ -1450,6 +1450,13 @@
   line-height: 1.45;
 }
 
+.power-range {
+  margin: 0.7rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
 .power-how {
   margin-top: 0.8rem;
   font-size: 0.86rem;
