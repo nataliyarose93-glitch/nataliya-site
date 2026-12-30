@@ -174,12 +174,12 @@ What the game leaves out:
 - Efficiency depends on mains voltage and load. Here it is one number, as in a specification at 220 V and full load. A real supply loses a little more at low mains voltage, so its current is a little higher too.
 - Prices, purses and the heat a cabinet can carry away are game values. Only the shape is real: every further half percent costs more than the one before.
 - A plug above 16 A overheats in about a second. A real one takes minutes to hours, and the breaker may not trip at all.
-- The evening is made up and lasts 7.5 s. Real mains voltage limits come from the grid's own standard.
+- The evening is made up and lasts 7.5 s. A design has to give full power down to 3 V below the lowest rush-hour reading; the 3 V are a game value. A normal 220 V supply in China may fall to 198 V, where every winning design gives less than 3 kW. The page says so.
 - The power falls in proportion to the voltage below the limit, which keeps the current constant. Real supplies may use steps.
 
 ## safety-spacing
 
-Shortest paths between copper areas on a flat board. `run.py` lets a wave spread from the mains copper over a 0.05 mm grid (fast marching) and times its arrival; it needs only Python, no ngspice. The game traces corners instead. 28 random boards with a bump, a track, loose metal or a slot.
+Shortest paths between copper areas on a flat board. `run.py` lets a wave spread from the mains copper over a 0.05 mm grid (fast marching) and times its arrival; it needs only Python, no ngspice, and takes about 10 s on eight cores and a minute on one. The game traces corners instead. 28 random boards with a bump, a track, loose metal or a slot.
 
 | Quantity | Largest error against the solver |
 |---|---|
@@ -188,7 +188,7 @@ Shortest paths between copper areas on a flat board. `run.py` lets a wave spread
 
 What the game leaves out:
 
-- Every distance is a game value: 5 mm through air, 8 mm along the surface, 6.5 mm through air at 4000 m, 1 mm for a slot that counts, 0.5 mm to spare. Real ones come from the safety standard and depend on voltage, overvoltage category, pollution degree, material and altitude.
+- Every distance is a game value: 5 mm through air, 8 mm along the surface, 6.5 mm through air at 4000 m, 1 mm for a slot that counts, 0.5 mm to spare. Real ones come from the safety standard and depend on voltage, frequency, overvoltage category, pollution degree, material and altitude. Some of the game's numbers match single lines of IEC 62368-1 (8 mm at 400 V, 1 mm slot at pollution degree 2, a factor of about 1.3 at 4000 m), so the page says "in this example" wherever it shows one.
 - The board has one side. Inner layers, the other side, vias, component bodies and the inside of an optocoupler all have distances of their own.
 - A spark or a leak in the game reaches the other side at once. A real board may work for years on too little distance before it breaks down.
 - The 0.5 mm that a slot keeps from copper is a game value too; the board maker gives the real one.

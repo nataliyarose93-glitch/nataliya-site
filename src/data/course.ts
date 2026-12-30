@@ -345,7 +345,7 @@ export const COURSE: CoursePart[] = [
           rounds: [
             { param: 'efficiencyTarget', task: '定效率目标，看发热和成本怎么变' },
             { param: 'inputVoltage', task: '再定满功率的最低输入电压，看输入电流涨到多少' },
-            { param: 'efficiencyTarget', task: '两项一起定，写成一份规格', effect: '效率高一点，要的电流就小一点，最低电压也能再低一点' },
+            { param: 'efficiencyTarget', task: '两项一起定，写成一份规格', effect: '效率高一点，要的电流就小一点，满功率最低电压也能再低一点' },
           ],
           win: '指标都有数值和条件，发热、电流和成本也都没超',
           fail: '为了讨好客户，每一项都定到最高，成本和电流一起超标',

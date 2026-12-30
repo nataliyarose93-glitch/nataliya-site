@@ -36,7 +36,7 @@ function failureOf(spec: Spec, task: Task, { verdict }: Report, volts: number) {
     default:
       return {
         title: '人最多的时候没劲了',
-        hint: `高峰时电网还有 ${Math.round(volts)} V，合同却写着 ${spec.knee} V 以上才给满功率，冰淇淋机转不动，客人走了。把最低电压定低一点。`,
+        hint: `高峰时电网还有 ${Math.round(volts)} V，合同却写着 ${spec.knee} V 以上才给满功率，冰淇淋机转不动，客人走了。把满功率最低电压定低一点。`,
       }
   }
 }
@@ -46,7 +46,7 @@ const slimText = ({ slimIn }: Report, spec: Spec) =>
     ? '热刚刚好带得走，天再热一点就化了。效率再高半个点。'
     : slimIn === 'amps'
       ? `最大电流 ${peakAmps(spec).toFixed(2)} A，离 16 A 太近。留到 15.5 A 以下。`
-      : '高峰时刚刚好够，电网再低 1 V 就没劲了。最低电压再定低一点。'
+      : '高峰时刚刚好够，电网再低一点就没劲了。至少比高峰时的最低点再低 3 V。'
 
 const contractOf = ({ efficiency, knee }: Spec, evening: boolean) =>
   evening ? `合同写着：${knee} V 以上输出 3 kW，再低就少输出；220 V 满载时效率不低于 ${pc(efficiency)}%。` : `合同写着：220 V、满载 3 kW 时，效率不低于 ${pc(efficiency)}%。`
@@ -204,7 +204,7 @@ function Customer({ task, step, last, live, win, nextStep, fail, kept, both }: R
               <Slider label="效率目标" hint="220 V、满载 3 kW 时，至少要多少" unit="%" value={efficiency} onChange={change(setEfficiency)} min={RANGE.efficiency[0]} max={RANGE.efficiency[1]} step={RANGE.efficiency[2]} format={(v) => v.toFixed(1)} ends={both ? undefined : ['热得多', '贵得多']} disabled={running} compact={both} />
             )}
             {evening ? (
-              <Slider label="最低电压" hint="到这里为止都给满功率，再低就少输出" unit="V" value={knee} onChange={change(setKnee)} min={RANGE.knee[0]} max={RANGE.knee[1]} step={RANGE.knee[2]} ends={both ? undefined : ['电流大', '早早没劲']} disabled={running} compact={both} />
+              <Slider label="满功率最低电压" hint="到这里为止都给满功率，再低就少输出" unit="V" value={knee} onChange={change(setKnee)} min={RANGE.knee[0]} max={RANGE.knee[1]} step={RANGE.knee[2]} ends={both ? undefined : ['电流大', '早早没劲']} disabled={running} compact={both} />
             ) : null}
           </div>
           <button type="button" className="g-btn" onClick={run} disabled={running}>

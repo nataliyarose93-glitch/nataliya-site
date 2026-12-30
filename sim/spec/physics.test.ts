@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  ampsAt, CONTRACT, EFFICIENCY, judge, lossOf, mainsAt, NIGHT, peakAmps, POWER, powerAt, priceOf, RANGE, RUSH, SOCKET, SOCKET_GOAL, VOLTAGE, WISH, within,
+  ampsAt, CONTRACT, EFFICIENCY, judge, lossOf, mainsAt, NIGHT, peakAmps, POWER, powerAt, priceOf, RANGE, RUSH, SOCKET, SOCKET_GOAL, VOLTAGE, VOLT_SPARE, WISH, within,
   type Spec, type Task,
 } from '../../src/games/spec/physics.ts'
 
@@ -29,12 +29,13 @@ for (const [name, task] of tasks) {
   test(`${name}: the wish list fails, a sound choice exists, and only sound ones pass`, () => {
     assert.ok(['price', 'socket'].includes(judge({ ...WISH, ...task.given }, task).verdict))
     const good = choices(task).filter((spec) => judge(spec, task).verdict === 'good')
-    assert.ok(good.length >= 2, `${good.length} ways`)
+    assert.ok(good.length >= (task.evening ? 3 : 2), `${good.length} ways`)
     for (const spec of good) {
       assert.ok(priceOf(spec.efficiency) <= task.coins)
       assert.ok(lossOf(spec.efficiency) <= task.cooling * 0.95)
       if (!task.evening) continue
       assert.ok(peakAmps(spec) <= SOCKET_GOAL)
+      assert.ok(VOLT_SPARE >= 3 && spec.knee <= task.evening.rush - VOLT_SPARE)
       for (let t = 0; t <= 1; t += 0.001) {
         const volts = mainsAt(task.evening, t)
         assert.ok(ampsAt(volts, powerAt(volts, spec.knee), spec.efficiency) <= SOCKET_GOAL)

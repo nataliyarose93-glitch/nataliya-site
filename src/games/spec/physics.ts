@@ -10,8 +10,8 @@ export const SOCKET = 16
 export const SOCKET_GOAL = 15.5
 /** Share of the cooling that a design has to leave unused. */
 export const COOL_SPARE = 0.05
-/** The mains can always fall a little further than the log shows. */
-export const VOLT_SPARE = 1
+/** The mains can always fall further than one night's log shows. A game value. */
+export const VOLT_SPARE = 3
 
 export type Spec = {
   /** Efficiency at 220 V and full load, in percent. */
@@ -95,11 +95,11 @@ export const EFFICIENCY: Task[] = [
 ]
 export const VOLTAGE: Task[] = [
   { coins: 1100, cooling: 145, given: { efficiency: 96 }, evening: { rush: 210, night: 182 } },
-  { coins: 900, cooling: 170, given: { efficiency: 95 }, evening: { rush: 209, night: 184 } },
+  { coins: 900, cooling: 170, given: { efficiency: 95 }, evening: { rush: 211, night: 184 } },
 ]
 export const CONTRACT: Task[] = [
-  { coins: 1150, cooling: 145, evening: { rush: 206, night: 181 } },
-  { coins: 1250, cooling: 125, evening: { rush: 204, night: 178 } },
+  { coins: 1150, cooling: 145, evening: { rush: 208, night: 181 } },
+  { coins: 1250, cooling: 125, evening: { rush: 206, night: 178 } },
 ]
 
 /** Size of the drawing of the stall. */
