@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { Suspense, useId, type ReactNode } from 'react'
 import {
   LESSON_SECTION_ORDER,
   lessonCode,
@@ -14,6 +14,7 @@ import { STAGE_BY_ID, stageCode } from '../data/workflow'
 import { toggleLesson, useDoneLessons } from '../lib/progress'
 import { href } from '../lib/route'
 import { IconCross, IconGear, IconList, IconMeter, IconProbe, IconScope } from './icons'
+import { GAMES } from '../games'
 import { LED_LESSON } from './LedLesson'
 import { LessonVideo } from './LessonVideo'
 import { SectionStrip } from './SectionStrip'
@@ -52,9 +53,19 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const body = BODIES[lesson.id] ?? {}
   const hazard = lesson.hazard ? HAZARDS[lesson.hazard] : undefined
   const tests = TESTS.filter((t) => lesson.tests?.includes(t.id))
+  const LessonGame = GAMES[lesson.id]
 
   return (
     <main className="sheet" aria-labelledby={titleId}>
+      {LessonGame ? (
+        <Suspense fallback={<div className="game-slot" />}>
+          <LessonGame
+            onComplete={() => {
+              if (!done) toggleLesson(lesson.id)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <header className="sheet-hero lesson-hero">
         <div className="sheet-hero-main">
           <div>
@@ -114,7 +125,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
             {done ? '✓ 已学完' : '标记为学完'}
           </button>
         </div>
-        <LessonVideo lesson={lesson} />
+        {LessonGame ? null : <LessonVideo lesson={lesson} />}
       </header>
 
       <SectionStrip

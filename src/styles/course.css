@@ -703,3 +703,8 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Keeps the page from jumping while a lesson game loads. */
+.game-slot {
+  height: 540px;
+}

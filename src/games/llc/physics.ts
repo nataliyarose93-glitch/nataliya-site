@@ -4,7 +4,7 @@
  *
  * `steadyState` solves the tank in the time domain, so it stays right below resonance and past
  * the edge of soft switching, where the usual first-harmonic formula does not.
- * `swing` integrates one dead time. Limits are listed in `sim/llc/README.md`.
+ * `swing` integrates one dead time. Limits are listed in `sim/README.md`.
  *
  * SI units throughout.
  */

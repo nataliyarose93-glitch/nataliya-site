@@ -34,6 +34,7 @@ npm run preview
 - Any lesson about the primary side, the bus or bench tests sets `hazard`. Main lessons need no hardware: describe how engineers test, never steps for the reader to follow
 - A lesson section with no body in `LessonPage.tsx` shows its one-line `outline`, marked 待写
 - To add a lesson video, set `video` on the lesson: `src`, `poster` and WebVTT `captions`
+- `src/games/`: the mini-game on each lesson. How to add one is in `src/games/README.md`. `npm test` checks their physics against the ngspice runs in `sim/`
 - `src/data/safety.ts`: high-voltage labels, and for each bench test its safety label and its use on the example design
 - `src/data/glossary.ts`: glossary terms
 - `src/data/workflow.ts`: 8 stages, review gates, cross-links to tests, failure-to-stage table
