@@ -6,10 +6,13 @@ import { FLYBACK } from './flyback'
 import { GATE_DRIVE } from './gateDrive'
 import { HOW_SMPS_WORKS } from './howSmpsWorks'
 import { INDUCTOR } from './inductor'
+import { INDUCTOR_DESIGN } from './inductorDesign'
 import { LLC } from './llc'
+import { MAGNETICS_BASICS } from './magneticsBasics'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
 import { POWER_DEVICES } from './powerDevices'
+import { TRANSFORMER_DESIGN } from './transformerDesign'
 import type { LevelContent } from './types'
 
 /** Games and written text by lesson id. To add a game: `'<lesson id>': { Game }`. */
@@ -26,6 +29,9 @@ export const LEVELS: Record<string, LevelContent> = {
   llc: LLC,
   'power-devices': POWER_DEVICES,
   'gate-drive-design': GATE_DRIVE,
+  'magnetics-basics': MAGNETICS_BASICS,
+  'inductor-design': INDUCTOR_DESIGN,
+  'transformer-design': TRANSFORMER_DESIGN,
 }
 
 export const hasGame = (id: string) => LEVELS[id]?.Game !== undefined
