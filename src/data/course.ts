@@ -97,10 +97,12 @@ export const COURSE: CoursePart[] = [
           mission: '只转一个旋钮，让输出稳在目标上',
           teaches: ['duty'],
           rounds: [
-            { param: 'duty', task: '输入电压一直在变，把输出拉回目标线' },
+            { param: 'duty', task: '看着电路和波形，让灯刚好亮' },
+            { param: 'duty', task: '电池忽高忽低，把灯稳住' },
+            { param: 'duty', task: '换一块新电池，先想好通多久再通电' },
           ],
-          win: '输出留在目标范围内，发热也比旁边的线性电源少得多',
-          fail: '接通太久，输出冲过上限，负载报警；太短，输出掉下去',
+          win: '灯一直稳，发热也比旁边的老式电源少得多',
+          fail: '接通太久，电压过高，灯烧坏；太短，灯太暗',
         },
         outline: {
           found: '开关电源不把多余的电压变成热，只调接通时间的长短',

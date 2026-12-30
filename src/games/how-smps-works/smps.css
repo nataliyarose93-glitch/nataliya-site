@@ -1,0 +1,102 @@
+/* The coil and the capacitor have their own levels. Here they stay in the background. */
+.smps-later {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.smps-pass {
+  stroke: #13233c;
+  stroke-width: 2.5;
+}
+
+.smps-node,
+.smps-volts,
+.smps-celsius {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.smps-node {
+  font-size: 15px;
+  fill: var(--c);
+}
+
+.smps-volts,
+.smps-celsius {
+  font-size: 19px;
+  fill: var(--g-ink);
+}
+
+.g-unknown {
+  font-size: 56px;
+  font-weight: 700;
+  fill: var(--g-on-art);
+}
+
+.smps-moved {
+  fill: var(--g-yellow);
+  opacity: 0.75;
+}
+
+.smps-direct {
+  fill: var(--g-on);
+  opacity: 0.3;
+}
+
+.smps-pulse {
+  fill: none;
+  stroke: var(--g-on);
+  stroke-width: 3.5;
+}
+
+.smps-line {
+  stroke: var(--g-yellow);
+  stroke-width: 4;
+}
+
+.smps-line.is-edge {
+  stroke: #13233c;
+  stroke-width: 7;
+}
+
+.smps-goal {
+  stroke: var(--g-ok);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+/* It lies across yellow, which leaves thin letters hard to read. */
+.s-text.smps-need {
+  stroke: var(--g-surface);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+/* Fills the dock while there is nothing to press, so that the page does not jump. */
+.smps-wait {
+  display: grid;
+  place-items: center;
+  min-height: 92px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--g-ink-2);
+}
+
+.smps-versus .c-circuit:first-of-type {
+  flex-grow: 0.62;
+}
+
+@media (max-width: 720px) {
+  .smps-versus .s-scope {
+    height: 216px;
+  }
+
+  /* The bulb says it too, and the lane is too low for both. */
+  .smps-versus .s-text.is-limit {
+    display: none;
+  }
+
+  .smps-wait {
+    min-height: 60px;
+  }
+}
