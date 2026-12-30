@@ -121,7 +121,7 @@ def measure(**kw):
 
 
 def swing(name, **kw):
-    """Leg A voltage and tank current through one long dead time, for round 1."""
+    """Leg A voltage and tank current through one long dead time, for round 2."""
     p, t, c = run(**kw)
     T = 1 / p["f"]
     off = T / 2 - p["td"]
@@ -131,15 +131,47 @@ def swing(name, **kw):
     return dict(name=name, params=p, vcr_off=vcr, ns=ns.tolist(), v=pick("a"), i=pick("i"))
 
 
+# Operating points the game can show: the normal tank, the edge of soft switching at a low bus,
+# and designs that pass or fail in rounds 3 to 5, each near the frequency its controller picks.
+GRID = [dict(load=l, f=f * 1e3) for l in (0.1, 0.2, 0.5, 1.0) for f in (60, 70, 80, 90, 100, 120, 140, 160)]
+EDGE = [
+    dict(vbus=v, load=l, f=f * 1e3)
+    for v, l in ((280.0, 1.3), (340.0, 1.3), (340.0, 1.0), (400.0, 1.0))
+    for f in (46, 49, 52, 55, 58, 61, 64, 68, 72)
+]
+DESIGNS = [
+    dict(lr=lr * 1e-6, cr=cr * 1e-9, lm=lm * 1e-6, vbus=v, load=l, f=f * 1e3)
+    for lr, cr, lm, fs in (
+        (25, 47, 125, (150, 150, 119, 150)),
+        (25, 82, 125, (120, 144, 90, 119)),
+        (25, 220, 125, (75, 90, 75, 75)),
+        (25, 100, 60, (105, 115, 91, 105)),
+        (25, 100, 180, (111, 150, 76, 110)),
+        (25, 100, 500, (117, 150, 75, 115)),
+        (50, 60, 140, (96, 105, 81, 96)),
+        (60, 50, 170, (96, 105, 81, 96)),
+        (60, 50, 400, (99, 115, 72, 98)),
+    )
+    for (v, l), f in zip(((400.0, 1.0), (420.0, 0.1), (340.0, 1.0), (400.0, 1.3)), fs)
+]
+# Dead times for round 2. The switch stays on for exactly half a resonant period.
+SWINGS = [(125, 150), (125, 500), (125, 1100), (350, 350), (350, 800), (600, 500), (600, 800)]
+
+
+def try_measure(point):
+    try:
+        return measure(**point)
+    except RuntimeError as e:
+        print("no result", point, str(e)[-200:])
+
+
 if __name__ == "__main__":
-    points = []
-    for load in (0.1, 0.2, 0.5, 1.0):
-        for f in (60e3, 70e3, 80e3, 90e3, 100e3, 120e3, 140e3, 160e3):
-            points.append(dict(load=load, f=f))
+    half = np.pi * np.sqrt(BASE["lr"] * BASE["cr"])
     with ThreadPoolExecutor(os.cpu_count()) as ex:
-        res = list(ex.map(lambda k: measure(**k), points))
-    out = dict(n=N, cnode=CNODE, points=res)
-    Path(HERE, "reference.json").write_text(json.dumps(out, indent=1))
-    for r in res:
-        q = r["params"]
-        print(q["load"], q["f"] / 1e3, *(f"{k}={v if v is None else round(v,2)}" for k, v in r.items() if k != "params"))
+        points = [r for r in ex.map(try_measure, GRID + EDGE + DESIGNS) if r]
+        swings = list(ex.map(
+            lambda s: swing(f"{s[0]} uH, {s[1]} ns", lm=s[0] * 1e-6, td=s[1] * 1e-9, f=0.5 / (half + s[1] * 1e-9)),
+            SWINGS,
+        ))
+    Path(HERE, "reference.json").write_text(json.dumps(dict(n=N, cnode=CNODE, points=points, swings=swings)) + "\n")
+    print(len(points), "points,", len(swings), "swings")

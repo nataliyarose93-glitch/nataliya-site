@@ -20,3 +20,15 @@ What the game leaves out:
 - Capacitor ESR, which usually dominates ripple when the output capacitor is electrolytic.
 - Temperatures assume 8 °C/W for the heat sink and 200 °C/W for the small converter chip, and settle in seconds instead of minutes.
 - The waveforms are slowed down and do not show the real switching rate.
+
+## llc
+
+Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The game is not built yet; the model is ready.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage, 280 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
+| Tank current, rms | 3.5 % |
+| Time for the switch voltage to reach zero in one dead time | 40 ns |
+
+What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points.

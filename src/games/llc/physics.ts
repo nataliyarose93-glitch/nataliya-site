@@ -276,3 +276,60 @@ export function voltsAtTurnOn(t: Tank, s: Steady, vbus: number, deadTime = DEAD_
   const start = { vbus, ir: s.ir * vbus, im: s.im * vbus, capVolts: s.vc * vbus, reflected: s.gain * vbus }
   return swing(t, start, deadTime, deadTime)[1].volts
 }
+
+/* —— Whole design —— */
+
+/** With less than this left on a switch, turning it on is as good as free. */
+export const SOFT_VOLTS = 20
+
+export type Limits = {
+  /** Range the controller may use. */
+  fMin: number
+  fMax: number
+  /** Tank current at normal full load, A rms. */
+  amps: number
+}
+
+export const CONDITIONS = [
+  { id: 'normal', vbus: 400, load: 1 },
+  { id: 'light', vbus: 420, load: 0.1 },
+  { id: 'outage', vbus: 340, load: 1 },
+  { id: 'overload', vbus: 400, load: 1.3 },
+] as const satisfies readonly (Condition & { id: string })[]
+
+/** The output has to be this close to 48 V. */
+export const TOLERANCE = 0.5
+
+/** `low` and `high`: the frequency range ends before the output reaches 48 V. */
+export type Fault = 'low' | 'high' | 'hard' | 'hot'
+export type Outcome = {
+  /** Where the controller ends up, at a limit if it cannot reach 48 V. */
+  f: number
+  vout: number
+  amps: number
+  voltsLeft: number
+  faults: Fault[]
+}
+
+/** Runs one condition of a design: find the frequency for 48 V, then check the switches. */
+export function tryCondition(t: Tank, c: Condition, curve: Curve, limits: Limits): Outcome {
+  const { fMin, fMax } = limits
+  const stillHigh = readCurve(curve, fMax).gain > neededGain(c.vbus)
+  const f = stillHigh ? fMax : Math.max(fMin, regulate(curve, neededGain(c.vbus)) ?? fMin)
+  const s = readCurve(curve, f)
+  const vout = (s.gain * c.vbus) / TURNS
+  const voltsLeft = voltsAtTurnOn(t, s, c.vbus)
+  const amps = s.rms * c.vbus
+  const faults: Fault[] = []
+  if (vout > VOUT + TOLERANCE) faults.push('high')
+  if (vout < VOUT - TOLERANCE) faults.push('low')
+  if (voltsLeft > SOFT_VOLTS) faults.push('hard')
+  if (c.vbus === 400 && c.load === 1 && amps > limits.amps) faults.push('hot')
+  return { f, vout, amps, voltsLeft, faults }
+}
+
+/** Lowest frequency that still keeps soft switching at this load and bus voltage. */
+export function softEdge(t: Tank, curve: Curve, vbus: number, limit = SOFT_VOLTS) {
+  for (let i = 0; i < curve.f.length; i++) if (voltsAtTurnOn(t, curve.at[i], vbus) <= limit) return curve.f[i]
+  return curve.f[curve.f.length - 1]
+}
