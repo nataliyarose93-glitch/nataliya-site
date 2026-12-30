@@ -19,27 +19,31 @@ const MORNING = 25
 const NORMAL = 220
 const SAG = 176
 
-type Job = { core: Core; vac: number }
-const WIRE_JOBS: Job[] = [
-  { core: TALL, vac: NORMAL },
-  { core: TALL, vac: SAG },
-]
-const DESIGN_JOBS: Job[] = [
-  { core: TALL, vac: SAG },
-  { core: LOW, vac: SAG },
-]
-/** A sound core for the round that is only about wire. */
-const GIVEN = { turns: 26, gap: 2 }
-
 type Trouble = 'ripple' | 'full' | 'warm' | 'hot'
-const WHY: Record<Trouble, Failure> = {
-  ripple: { title: '电流起伏太大，管子烧了', hint: '电感量太小。多绕几匝，或者把气隙开窄一点。真机上，管子可能当场炸裂。' },
-  full: { title: '磁芯饱和，电流猛冲', hint: '磁芯满了。气隙开宽一点，或者少绕几匝。真机上，管子可能当场炸裂。' },
-  warm: { title: '越来越热，磁芯饱和了', hint: '刚开机没事，热了才饱和：铁氧体越热越容易满。气隙开宽一点，或者让它凉一点。' },
-  hot: { title: '线圈过热，绝缘烧坏了', hint: '铜损太高。线粗一点；绕不下，就少绕几匝。' },
+type Task = {
+  core: Core
+  /** Mains voltage of each step. */
+  mains: number[]
+  start: { turns: number; gap: number; wire: number }
+  /** How many of wire, turns and air gap the player may change. */
+  free: 1 | 2 | 3
+  why: Record<Trouble, Failure>
 }
-/** The first round has nothing to change but the wire. */
-const TOO_THIN: Failure = { title: '线圈过热，绝缘烧坏了', hint: '线太细，电阻大，铜损高。换粗一点的线。' }
+
+const BLAST = '真机上，管子可能当场炸裂。'
+/** The hints name only what the round lets the player change. */
+const why = (free: 1 | 2 | 3): Task['why'] => ({
+  ripple: { title: '电流起伏太大，管子烧了', hint: `电感量太小。多绕几匝${free > 2 ? '，或者把气隙开窄一点' : ''}。${BLAST}` },
+  full: { title: '磁芯饱和，电流猛冲', hint: `磁芯满了。${free > 2 ? '气隙开宽一点，或者少绕几匝' : '少绕几匝'}。${BLAST}` },
+  warm: { title: '越来越热，磁芯饱和了', hint: `刚开机没事，热了才饱和：铁氧体越热越容易满。${free > 2 ? '气隙开宽一点，或者少绕几匝' : '少绕几匝'}。` },
+  hot: {
+    title: '线圈过热，绝缘烧坏了',
+    hint: free > 1 ? '铜损太高。线粗一点；绕不下，就少绕几匝。' : '线太细，电阻大，铜损高。换粗一点的线。',
+  },
+})
+const WIRE: Task = { core: TALL, mains: [NORMAL, SAG], start: { turns: 26, gap: 2, wire: 0.8 }, free: 1, why: why(1) }
+const TURNS: Task = { core: TALL, mains: [SAG], start: { turns: 38, gap: 2, wire: 1.3 }, free: 2, why: why(2) }
+const GAP: Task = { core: LOW, mains: [SAG], start: { turns: 26, gap: 0.5, wire: 1.4 }, free: 3, why: why(3) }
 
 function Heat({ copper, iron }: { copper: number; iron: number }) {
   const MOST = 10
@@ -62,14 +66,13 @@ function Heat({ copper, iron }: { copper: number; iron: number }) {
   )
 }
 
-function Choke({ step, nextStep, win, fail, live, kept, jobs, design }: RoundProps & { jobs: Job[]; design: boolean }) {
-  const [wire, setWire] = useKept(kept, 'wire', design ? 1.8 : 0.8)
-  const [wound, setTurns] = useKept(kept, 'turns', design ? 34 : GIVEN.turns)
-  const [cut, setGap] = useKept(kept, 'gap', design ? 0.5 : GIVEN.gap)
+function Choke({ step, nextStep, win, fail, live, kept, task }: RoundProps & { task: Task }) {
+  const { core, start: given, free } = task
+  const vac = task.mains[step]
+  const [wire, setWire] = useKept(kept, 'wire', given.wire)
+  const [turns, setTurns] = useKept(kept, 'turns', given.turns)
+  const [gap, setGap] = useKept(kept, 'gap', given.gap)
   const [going, setGoing] = useState(false)
-  const { core, vac } = jobs[step]
-  const turns = design ? wound : GIVEN.turns
-  const gap = design ? cut : GIVEN.gap
   const part = { core, turns, gap: gap / 1e3, wire: wire / 1e3 }
   const { layers, room, fits } = packing(core, turns, part.wire)
 
@@ -77,15 +80,15 @@ function Choke({ step, nextStep, win, fail, live, kept, jobs, design }: RoundPro
     if (!going) return
     if (s.end !== '') {
       s.after += dt
-      if (s.after > 1) fail(design ? WHY[s.end] : TOO_THIN)
+      if (s.after > 1) fail(task.why[s.end])
       return
     }
     if (s.party > 0) {
       s.party -= dt
       if (s.party > 0) return
-      if (step === jobs.length - 1) {
+      if (step === task.mains.length - 1) {
         const { copper, iron } = look(part, vac, s.temp)
-        const what = design ? `${turns} 匝，缝 ${gap.toFixed(1)} mm，线 ${wire.toFixed(1)} mm` : `线 ${wire.toFixed(1)} mm`
+        const what = [`线 ${wire.toFixed(1)} mm`, `${turns} 匝`, `缝 ${gap.toFixed(1)} mm`].slice(0, free).join('，')
         return win(`你的方案：${what}。最热 ${s.temp.toFixed(0)} °C，铜损 ${copper.toFixed(1)} W，铁损 ${iron.toFixed(1)} W。`)
       }
       Object.assign(s, { t: 0, temp: MORNING, air: MORNING })
@@ -117,7 +120,7 @@ function Choke({ step, nextStep, win, fail, live, kept, jobs, design }: RoundPro
   const edge = (high: boolean) => p.band.map(([x, low, top]): [number, number] => [x, high ? top : low])
   return (
     <>
-      <div className={`g-stage choke-stage${design ? ' is-tight' : ''}`}>
+      <div className={`g-stage choke-stage${free > 1 ? ' is-tight' : ''}`}>
         <div className="g-panel g-scene choke-scene">
           <CutOpen
             core={core}
@@ -158,13 +161,11 @@ function Choke({ step, nextStep, win, fail, live, kept, jobs, design }: RoundPro
       <Dock>
         <div className="g-dock-row" onKeyDown={(e) => e.key === 'Enter' && e.target instanceof HTMLInputElement && start()}>
           <div className="g-sliders choke-sliders">
-            {design ? (
-              <>
-                <Slider compact disabled={going} label="匝数" hint="多了更平，也更长" unit="匝" value={turns} onChange={setTurns} min={10} max={40} />
-                <Slider compact disabled={going} label="气隙" hint="宽了更难饱和" unit="mm" value={gap} onChange={setGap} min={0} max={3} step={0.1} format={(v) => v.toFixed(1)} />
-              </>
+            <Slider compact={free > 1} disabled={going} label="线径" hint={free > 1 ? '粗了更凉，更占地方' : '一束细线的粗细'} unit="mm" value={wire} onChange={setWire} min={0.8} max={3} step={0.1} format={(v) => v.toFixed(1)} />
+            {free > 1 ? <Slider compact disabled={going} label="匝数" hint="多了电流更平，线更长" unit="匝" value={turns} onChange={setTurns} min={10} max={40} /> : null}
+            {free > 2 ? (
+              <Slider compact disabled={going} label="气隙" hint="宽了更难饱和" unit="mm" value={gap} onChange={setGap} min={0} max={3} step={0.1} format={(v) => v.toFixed(1)} />
             ) : null}
-            <Slider compact={design} disabled={going} label="线径" hint={design ? '粗了更凉，更占地方' : '一束细线的粗细'} unit="mm" value={wire} onChange={setWire} min={0.8} max={3} step={0.1} format={(v) => v.toFixed(1)} />
           </div>
           <button type="button" className="g-btn" onClick={start} disabled={going || !fits}>
             {fits ? '通电' : '绕不下'}
@@ -175,13 +176,14 @@ function Choke({ step, nextStep, win, fail, live, kept, jobs, design }: RoundPro
   )
 }
 
-const PickWire = (p: RoundProps) => <Choke {...p} jobs={WIRE_JOBS} design={false} />
-const Design = (p: RoundProps) => <Choke {...p} jobs={DESIGN_JOBS} design />
+const PickWire = (p: RoundProps) => <Choke {...p} task={WIRE} />
+const PickTurns = (p: RoundProps) => <Choke {...p} task={TURNS} />
+const PickGap = (p: RoundProps) => <Choke {...p} task={GAP} />
 
 const ROUNDS: Round[] = [
   {
     id: 'wire',
-    name: '选线',
+    name: '线径',
     goals: ['选一种线，装得进窗口，又不过热', '电网电压掉到最低，电流更大，再选一次'],
     View: PickWire,
     won: {
@@ -191,14 +193,25 @@ const ROUNDS: Round[] = [
     },
   },
   {
-    id: 'design',
-    name: '设计',
-    goals: ['匝数、气隙和线径，自己配一只', '机箱矮了一截，磁芯也得换矮的'],
-    View: Design,
+    id: 'turns',
+    name: '匝数',
+    goals: ['匝数也归你选，配一只不过热、不饱和的'],
+    View: PickTurns,
+    won: {
+      title: '匝数刚刚好',
+      text: '匝数太少，电感量小，电流起伏大，铁损也高。匝数太多，窗口只装得下细线，铜损高，磁芯也更容易饱和。',
+      terms: '这只电感里铜损是大头，因为电流起伏只占一小部分。换一种电路，大头可能是铁损。',
+    },
+  },
+  {
+    id: 'gap',
+    name: '气隙',
+    goals: ['机箱矮了一截，换了矮磁芯，三样都归你配'],
+    View: PickGap,
     won: {
       title: '矮机箱也装下了',
-      text: '匝数太少，电流起伏大，铁损也高；匝数太多，线又长又细，铜损高，还容易饱和。气隙挡住饱和，线径压住铜损。磁芯小了，能选的就更少。',
-      terms: '这只电感里铜损是大头，因为电流里起伏只占小部分。换一种电路，大头可能是铁损。',
+      text: '气隙太窄，磁芯会饱和；太宽，电感量变小，电流起伏变大。磁芯换小以后，窗口也小了，能选的组合更少。',
+      terms: '体积、发热、饱和，三样互相牵制。设计电感，就是在中间找一个都过得去的点。',
     },
   },
 ]

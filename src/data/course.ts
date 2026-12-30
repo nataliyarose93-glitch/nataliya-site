@@ -454,19 +454,19 @@ export const COURSE: CoursePart[] = [
         stages: ['component-selection'],
         block: 'transformer',
         game: {
-          mission: '让磁芯多存一点能量，又不饱和',
+          mission: '开一台电磁铁吊机，把货吊起来，磁芯不能饱和',
           teaches: ['turns', 'airGap'],
           rounds: [
-            { param: 'turns', task: '加匝数，看电感量和饱和点怎么变' },
-            { param: 'airGap', task: '磁芯开一条缝，再试一次' },
+            { param: 'turns', task: '调匝数，让电流又平又不冲顶' },
+            { param: 'airGap', task: '货更重了，磁芯开一条缝再吊' },
           ],
-          win: '存下目标能量，磁芯没有饱和',
-          fail: '越过拐点，电感量骤降，电流猛冲',
+          win: '货吊上去了，最高电流没有碰到上限',
+          fail: '磁芯饱和，电感量骤降，电流猛冲，管子烧毁',
         },
         outline: {
-          found: '铁氧体损耗小、容易饱和，磁粉芯更耐大电流、损耗也更大',
+          found: '磁芯能装的磁通有限，开了气隙才能承受更大的电流',
           example: '由电压、时间、匝数和磁芯截面积，算磁密的摆幅',
-          mistakes: '高频下仍然只按直流电阻算铜损',
+          mistakes: '只用小电流测电感量，看不出磁芯会饱和',
         },
       },
       {
@@ -478,23 +478,23 @@ export const COURSE: CoursePart[] = [
         hazard: 'theory',
         block: 'pfc',
         game: {
-          mission: '绕一只 PFC 电感，峰值电流下也不能饱和',
+          mission: '绕一只 PFC 电感，装得下，不过热，也不饱和',
           teaches: ['wire'],
           rounds: [
+            { param: 'wire', task: '选一种线，装得进窗口，又不过热' },
             {
               param: 'turns',
-              task: '电感量已经定好，先选匝数',
-              effect: '电感量不变时，匝数越多，磁密越低，铜损越大',
+              task: '匝数也归你选',
+              effect: '匝数少，电流起伏大；匝数多，线又长又细，更热',
             },
             {
               param: 'airGap',
-              task: '再调气隙，把电感量拉回目标',
-              effect: '匝数加了，气隙也要加大，电感量才回到目标',
+              task: '换一只矮磁芯，三样一起配',
+              effect: '气隙宽了更难饱和，电感量也更小',
             },
-            { param: 'wire', task: '最后选线径，装进窗口' },
           ],
-          win: '电感量达标，磁密留有余量，铜损和铁损都不超',
-          fail: '匝数和气隙都太小，磁芯饱和；匝数太多，窗口绕不下，铜损也超标',
+          win: '电网电压最低时，温度和最高电流都不超',
+          fail: '气隙太窄，磁芯饱和，管子烧毁；线太细，线圈过热，绝缘烧坏',
         },
         outline: {
           found: 'PFC 电感先看大电流下会不会饱和；LLC 谐振电感的电流是高频交流，先看损耗',

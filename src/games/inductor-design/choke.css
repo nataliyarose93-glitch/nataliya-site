@@ -43,9 +43,10 @@
   background: #7f93ab;
 }
 
-.choke-split {
+.g-meter .choke-split {
   display: flex;
   gap: 0.7rem;
+  white-space: nowrap;
 }
 
 .choke-split span::before {
@@ -151,11 +152,27 @@
   }
 
   .choke-sliders:has(> :nth-child(3)) {
-    gap: 0.1rem;
+    gap: 0.35rem;
   }
 
-  .choke-sliders:has(> :nth-child(3)) .g-nudge,
-  .choke-sliders:has(> :nth-child(3)) input {
-    height: 42px;
+  .choke-sliders:has(> :nth-child(3)) .g-slider {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .choke-sliders:has(> :nth-child(3)) .g-slider-head {
+    display: block;
+    line-height: 1.2;
+  }
+
+  .choke-sliders:has(> :nth-child(3)) .g-slider-value {
+    display: block;
+    font-size: 1.15rem;
+  }
+
+  .choke-sliders:has(> :nth-child(3)) .g-slider-row {
+    gap: 0.4rem;
+    margin: 0;
   }
 }
