@@ -176,3 +176,13 @@
     margin: 0;
   }
 }
+
+@media (min-width: 900px) {
+  .choke-sliders:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .choke-sliders:has(> :nth-child(3)) .g-slider-row {
+    gap: 0.35rem;
+  }
+}
