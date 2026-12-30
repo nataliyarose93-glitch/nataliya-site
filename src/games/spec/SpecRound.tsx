@@ -96,15 +96,18 @@ function Customer({ task, step, last, live, win, nextStep, fail, kept, both }: R
   const report = judge(spec, task)
   const heat = lossOf(efficiency)
   const price = priceOf(efficiency)
-  const idle = { t: 0, melt: 0, plug: 0, weak: 0, wait: 0, power: 0, amps: 0, most: 0, least: POWER, lost: '' as '' | Report['verdict'], volts: 0 }
+  const idle = { t: 0, melt: 0, plug: 0, weak: 0, wait: 0, power: 0, amps: 0, most: 0, least: POWER, lost: '' as '' | Report['verdict'], volts: 0, over: false }
 
   const s = useSim(live, () => ({ run: 0, time: 0, ...idle }), (s, dt) => {
     s.time += dt
     if (!running) return
     if (s.run !== runs) Object.assign(s, idle, { run: runs })
+    // A slow device can tick again before React redraws. A run still ends once.
+    if (s.over) return
     if (s.lost || s.t >= 1) {
       s.wait += dt
       if (s.wait < LOOK) return
+      s.over = true
       if (s.lost) return fail(failureOf(spec, task, { verdict: s.lost }, s.volts))
       setRunning(false)
       setRan(true)

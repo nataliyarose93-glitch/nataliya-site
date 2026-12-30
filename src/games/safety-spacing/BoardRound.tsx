@@ -27,7 +27,7 @@ function remembered(task: Task, step: number, kept: Map<string, number>): Setup 
   }
 }
 
-const DEADLY = '市电就到了人会碰的 48 V 这边，碰到可能致命。'
+const DEADLY = '市电就到了人会碰的 48 V 这边，碰到就可能丧命。'
 
 function failureOf(task: Task, setup: Setup, { air, surface, verdict }: Report) {
   if (verdict === 'cut') return { title: '槽铣到铜了', hint: '槽离铜太近，铣刀会切断走线，断口还会翘起来。槽的四周离铜至少留 0.5 mm。' }
@@ -49,8 +49,8 @@ function failureOf(task: Task, setup: Setup, { air, surface, verdict }: Report) 
 }
 
 const SLIM = {
-  air: '火花差一点就碰到了。做板子有误差，空气里再多留 0.5 mm。',
-  surface: '蚂蚁差一点就爬到了。做板子有误差，表面上再多留 0.5 mm。',
+  air: '火花差一点就碰到了。做板子有误差，要留余量：空气里再多留 0.5 mm。',
+  surface: '蚂蚁差一点就爬到了。做板子有误差，要留余量：表面上再多留 0.5 mm。',
   slot: '槽刚好 1 mm，铣窄一点点就不算数了。开到 1.2 mm 以上。',
 }
 
@@ -71,8 +71,10 @@ function Board({ task, step, last, kept, live, win, nextStep, fail }: RoundProps
 
   const keep = (key: string, value: number) => kept.set(`${step} ${key}`, value)
 
-  const s = useSim(running && live, () => ({ run: 1, time: 0, spark: 0, ant: 0, wait: 0 }), (s, dt) => {
-    if (s.run !== runs) Object.assign(s, { run: runs, time: 0, spark: 0, ant: 0, wait: 0 })
+  const s = useSim(running && live, () => ({ run: 1, time: 0, spark: 0, ant: 0, wait: 0, over: false }), (s, dt) => {
+    if (s.run !== runs) Object.assign(s, { run: runs, time: 0, spark: 0, ant: 0, wait: 0, over: false })
+    // A slow device can tick again before React redraws. A run still ends once.
+    if (s.over) return
     s.time += dt
     const goalOf = (length: number, power: number) => (verdict === 'cut' ? 0 : Math.min(length, power))
     s.spark = Math.min(goalOf(air.length, task.needAir), s.spark + dt * SPARK_SPEED)
@@ -82,6 +84,7 @@ function Board({ task, step, last, kept, live, win, nextStep, fail }: RoundProps
     if (!arrived && !spent) return
     s.wait += dt
     if (s.wait < LOOK) return
+    s.over = true
     keep('ran', 1)
     if (arrived) {
       keep('lost', (kept.get(`${step} lost`) ?? 0) + 1)
