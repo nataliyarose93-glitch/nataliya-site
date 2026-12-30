@@ -15,7 +15,7 @@ export type Task = {
   magnetizing?: [number, number]
 }
 /** `slim` meets the requirement with nothing to spare: sent back, but not a lost round. */
-export type Fault = 'thin' | 'slim' | 'full' | 'saturated' | 'core' | 'copper' | 'gapSmall' | 'gapLarge' | 'leakLow' | 'leakHigh'
+export type Fault = 'thin' | 'slim' | 'full' | 'saturated' | 'core' | 'copper' | 'beside' | 'gapSmall' | 'gapLarge' | 'leakLow' | 'leakHigh'
 export type Check = { name: string; fault?: Fault }
 
 export const NAMES: Record<Layer, string> = { p: '原', s: '副' }
@@ -38,15 +38,18 @@ const outside = (value: number, [lo, hi]: [number, number], low: Fault, high: Fa
 
 const insulation = (paper: number): Fault | undefined => (paper < REQUIRED_MM - 1e-9 ? 'thin' : paper < DESIGN_MM - 1e-9 ? 'slim' : undefined)
 
+/** Foil against the centre leg sits in the field of the gap. That heat is not in `measure`, so no reading of the watts excuses it. */
+export const foilAtGap = ({ order }: Design) => order[0] === 's'
+
 /** Insulation comes first and always counts, whatever the task asks for. */
 export function inspect(design: Design, task: Task): Check[] {
   const m = measure(design)
   const checks: Check[] = [
-    { name: '绝缘', fault: insulation(design.paper) },
+    { name: '层间绝缘', fault: insulation(design.paper) },
     { name: '尺寸', fault: m.depth > ROOM_MM + 1e-9 ? 'full' : undefined },
   ]
   if (task.heat !== undefined) {
-    const hot = m.heat > task.heat ? (m.core > m.coil.copper ? 'core' : 'copper') : undefined
+    const hot = m.heat > task.heat ? (m.core > m.coil.copper ? 'core' : 'copper') : foilAtGap(design) ? 'beside' : undefined
     checks.push({ name: '发热', fault: saturates(design.order.length / 2) ? 'saturated' : hot })
   }
   if (task.magnetizing) checks.push({ name: '电感', fault: outside(m.magnetizing, task.magnetizing, 'gapLarge', 'gapSmall') })

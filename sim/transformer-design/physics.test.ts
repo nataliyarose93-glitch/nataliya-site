@@ -6,11 +6,11 @@ import {
   CORE, DESIGN_MM, FREQ, gapFor, litz, magnetizing, peakFlux, primaryAmps, RATIO, REQUIRED_MM, saturates, wind, type Coil, type Layer,
 } from '../../src/games/transformer-design/physics.ts'
 import {
-  ARRANGE, INSULATE, inspect, layers, orders, passes, plain, TURNS, type Design, type Task,
+  ARRANGE, foilAtGap, INSULATE, inspect, layers, orders, passes, plain, TURNS, type Design, type Task,
 } from '../../src/games/transformer-design/tasks.ts'
 
 type Stack = { order: string; paper: number; foil: number; leakage: number; eddy?: number }
-type Reference = { ladder: Stack[]; plane: Stack[]; strand: number; llc: { primary: number; secondary: number; volts: number; swing: number } }
+type Reference = { fringe: { order: string; foil: number; eddy: number }[]; ladder: Stack[]; plane: Stack[]; strand: number; llc: { primary: number; secondary: number; volts: number; swing: number } }
 const ref: Reference = JSON.parse(readFileSync(new URL('./reference.json', import.meta.url), 'utf8'))
 
 const HENRY = 125e-6
@@ -102,7 +102,17 @@ test('the third round: full insulation does not fit without a new arrangement', 
   assert.ok(passes({ ...mixed, paper: 0.6 }, second))
 })
 
+test('foil next to the air gap never passes, because the field solver finds it far too hot', () => {
+  const swapped = (order: string) => order.replace(/./g, (l) => (l === 'p' ? 's' : 'p'))
+  const added = new Map(ref.fringe.map((r) => [r.order, r.foil + r.eddy]))
+  for (const [order, watts] of added) if (order[0] === 's') assert.ok(watts > 20 && watts > added.get(swapped(order))! + 8, `${order}: ${watts} W`)
+  for (const [name, task] of TASKS)
+    for (const design of reachable(task)) {
+      if (passes(design, task)) assert.ok(!foilAtGap(design) && (!task.controls.includes('order') || added.has(design.order.join(''))), `${name} ${design.order.join('')}`)
+    }
+})
+
 test('every hint can come up', () => {
   const seen = new Set(TASKS.flatMap(([, task]) => reachable(task).map((d) => inspect(d, task).find((c) => c.fault)?.fault)))
-  for (const fault of ['thin', 'slim', 'full', 'saturated', 'core', 'copper', 'gapSmall', 'gapLarge', 'leakLow', 'leakHigh'] as const) assert.ok(seen.has(fault), fault)
+  for (const fault of ['thin', 'slim', 'full', 'saturated', 'core', 'copper', 'beside', 'gapSmall', 'gapLarge', 'leakLow', 'leakHigh'] as const) assert.ok(seen.has(fault), fault)
 })

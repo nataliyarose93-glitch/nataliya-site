@@ -102,7 +102,7 @@ export function Order({ value, onChange, disabled }: Props) {
         ))}
       </div>
       <p className="sand-ends">
-        <span>靠中柱</span>
+        <span>靠中柱的缝</span>
         <b>{picked === null ? '点两层互换，也可以拖' : '再点一层，和它互换'}</b>
         <span>靠外壁</span>
       </p>

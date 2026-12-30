@@ -31,7 +31,7 @@ export const CORE: Core = {
   window: { depth: 8.5e-3, height: 24.7e-3 },
   turnLength: 85e-3,
 }
-/** What the example's requirement asks for between primary and secondary, in mm. Real values come from the standard. */
+/** What the example's requirement asks for between primary and secondary, in mm. Real designs also need creepage, clearance and rules for thin layers and high frequency. */
 export const REQUIRED_MM = 0.4
 /** Tape gets thinner under the pressure of the winding, so a design has to start above the requirement. A game value. */
 export const DESIGN_MM = 0.5

@@ -13,6 +13,7 @@ Copper at 100 C.
    Both ends are open: outside the last layer the field is zero.
 2. `plane`, finite volumes: the same window in two dimensions, with the bare margins at both ends of
    the layers. The core is a perfect magnetic conductor.
+   `fringe`, same solver: the extra heat from the field of the air gap.
 3. `llc`, ngspice: the converter at resonance, for the winding currents and the volts on the winding.
      bridge: square wave of +-400 V, a - Cr - Lr - m, Lm and the primary (dot at m) from m to 0
      secondary dot at x: D1 x out, D2 y out, D3 0 x, D4 0 y (anode first), Co and load from out to 0
@@ -39,6 +40,7 @@ DEPTH = 9.7e-3
 FOIL, FILM, STRAND, FILL = 0.3e-3, 0.1e-3, 0.1e-3, 0.4
 AMPS = np.pi / (2 * np.sqrt(2)) * 62.5
 RATIO = 8
+LM = 125e-6
 
 
 def spice(deck, name="out.txt"):
@@ -102,9 +104,10 @@ def edges(spans):
     return np.array(out)
 
 
-def solve(xe, ye, sigma, spread, foils, wall=0.0):
+def solve(xe, ye, sigma, spread, foils, wall=(0.0, 0.0)):
     """Vector potential on a grid of cells. `spread` is a given current density, `foils` a list of
-    (cells, amps): each foil finds its own field so that it carries exactly that current."""
+    (cells, amps): each foil finds its own field so that it carries exactly that current. `wall` is
+    the field along the left and the right edge, in A/m."""
     nx, ny = len(xe) - 1, len(ye) - 1
     dx, dy = np.diff(xe), np.diff(ye)
     area = np.outer(dx, dy)
@@ -115,8 +118,8 @@ def solve(xe, ye, sigma, spread, foils, wall=0.0):
             rows.append(r.ravel()), cols.append(c.ravel()), vals.append(v.ravel() + 0j)
     lu = splu(coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols)))).tocsc())
     given = MU0 * spread * area + 0j
-    given[0] += wall * MU0 * dy
-    given[-1] -= wall * MU0 * dy
+    given[0] += wall[0] * MU0 * dy
+    given[-1] -= wall[1] * MU0 * dy
     base = lu.solve(given.ravel()).reshape(nx, ny)
     each = [lu.solve((MU0 * SIGMA * mask * area).ravel() + 0j).reshape(nx, ny) for mask, _ in foils]
     carried = lambda pot, mask: (-1j * W * SIGMA * pot[mask] * area[mask]).sum()
@@ -161,13 +164,50 @@ def plane(order, paper):
     return dict(order=order, paper=paper * 1e3, foil=foil, eddy=eddy, leakage=energy / (AMPS / RATIO) ** 2)
 
 
+def fringe(order, paper, gap):
+    """What the air gap in the centre leg adds. The ampere turns of the magnetising current all drop
+    across the gap, so its field bulges into the nearest layers. The magnetising current is a quarter
+    period away from the load current, so this loss adds to that of `plane`. The foils carry no net
+    current here. The former keeps the first layer 1.2 mm away from the leg."""
+    n = len(order) // 2
+    turns = RATIO * RATIO * 49 / (4 * LM * F) / np.sqrt(3) * n
+    at, end = 1.2e-3, 2 * MARGIN + WIDTH
+    spans, where = [(0, at, 12, False)], []
+    for kind, _, thick in stack(order, paper):
+        spans.append((at, at + thick, {"air": 4, "p": 12, "s": 16}[kind], kind == "s"))
+        where.append((kind, at, at + thick))
+        at += thick
+    spans.append((at, max(DEPTH, at + 2e-4), 8, False))
+    lo, hi = (end - gap) / 2, (end + gap) / 2
+    xe = edges(spans)
+    ye = edges([(0, MARGIN, 12, True), (MARGIN, lo - gap, 30, False), (lo - gap, lo, 16, True), (lo, hi, 24, True),
+                (hi, hi + gap, 16, True), (hi + gap, end - MARGIN, 30, False), (end - MARGIN, end, 12, True)])
+    x, y = (xe[1:] + xe[:-1]) / 2, (ye[1:] + ye[:-1]) / 2
+    inside = (y > MARGIN) & (y < end - MARGIN)
+    sigma, spread = np.zeros((2, len(x), len(y)))
+    foils = []
+    for kind, a, b in where:
+        mask = np.outer((x > a) & (x < b), inside)
+        if kind == "p":
+            spread[mask] = turns / n / ((b - a) * WIDTH)
+        if kind == "s":
+            sigma[mask] = SIGMA
+            foils.append((mask, 0.0))
+    pot, field, area = solve(xe, ye, sigma, spread, foils, (np.where((y > lo) & (y < hi), -turns / gap, 0.0), 0.0))
+    foil = [TURN * (np.abs(SIGMA * (e - 1j * W * pot[m])) ** 2 * area[m]).sum() / SIGMA for (m, _), e in zip(foils, field)]
+    h2 = np.abs(np.gradient(pot, x, axis=0) / MU0) ** 2 + np.abs(np.gradient(pot, y, axis=1) / MU0) ** 2
+    litz = spread != 0
+    eddy = TURN * (h2[litz] * area[litz]).sum() * FILL * SIGMA * (W * MU0 * STRAND) ** 2 / 16
+    return dict(order=order, paper=paper * 1e3, foil=sum(foil), eddy=eddy)
+
+
 def strand():
     """Loss of one round strand in an even field of 1 A/m rms, over the thin-wire formula."""
     box, r = 8 * STRAND, STRAND / 2
     e = edges([(-box, -r * 1.2, 40, False), (-r * 1.2, r * 1.2, 96, False), (r * 1.2, box, 40, False)])
     c = (e[1:] + e[:-1]) / 2
     mask = np.hypot(*np.meshgrid(c, c, indexing="ij")) < r
-    pot, field, area = solve(e, e, mask * SIGMA, np.zeros(mask.shape), [(mask, 0.0)], 1.0)
+    pot, field, area = solve(e, e, mask * SIGMA, np.zeros(mask.shape), [(mask, 0.0)], (1.0, 1.0))
     j = SIGMA * (field[0] - 1j * W * pot[mask])
     loss = (np.abs(j) ** 2 * area[mask]).sum() / SIGMA
     return loss / (area[mask].sum() * SIGMA * (W * MU0 * STRAND) ** 2 / 16)
@@ -175,13 +215,12 @@ def strand():
 
 def llc():
     t = 1 / 100.66e3
-    lm = 125e-6
     deck = f"""* LLC at resonance
 V1 a 0 PULSE(-400 400 0 20n 20n {t / 2 - 20e-9} {t})
 Cr a b 100n
 Lr b m 25u
-Lp m 0 {lm}
-Ls x y {lm / 64}
+Lp m 0 {LM}
+Ls x y {LM / 64}
 K1 Lp Ls 0.99999
 D1 x out dr
 D2 y out dr
@@ -217,8 +256,17 @@ if __name__ == "__main__":
         ("pssppssp", 0.4), ("pssppsps", 0.4), ("pspspsps", 0.1), ("ppppssss", 1.2), ("pppsspss", 0.6),
         ("pppppsssss", 0.4), ("ppppppssssss", 0.4),
     ]]
-    out = dict(ladder=[ladder(*c) for c in coils], plane=[plane(*c) for c in coils], strand=strand(), llc=llc())
+    # The arrangements that meet the heat and leakage of a task, with the gap that task gives.
+    near_gap = [("psspps", 0.5, 1.41), ("pspssp", 0.5, 1.41), ("pspsps", 0.5, 1.41), ("psspsp", 0.5, 1.41),
+                *[(o, 0.5, 3.13) for o in ("pppssssp", "pppsssps", "pspppsss", "pssssppp")],
+                *[(o, 0.5, 3.13) for o in ("pssppssp", "ppsspssp", "ppssspps", "psppsssp", "pspssspp", "psspppss", "psspsspp", "psssppps", "psssppsp", "ppssspsp")],
+                ("pppsspss", 0.6, 3.13), ("ppsppsss", 0.6, 3.13)]
+    other = lambda o: o.translate(str.maketrans("ps", "sp"))
+    near_gap += [(other(o), p, g) for o, p, g in near_gap]
+    out = dict(fringe=[fringe(o, p * 1e-3, g * 1e-3) for o, p, g in near_gap], ladder=[ladder(*c) for c in coils], plane=[plane(*c) for c in coils], strand=strand(), llc=llc())
     for a, b in zip(out["ladder"], out["plane"]):
         print(f"{a['order']:14}{a['paper']:.1f}  ladder {a['foil']:.2f} W {a['leakage'] * 1e6:.2f} uH   plane {b['foil']:.2f} + {b['eddy']:.2f} W {b['leakage'] * 1e6:.2f} uH")
+    for r in out["fringe"]:
+        print(f"{r['order']:14}{r['paper']:.1f}  the gap adds {r['foil']:.1f} + {r['eddy']:.1f} W")
     print(out["strand"], out["llc"])
     Path(HERE, "reference.json").write_text(json.dumps(out, default=float) + "\n")

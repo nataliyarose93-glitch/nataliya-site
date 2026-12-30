@@ -88,7 +88,7 @@ function Job({ step, nextStep, win, fail, live, kept, tasks, why, note }: Props)
   const L = layout(width, height)
   const { leak } = task
   const thin = checks[0].fault !== undefined
-  const said = { ready: last ?? '变压器切开看：里面一层一层', party: '全部合格！', test: '检查中' }[s.party ? 'party' : going ? 'test' : 'ready']
+  const said = { ready: last ?? '变压器切开看：里面一层一层', party: '这几项都过了', test: '检查中' }[s.party ? 'party' : going ? 'test' : 'ready']
   return (
     <>
       <Stage wide>
@@ -98,7 +98,7 @@ function Job({ step, nextStep, win, fail, live, kept, tasks, why, note }: Props)
               aria-label={`绕组 ${turns} 比 ${turns} 层，厚 ${m.depth.toFixed(1)} 毫米，绝缘 ${design.paper.toFixed(1)} 毫米${thin ? '，没留够余量' : ''}，发热 ${m.heat.toFixed(1)} 瓦`}>
               <Section L={L} coil={m.coil} core={m.core} paper={design.paper} gap={design.gap}
                 mood={s.fault === 'slim' ? 'worried' : s.fault ? 'dead' : s.party ? 'happy' : checks.some((c) => c.fault) ? 'worried' : 'happy'}
-                spark={s.fault === 'thin'} smoke={s.fault === 'copper' ? 'copper' : s.fault === 'core' || s.fault === 'saturated' ? 'core' : undefined} />
+                spark={s.fault === 'thin'} smoke={s.fault === 'beside' ? 'gap' : s.fault === 'copper' ? 'copper' : s.fault === 'core' || s.fault === 'saturated' ? 'core' : undefined} />
             </svg>
           ) : null}
           <span className="g-plot-title sand-title">
@@ -129,7 +129,7 @@ function Job({ step, nextStep, win, fail, live, kept, tasks, why, note }: Props)
               <Slider label="中柱的缝" hint="缝越宽，原边电感越小" unit="mm" value={design.gap} min={0.3} max={3} step={0.1} format={(v) => v.toFixed(1)} disabled={going} onChange={(gap) => change({ gap })} />
             ) : null}
             {has('paper') ? (
-              <Slider compact label="绝缘多厚" hint={`要求至少 ${REQUIRED_MM} mm，还要留余量`} unit="mm" value={design.paper} min={0.1} max={1.2} step={0.1} format={(v) => v.toFixed(1)} disabled={going}
+              <Slider compact label="层间绝缘多厚" hint={`本例至少 ${REQUIRED_MM} mm，还要留余量`} unit="mm" value={design.paper} min={0.1} max={1.2} step={0.1} format={(v) => v.toFixed(1)} disabled={going}
                 onChange={(paper) => change({ paper: Math.round(paper * 10) / 10 })} />
             ) : null}
           </div>

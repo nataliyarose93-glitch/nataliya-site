@@ -13,7 +13,7 @@ type Props = {
   mood: Mood
   /** 400 V jumps across insulation that is too thin. */
   spark?: boolean
-  smoke?: 'core' | 'copper'
+  smoke?: 'core' | 'copper' | 'gap'
 }
 
 /** One half of a core in section, with its winding to scale across the window. */
@@ -26,6 +26,8 @@ export function Section({ L, coil, core, paper, gap, mood, spark, smoke }: Props
   const hole = Math.min(L.end - L.inside - 24, Math.max(2, gap * (L.small ? 9 : 14)))
   const hottest = coil.slices.reduce((a, b) => (b.watts > a.watts ? b : a))
   const breach = coil.papers.find((p) => p.safe)
+  const beside = coil.slices[0].layer === 's'
+  const reach = (hole + 8) * 0.8
   const seen = { p: 0, s: 0 }
   const face = (L.left + L.right) / 2
   return (
@@ -44,7 +46,7 @@ export function Section({ L, coil, core, paper, gap, mood, spark, smoke }: Props
           <rect key={i} className={`sand-paper${thin ? ' is-thin' : ''}`} x={x(p.from)} y={L.inside + 2} width={(p.to - p.from) * L.scale} height={L.end - L.inside - 4} />
         ) : null,
       )}
-      {coil.slices.map((s) => {
+      {coil.slices.map((s, i) => {
         const w = (s.to - s.from) * L.scale
         const h = L.end - L.inside - 2 * L.bare
         const over = s.to * 1000 > ROOM_MM + 1e-9
@@ -53,12 +55,15 @@ export function Section({ L, coil, core, paper, gap, mood, spark, smoke }: Props
             <rect className={`sand-metal is-${s.layer}`} width={w} height={h} rx={s.layer === 'p' ? 4 : 1.5} />
             {s.layer === 'p' ? <path className="sand-turns" d={Array.from({ length: 7 }, (_, i) => `M1.5 ${(h * (i + 1)) / 8}h${w - 3}`).join('')} /> : null}
             <rect className="sand-hot" width={w} height={h} rx={s.layer === 'p' ? 4 : 1.5} opacity={Math.min(0.92, Math.max(0, s.watts - 0.4) / 7)} />
+            {beside && i === 0 ? <rect className="sand-burn" y={h / 2 - hole / 2 - 7} width={w} height={hole + 14} rx="3" /> : null}
             {over ? <rect className="sand-over" x="1" y="1" width={w - 2} height={h - 2} rx="3" /> : null}
             {w > 22 ? <text className={`sand-name is-${s.layer}`} x={w / 2} y={h / 2 + 5} textAnchor="middle">{NAMES[s.layer]}</text> : null}
           </g>
         )
       })}
+      <path className={`sand-fringe${beside ? ' is-bad' : ''}`} d={[0.9, 1.7].map((k) => `M${L.left} ${mid - (hole / 2) * k}q${reach * k} ${(hole / 2) * k} 0 ${hole * k}`).join('')} />
       {spark && breach ? <Bolt x={x((breach.from + breach.to) / 2)} y={mid} /> : null}
+      {smoke === 'gap' ? <Smoke x={x((coil.slices[0].from + coil.slices[0].to) / 2)} y={mid - hole / 2 - 6} /> : null}
       {smoke === 'copper' ? <Smoke x={x((hottest.from + hottest.to) / 2)} y={L.inside + 26} /> : null}
       {smoke === 'core' ? <Smoke x={face + 46} y={L.top + 34} /> : null}
       <Field L={L} coil={coil} turns={turns} x={x} />

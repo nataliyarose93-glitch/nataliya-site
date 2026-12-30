@@ -70,6 +70,22 @@
   fill: #ffc62e;
 }
 
+.sand-burn {
+  fill: #ff8a00;
+}
+
+.sand-fringe {
+  fill: none;
+  stroke: #b45309;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.sand-fringe.is-bad {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
 .sand-over {
   fill: none;
   stroke: #f59e0b;
