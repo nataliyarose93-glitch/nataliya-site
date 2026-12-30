@@ -62,5 +62,5 @@ export const RETURNS: Partial<Record<keyof typeof ARMS, Point[]>> = {
  */
 export const dotSize = (amps: number) => {
   const a = Math.abs(amps)
-  return Math.min(13, 2.5 * Math.min(1, a / 0.05) + 2.3 * Math.sqrt(a))
+  return Math.min(13, 4 * Math.min(1, a / 0.05) + 2 * Math.sqrt(a))
 }

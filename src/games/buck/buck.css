@@ -33,10 +33,15 @@
 /* —— Board —— */
 .board {
   --c: var(--g-on);
+  --board-wire: var(--g-ink-2);
   display: block;
   flex: 1;
   width: 100%;
   min-height: 0;
+}
+
+:root[data-theme='dark'] .board {
+  --board-wire: #64748b;
 }
 
 .board.is-off {
@@ -49,13 +54,13 @@
 
 .board-wire {
   fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 3.5;
+  stroke: var(--board-wire);
+  stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .board-joint {
-  fill: var(--g-ink-2);
+  fill: var(--board-wire);
 }
 
 .board-lit,
@@ -122,13 +127,13 @@
 }
 
 .board-no circle {
-  fill: #13233c;
+  fill: var(--g-ink);
 }
 
 .board-no text {
   font-size: 12px;
   font-weight: 700;
-  fill: #ffffff;
+  fill: var(--g-surface);
 }
 
 .board-load > circle {

@@ -203,7 +203,7 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
         }}
         lit={kind ? { from: start, to: Math.min(shown, start + (on ? duty : 1 - duty) * PERIOD) } : undefined}
         summary={powered ? `${state}，输出 ${out.toFixed(1)} 伏` : ghost ? `${ghost.name}的波形` : '通电后才有波形'}
-        foot={powered ? `慢放 ${(SLOW / PERIOD / 1e4).toFixed(0)} 万倍${drawing || !kind ? '' : ' · 按住波形，停在那一刻'}` : ghost ? `这是${ghost.name}的波形，通电才看得到新的` : '通电后，波形画在这里'}
+        foot={powered ? `慢放 ${(SLOW / PERIOD / 1e4).toFixed(0)} 万倍${drawing || !kind ? '' : ' · 按住波形，停在那一刻'}` : ghost ? '这是旧波形 · 通电才看得到新的' : '通电后，波形画在这里'}
         faded={!powered}
         overlay={(px, py) => (
           <>

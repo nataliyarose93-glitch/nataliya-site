@@ -13,7 +13,7 @@ const FLOWS = Object.keys(ARMS) as (keyof Currents)[]
 /** Between the dots of a current. */
 const GAP = 14
 
-export const volts = (v: number) => `${v.toFixed(1).replace('-', '−').replace(/^−0\.0$/, '0.0')} V`
+export const volts = (v: number) => `${v.toFixed(1).replace('-', '−').replace(/^−0\.0$/, '0.0')}\u00a0V`
 
 /** Drawn left to right; the lower spot turns it so that its left end points down. */
 function PartSymbol({ part, closed, back }: { part: Part; closed: boolean; back: boolean }) {
