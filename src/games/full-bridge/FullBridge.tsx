@@ -150,8 +150,9 @@ export function FullBridge({
 
       <path className="fb-back is-coil" d={line(pins.primary)} />
       <path className="fb-back is-coil" d={line([pins.upperHalf[0], pins.lowerHalf[1]])} />
-      <path className="fb-coil" d={winding(pins.primary, turns, 1)} />
-      <path className="fb-coil" d={winding(pins.upperHalf, 1, -1) + winding(pins.lowerHalf, 1, -1)} />
+      <path className={`fb-coil${primary ? ' is-live' : ''}`} d={winding(pins.primary, turns, 1)} />
+      <path className={`fb-coil${secondary.includes('upper') ? ' is-live' : ''}`} d={winding(pins.upperHalf, 1, -1)} />
+      <path className={`fb-coil${secondary.includes('lower') ? ' is-live' : ''}`} d={winding(pins.lowerHalf, 1, -1)} />
       <path className="fb-core" d={`M${b.core - 2} ${top - 4}V${low + 4}M${b.core + 3} ${top - 4}V${low + 4}`} />
       {dots.map(([x, y]) => (
         <circle key={`${x} ${y}`} className="fb-dot" cx={x} cy={y} r="3" />

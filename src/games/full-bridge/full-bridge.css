@@ -148,6 +148,11 @@
   stroke-linejoin: round;
 }
 
+/* The dots pass behind a winding, so its colour says that it carries the current. */
+.fb-coil.is-live {
+  stroke: var(--c);
+}
+
 .fb-core {
   stroke: var(--g-ink-2);
   stroke-width: 2.5;
