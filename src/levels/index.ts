@@ -1,6 +1,8 @@
+import { BRIDGE } from './bridge'
 import { BUCK } from './buck'
 import { CAPACITOR } from './capacitor'
 import { FIRST_LED } from './firstLed'
+import { FLYBACK } from './flyback'
 import { HOW_SMPS_WORKS } from './howSmpsWorks'
 import { INDUCTOR } from './inductor'
 import { LLC } from './llc'
@@ -17,6 +19,8 @@ export const LEVELS: Record<string, LevelContent> = {
   'mosfet-pwm': MOSFET_PWM,
   buck: BUCK,
   pfc: PFC,
+  flyback: FLYBACK,
+  bridge: BRIDGE,
   llc: LLC,
 }
 
