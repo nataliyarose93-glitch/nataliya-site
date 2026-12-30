@@ -388,9 +388,9 @@ export const COURSE: CoursePart[] = [
           mission: '母线掉到最低时，输出也不能跟着掉',
           teaches: ['magnetizing'],
           rounds: [
-            { param: 'turnsRatio', task: '先定匝比，让平时的增益刚好' },
-            { param: 'magnetizing', task: '再调励磁电感，换来更多增益' },
-            { param: 'resonantCap', task: '最后调谐振电容，把频率范围收回来' },
+            { param: 'turnsRatio', task: '先定匝比，让平时的频率落在中间' },
+            { param: 'magnetizing', task: '再调励磁电感，给最低的母线电压留足余量' },
+            { param: 'resonantCap', task: '最后调谐振电容，把整段频率搬进芯片能用的范围' },
           ],
           win: '母线最低、负载最大时增益够用，环流也不太大',
           fail: '只照顾额定点，母线一跌，输出就跟着掉',

@@ -159,3 +159,42 @@ Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 2
 | Time for the switch voltage to reach zero in one dead time | 40 ns |
 
 What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
+
+## phase-shift
+
+A phase-shifted full bridge from 340 to 400 V: 5:1, 10 µH in series, 500 µH magnetising, 12 µH output choke, 100 kHz, 48 V, 3 kW, 1.6 nF at each midpoint, dead times from 40 to 340 ns.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage, dead time up to 200 ns | 1 V |
+| Primary current at the end and at the start of a push | 12.5 % and 16 % |
+| Dead times the game accepts at 40, 50 and 100 % load | all below 2 V left in ngspice |
+
+At a fifth of full load the lagging leg never gets below 120 V in ngspice, whatever the dead time.
+
+What the game leaves out:
+
+- What a long dead time takes from the output: up to 1.7 V at light load.
+- Near the edge the game is stricter than ngspice: at 30 % load it already says the lagging leg stays above 70 V, ngspice gets down to 46 V.
+- Dead time counts from the moment a switch really is off. A real switch needs time to turn off first.
+- Switch capacitance that changes with voltage, ringing at the rectifier, a clamp or a blocking capacitor, and drift of the core to one side.
+- The 12 ns of room on both sides of the dead time is a game value, and so is the speed at which a hard-switched leg heats up.
+- Slow motion: one period is 10 µs and lasts about 3 s. In round 2 the dead time is drawn about four times too long.
+
+## power-stage
+
+The LLC of level 9 with ratios from 7.5:1 to 10:1, magnetising inductance from 60 to 360 µH and resonant capacitors from 39 to 150 nF, on 268 to 420 V. The resonant inductance stays at 25 µH.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage, in operation and at the summit | 2.5 % |
+| Resonant current, rms | 4 % |
+
+A capacitor of 47 instead of 100 nF moves the range from 68–124 to 99–179 kHz: highest over lowest stays at 1.8. The magnetising inductance changes that ratio, from 1.5 at 70 µH to 2.7 at 180 µH. The turns ratio changes it too.
+
+What the game leaves out:
+
+- Everything the level 9 model leaves out.
+- Burst mode, which real controllers use when the load is too light for their highest frequency.
+- The voltage on the resonant capacitor. The win card says that it rises; nothing in the game fails because of it.
+- The 15 % of gain in reserve, the 11.5 A and the frequency limits of the three chips are game values.

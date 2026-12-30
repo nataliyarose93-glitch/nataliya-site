@@ -9,6 +9,7 @@ import { LLC } from './llc'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
 import { PHASE_SHIFT } from './phaseShift'
+import { POWER_STAGE } from './powerStage'
 import type { LevelContent } from './types'
 
 /** Games and written text by lesson id. To add a game: `'<lesson id>': { Game }`. */
@@ -24,6 +25,7 @@ export const LEVELS: Record<string, LevelContent> = {
   bridge: BRIDGE,
   llc: LLC,
   'phase-shift': PHASE_SHIFT,
+  'power-stage': POWER_STAGE,
 }
 
 export const hasGame = (id: string) => LEVELS[id]?.Game !== undefined
