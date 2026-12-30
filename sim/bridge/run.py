@@ -1,0 +1,147 @@
+"""ngspice reference for the bridge lesson game: `python3 sim/bridge/run.py`.
+
+Full bridge, checked pin by pin (a dot marks the pin named first in each winding):
+  S1 bus a   S2 a 0   left leg, upper and lower switch; D1..D4 across them, anode at the lower node
+  S3 bus b   S4 b 0   right leg
+  Lp a m, Lk m b      primary, dot at a, and its leakage
+  Ls1 x ct, Ls2 ct y  secondary in two halves, dots at x and at ct
+  D5 x r, D6 y r      rectifiers, anodes at the winding
+  Lo r out, Co, Rl    filter and load, back to ct, the output minus
+S1 and S4 push together, then S3 and S2. The secondary returns to ct, tied to 0 through 1 Mohm only
+because ngspice needs a reference. The real thing is isolated.
+
+One leg: two MOSFETs with their own gate resistors, 8 A drawn from the middle, and a small stray
+inductance in the bus. It shows when both conduct at once. All values are generic.
+"""
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).parent
+
+
+def spice(deck, columns):
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "deck.cir").write_text(deck)
+        r = subprocess.run(["ngspice", "-b", "deck.cir"], cwd=d, capture_output=True, text=True, check=False)
+        if not Path(d, "out.txt").exists():
+            raise SystemExit(r.stdout[-2000:] + r.stderr[-2000:])
+        m = np.loadtxt(Path(d, "out.txt"))
+    return [m[:, 0]] + [m[:, 2 * i + 1] for i in range(columns)]
+
+
+def bridge(ratio, dead, f):
+    T = 1 / f
+    lp = 1e-3
+    ls = lp / ratio**2
+    on = T / 2 - dead
+    guess = 400 / ratio * (1 - 2 * dead * f)
+    deck = f"""* full bridge
+Vb bus 0 400
+S1 bus a g1 0 smod
+S2 a 0 g2 0 smod
+S3 bus b g2 0 smod
+S4 b 0 g1 0 smod
+D1 a bus body
+D2 0 a body
+D3 b bus body
+D4 0 b body
+Ca a 0 100p
+Cb b 0 100p
+Lp a m {lp}
+Lk m b 0.2u
+Ls1 x ct {ls}
+Ls2 ct y {ls}
+K1 Lp Ls1 1
+K2 Lp Ls2 1
+K3 Ls1 Ls2 1
+D5 x r rect
+D6 y r rect
+Rs1 x ct 2k
+Rs2 y ct 2k
+Lo r out 10u IC=62
+Co out ct 200u IC={guess}
+Rl out ct 0.768
+Rref ct 0 1meg
+V1 g1 0 PULSE(0 1 0 2n 2n {on} {T})
+V2 g2 0 PULSE(0 1 {T / 2} 2n 2n {on} {T})
+.model smod SW(Ron=20m Roff=10meg Vt=0.5 Vh=0.05)
+.model body D(Is=1e-9 N=1 Rs=10m)
+.model rect D(Is=1e-6 N=1.3 Rs=2m)
+.options reltol=2e-3 method=gear
+.tran 10n 1.6m 1.4m 10n UIC
+.control
+run
+linearize v(out) v(ct) v(a) v(b)
+let vo = v(out)-v(ct)
+let vp = v(a)-v(b)
+wrdata out.txt vo vp
+quit
+.endc
+.end
+"""
+    _, vo, vp = spice(deck, 2)
+    return dict(ratio=ratio, dead=dead, f=f, volts=float(vo.mean()), push=float(np.abs(vp).max()))
+
+
+MOS = """.model mos VDMOS(Vto=3.5 Kp=30 Rd=30m Rs=5m Rg=1 Cgs=2.5n Cgdmax=1.2n Cgdmin=20p A=0.4 Cjo=600p M=0.5 Is=1e-9 Rb=20m)"""
+
+
+def leg(rg, dead, amps=8):
+    """Upper switch opens at 1 us, the lower one closes `dead` later."""
+    t0 = 1e-6
+    deck = f"""* one leg
+Vb s 0 400
+Lstray s bus 20n
+M1 bus g1 a mos
+M2 a g2 0 mos
+IL a 0 {amps}
+Rg1 d1 g1 {rg}
+Rg2 d2 g2 5
+V1 d1 a PWL(0 12 {t0} 12 {t0 + 5e-9} 0)
+V2 d2 0 PWL(0 0 {t0 + dead} 0 {t0 + dead + 5e-9} 12)
+{MOS}
+.options reltol=1e-3 method=gear
+.tran 0.5n 1.7u 0.9u 0.5n
+.control
+run
+linearize i(Lstray) v(g1) v(g2) v(a)
+let vgs1 = v(g1)-v(a)
+wrdata out.txt i(Lstray) vgs1 v(g2) v(a)
+quit
+.endc
+.end
+"""
+    t, i, vg1, vg2, _ = spice(deck, 4)
+    after = t > t0
+    # Both channels conduct while both gates are above threshold.
+    shut = float(t[after & (vg1 > 3.5)].max() - t0)
+    opens = float(t[after & (vg2 > 3.5)].min() - t0 - dead)
+    return dict(rg=rg, dead=dead, amps=amps, shut=shut, opens=opens, bus_amps=float(i[after].max()))
+
+
+if __name__ == "__main__":
+    ns = 1e-9
+    legs = []
+    for rg in (5, 10, 15, 22):
+        far = leg(rg, 500 * ns)
+        need = far["shut"] - far["opens"]
+        print(f"Rg {rg}: shut {far['shut'] / ns:.0f} ns, opens after {far['opens'] / ns:.0f} ns, needs {need / ns:.0f} ns, bus {far['bus_amps']:.0f} A")
+        for dead in [0] + [need + extra * ns for extra in (-60, -30, 30, 60, 150) if need + extra * ns > 0]:
+            one = leg(rg, dead)
+            legs.append(dict(rg=rg, dead=dead, closing=need, bus_amps=one["bus_amps"]))
+            print(f"   dead {dead / ns:.0f} ns: bus {one['bus_amps']:.0f} A")
+    print("Rg 15, shut after", {a: round(leg(15, 500 * ns, a)["shut"] / ns) for a in (1, 3, 8, 16)}, "ns by load current")
+    out = dict(
+        bridge=[bridge(n, d * ns, f * 1e3) for n, d, f in [
+            (8, 50, 100), (8, 150, 100), (8, 300, 100), (8, 60, 200), (8, 150, 200), (8, 300, 200),
+            (6, 150, 100), (7, 150, 100), (10, 150, 100), (16, 150, 100), (8, 170, 400), (7, 170, 400), (7, 250, 400), (6.5, 170, 400),
+        ]],
+        legs=legs,
+    )
+    Path(HERE, "reference.json").write_text(json.dumps(out) + "\n")
+    for b in out["bridge"]:
+        print(b, "model", round(400 / b["ratio"] * (1 - 2 * b["dead"] * b["f"]) - 1, 2))

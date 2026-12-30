@@ -1,0 +1,230 @@
+/* —— Shaping —— */
+.pfc-shape {
+  border: 1px solid var(--g-tint-border);
+  border-radius: 14px;
+  background: var(--g-tint);
+  overflow: hidden;
+}
+
+.pfc-screen {
+  position: relative;
+  height: 236px;
+}
+
+.pfc-screen svg {
+  position: absolute;
+  inset: 0;
+}
+
+.pfc-cut {
+  stroke: var(--g-tint-border);
+  stroke-width: 1.5;
+}
+
+.pfc-ground,
+.pfc-cursor {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+}
+
+.pfc-now {
+  fill: var(--g-fill);
+  opacity: 0.3;
+}
+
+.pfc-now-line {
+  fill: none;
+  stroke: var(--g-main);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.pfc-target {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+}
+
+.pfc-string {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+}
+
+.pfc-text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-variant-numeric: tabular-nums;
+}
+
+.pfc-text.is-dim {
+  font-weight: 600;
+  fill: var(--g-ink-2);
+}
+
+.pfc-pad {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: 144px;
+  background: var(--g-surface);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pfc-col {
+  position: relative;
+  border-inline: 1px solid var(--g-tint-border);
+}
+
+.pfc-col i {
+  position: absolute;
+  inset: auto 5px 0;
+  min-height: 5px;
+  border: 2px solid var(--g-on-art);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--g-yellow);
+}
+
+.pfc-col b {
+  position: absolute;
+  inset: auto 0 6px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--g-on-art);
+}
+
+.g .pfc-col:focus-visible {
+  outline-offset: -4px;
+}
+
+.pfc-tip {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--g-ink-2);
+}
+
+.pfc-meters {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* —— Show —— */
+.pfc-limit {
+  fill: none;
+  stroke: var(--g-warn-fill);
+  stroke-width: 2.5;
+  stroke-dasharray: 9 6;
+}
+
+.pfc-peak {
+  fill: none;
+  stroke: var(--g-guide);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+.pfc-bus {
+  fill: none;
+  stroke: var(--danger-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.pfc-text.is-bus {
+  font-size: 17px;
+  fill: var(--danger-ink);
+}
+
+.pfc-text.is-mains {
+  font-size: 15px;
+}
+
+.pfc-text.is-low {
+  fill: var(--g-second);
+}
+
+.pfc-lift {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 3;
+}
+
+.pfc-song {
+  fill: var(--g-fill);
+  opacity: 0.45;
+}
+
+.pfc-song.is-now {
+  opacity: 0.85;
+}
+
+.pfc-song-name {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-surface);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.pfc-fed {
+  fill: none;
+  stroke: var(--g-second);
+  stroke-width: 4;
+}
+
+.pfc-fed.is-next {
+  stroke-dasharray: 8 6;
+}
+
+.pfc-text.is-fed {
+  font-size: 14px;
+  fill: var(--g-second);
+}
+
+.pfc-tag {
+  position: absolute;
+  left: 8px;
+}
+
+@media (max-width: 720px) {
+  .pfc-screen {
+    height: 180px;
+  }
+
+  .pfc-pad {
+    height: 132px;
+  }
+
+  .pfc-col i {
+    inset-inline: 2px;
+  }
+
+  .pfc-meters {
+    gap: 0.5rem;
+  }
+
+  .pfc-meters strong {
+    font-size: 1.05rem;
+  }
+
+  .pfc-meters .g-meter-head {
+    flex-wrap: wrap;
+    gap: 0 0.4rem;
+  }
+}

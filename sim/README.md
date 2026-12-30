@@ -68,6 +68,98 @@ What the game leaves out:
 - Coil weight is a rule of thumb: for the same current it grows with the inductance, 0.4 g per µH. The number is made up.
 - Temperatures assume 200 °C/W for the chip, and settle in under a second.
 
+## buck
+
+12 V, a switch, a 220 µH coil and a diode on three spots around one node, 24 Ω load, 100 kHz. All six arrangements, with the diode both ways round.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| What each arrangement does, and which way the current runs in it | all the same |
+| Output voltage | 0.11 V in a buck, 0.7 % in a boost, 0.9 % when it goes negative |
+| Average coil current | 0.06 A |
+| Connections in the drawing | the same as the netlist, tested |
+
+What the game leaves out:
+
+- Breakdown of the switch. The game says only that the voltage jumps very high, without a number.
+- The capacitor breaks above its 50 V rating at once. A real one may last a while, or not.
+- Low load, where the coil current stops for part of the cycle and the output of a boost climbs. The load here is large enough that it never does.
+- Loss in the switch grows with switching speed; only its resistance is counted. A real boost above about 80 % on-time falls short of these numbers.
+- Slow motion: the output takes some tenths of a second to settle, a real one a few milliseconds.
+
+## pfc
+
+A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus. The game draws no circuit.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Power and current, one on-time per eighth of a half cycle | 2 % |
+| Power factor | 0.001 |
+| Bus voltage under a changing load, half cycle by half cycle | 3.5 V of 400 V |
+
+The bus runs lower in ngspice because about 2 % of the power is lost there. The show in the game has no losses.
+
+What the game leaves out:
+
+- Losses in the show, so 3 kW in is 3 kW out there. The first round counts 95 % efficiency, like the worked example below the game: its current is what the mains really gives, and 3 kW at the output takes about 14.5 A.
+- The first round uses a 12.5 µH coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
+- Switching ripple. The current shown is the average that an input filter leaves.
+- The voltage loop of a real converter, which does what the player does with the slider. The current changes only at a zero crossing, so that its shape stays intact.
+- Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
+- A 16 A breaker trips in half a second to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
+- Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.
+
+## flyback
+
+A flyback from a 320 to 420 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage, a clamp of 15 kΩ, a diode at the output, and 2 to 15 secondary turns. The first round is compared press by press, the later ones once the converter has settled.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage and core current, pumped by hand | 0.35 V and 0.03 A |
+| Output voltage, settled | 7.4 %, mostly below 5 % |
+| Peak current | 5.4 % |
+| Voltage on the switch | 1.2 % |
+
+What the game leaves out:
+
+- Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually.
+- Losses in the windings, the core and the switch.
+- The switch is rated 800 V, and the game treats 80 % of that, 640 V, as a hard line. A real switch does not fail exactly there.
+- Nothing regulates the output except the player.
+- Slow motion: 1 s in the first round is 7.4 µs. In the later rounds only the picture is slowed down.
+
+## bridge
+
+A full bridge on 400 V with a centre-tapped transformer, two diodes and an output filter, with ratios from 6:1 to 16:1, dead times from 50 to 300 ns, at 100 to 400 kHz. A second netlist is one leg with two MOSFETs carrying 8 A, with different gate resistors and dead times.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 0.4 V |
+| Whether both switches of a leg conduct at once | every case the same |
+
+With no dead time, the current from the bus reaches 233 to 661 A in ngspice. The game shows a failure and gives no number.
+
+What the game leaves out:
+
+- How long a switch needs to shut depends on the load: 72 ns at 1 A, about 140 ns from 3 to 16 A. In the game the times are made up, differ from switch to switch, and in round 2 drift much more than real ones would.
+- Round 3 asks for 20 ns above the slowest gate before it accepts a design. That is a game value, not a rule for a real bridge.
+- Leakage inductance, which takes away more of each push, and ringing at the diodes.
+- Drift of the core to one side when the two pushes are not equal. The page names it as a common mistake, the game does not show it.
+- Resonance that could charge the switches during the dead time, so that they close without loss. Level 9 is about that.
+- Water, wheels and belt are a picture. Water in the locks does not follow the voltage of the leg exactly, and the pushes in round 1 are much shorter than real ones compared with the dead time.
+
+## llc
+
+Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 268 to 420 V and the resonant capacitor from 33 to 330 nF in the game; the comparison covers 47 to 220 nF.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage, 268 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
+| Tank current, rms | 3.5 % |
+| Time for the switch voltage to reach zero in one dead time | 40 ns |
+
+What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
+
 ## transformer-design
 
 The LLC transformer of level 9 on a core about the size of an ETD49: 8:1, 100 kHz, 3 kW, litz primary, 0.3 mm foil secondary, copper at 100 °C. Core loss, saturation, gap and inductance come from `src/games/magnetics/physics.ts`; this folder checks the winding. Its `run.py` also needs scipy.
