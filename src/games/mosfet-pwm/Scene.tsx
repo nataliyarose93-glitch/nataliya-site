@@ -4,7 +4,7 @@ import { Scope, type Lane } from '../kit/Scope'
 import { usePlayhead } from '../kit/usePlayhead'
 import { Circuit } from './Circuit'
 import {
-  AMPS, celsius, coilAmpsAt, edges, FIRST, HOT, isOn, onTime, RIPPLE, ripple, SPAN, stretches, type Site,
+  AMPS, celsius, coilAmpsAt, edges, FIRST, HEAT_WIDTH, HOT, isOn, onTime, RIPPLE, ripple, SPAN, stretches, type Site,
 } from './physics'
 
 /** One sweep of the screen. */
@@ -131,7 +131,6 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
   const di = ripple(f, henries)
   const blocks = parts.filter((p) => p.on)
   const sparks = edges(f)
-  const width = Math.min(0.32e-6, 0.12 / f)
   const lanes: Lane[] = [
     {
       id: 'switch',
@@ -166,7 +165,7 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
             {before && ghost ? (
               <text className="s-text" x={px(SPAN * 0.97)} y={py(limits ? 0.33 : -0.2)} textAnchor="end">虚线：{ghost.name}</text>
             ) : null}
-            {limits ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + RIPPLE / 2) - 5}>起伏最多 {RIPPLE} A</text> : null}
+            {limits ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + RIPPLE / 2) - 5}>本例起伏最多 {RIPPLE} A</text> : null}
           </>
         )
       },
@@ -178,7 +177,7 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
       share: 1.1,
       y: [0, 1],
       traces: [
-        { tone: 'heat', lines: sparks.map((t) => [[t - width, 0], [t, 1], [t + width, 0]]), fill: 0 },
+        { tone: 'heat', lines: sparks.map((t) => [[t, 0], [t, 1], [t + HEAT_WIDTH, 0]]), fill: 0 },
       ],
     },
   ]

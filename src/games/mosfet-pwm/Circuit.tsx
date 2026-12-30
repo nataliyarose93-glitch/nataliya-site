@@ -1,5 +1,6 @@
 import { Face, mixHex, type Mood } from '../how-smps-works/art'
-import { AT, BOARD, CHIP, JOINTS, LOOPS, PINS, WIRES, type Point } from './board'
+import { AT, BOARD, CHIP, FLOWS, JOINTS, LOOPS, PINS, WIRES, type Point } from './board'
+import { AMPS } from './physics'
 
 const line = (points: Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('')
 const WIRE = WIRES.map(line).join('')
@@ -40,6 +41,8 @@ export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries,
   const powered = on !== undefined
   const heat = Math.max(0, Math.min(1, (celsius - 48) / 24))
   const loop = on ? LOOPS.on : LOOPS.off
+  const spare = amps - AMPS
+  const moved = (charge % 1) * 16
   const half = 20 * coil
   const [ux, uy] = AT.upper
   const falling = drop !== undefined && drop < 1
@@ -59,7 +62,10 @@ export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries,
       {powered ? (
         <>
           <path className="pwm-lit" d={line(loop)} />
-          <path className="pwm-flow" d={line(loop)} strokeWidth={3.5 + 4 * Math.max(0, amps)} strokeDashoffset={-(charge % 1) * 16} />
+          <path className="pwm-flow" d={line(on ? FLOWS.on : FLOWS.off)} strokeWidth={3.5 + 4 * Math.abs(amps)} strokeDashoffset={-Math.sign(amps) * moved} />
+          {/* The capacitor takes what the coil gives too much and returns it, so the lamp's current stays the same. */}
+          <path className="pwm-flow" d={line(FLOWS.capacitor)} strokeWidth={8 * Math.abs(spare)} strokeDashoffset={-Math.sign(spare) * moved} />
+          <path className="pwm-flow" d={line(FLOWS.load)} strokeWidth={3.5 + 4 * AMPS} strokeDashoffset={-moved} />
         </>
       ) : null}
       {JOINTS.map(([x, y]) => (
@@ -99,7 +105,7 @@ export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries,
 
       <No at={[70, 105]} n={3} />
       <text className="pwm-celsius" x="112" y="112" textAnchor="middle">{celsius.toFixed(0)} °C</text>
-      {limit ? <text className="pwm-text is-chip is-small" x="104" y="132" textAnchor="middle">最多 {limit} °C</text> : null}
+      {limit ? <text className="pwm-text is-chip is-small" x="104" y="132" textAnchor="middle">本例最多 {limit} °C</text> : null}
 
       {falling ? (
         <>

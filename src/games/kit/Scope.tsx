@@ -115,6 +115,8 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
   const px = (t: number) => SIDE + (t / span) * inner
   const x = playhead ? px(playhead.at) : 0
   const dotRow = rows.find((r) => r.lane.id === dot?.lane)
+  /** Past the end of its lane the dot waits at the edge, so it never lands on another waveform. */
+  const dotY = (v: number) => (dotRow ? Math.max(dotRow.from + 4, Math.min(dotRow.to - 4, scale(dotRow)(v))) : 0)
   const pulseRow = rows.find((r) => r.lane.id === pulse?.lane)
 
   const seek = (e: PointerEvent<HTMLDivElement>) => {
@@ -170,13 +172,13 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
             {playhead && dot?.since && dotRow ? (
               <path
                 className={`s-steps is-${flag?.tone}`}
-                d={`M${px(dot.since.at)} ${scale(dotRow)(dot.since.value)}H${x}V${scale(dotRow)(dot.value)}`}
+                d={`M${px(dot.since.at)} ${dotY(dot.since.value)}H${x}V${dotY(dot.value)}`}
               />
             ) : null}
             {playhead && flag ? (
               <g className={`s-head is-${flag.tone}`} transform={`translate(${x.toFixed(1)} 0)`}>
                 <path d={`M0 ${FLAG - 4}V${height - FOOT}`} />
-                {dot && dotRow ? <circle cy={scale(dotRow)(dot.value)} r="6.5" /> : null}
+                {dot && dotRow ? <circle cy={dotY(dot.value)} r="6.5" /> : null}
                 <g transform={`translate(${Math.max(20 - x, Math.min(width - 20 - x, 0)).toFixed(1)} 0)`}>
                   <rect x="-17" y="2" width="34" height="19" rx="9.5" />
                   <text y="16.5" textAnchor="middle">{flag.text}</text>

@@ -51,5 +51,16 @@ export const LOOPS: Record<'on' | 'off', Point[]> = {
   off: [[X.node, LOW], [X.node, TOP], [X.load, TOP], [X.load, LOW], [X.node, LOW]],
 }
 
+/**
+ * The same way round in the pieces that carry different currents: the coil's as far as the capacitor, what
+ * the capacitor takes or gives, and the steady rest through the lamp. Each runs the way current flows.
+ */
+export const FLOWS: Record<'on' | 'off' | 'capacitor' | 'load', Point[]> = {
+  on: [[X.capacitor, LOW], [X.battery, LOW], [X.battery, TOP], [X.capacitor, TOP]],
+  off: [[X.capacitor, LOW], [X.node, LOW], [X.node, TOP], [X.capacitor, TOP]],
+  capacitor: [[X.capacitor, TOP], [X.capacitor, LOW]],
+  load: [[X.capacitor, TOP], [X.load, TOP], [X.load, LOW], [X.capacitor, LOW]],
+}
+
 /** Both switches sit in one chip. */
 export const CHIP = { x: 52, y: 12, width: 152, height: 148 }

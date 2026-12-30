@@ -64,6 +64,8 @@ The converter of `how-smps-works` with a 5 V output. `points` has 3.3 to 33 µH 
 | Ripple current in the game | 1 % |
 | Chip temperature in the game | 2.1 °C too high |
 
+The lamp's current swings by less than 0.02 A, while the coil's swings by up to 2.4 A. The capacitor takes the rest, and that is how the dots are drawn.
+
 From 250 kHz to 1 MHz more than 90 % of the extra heat is in the upper switch, so that is where the game draws the sparks. The test also joins up the drawn wires and compares them with the netlist.
 
 What the game leaves out:
