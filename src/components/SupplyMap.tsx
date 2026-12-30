@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import { MAIN_LESSONS } from '../data/course'
-import { ampsText, planAt, powerText, VOUT, whyOf, type Mains, type Plan } from '../data/power'
+import { lessonCode, MAIN_LESSONS } from '../data/course'
+import { ampsText, gistOf, heatText, mainsNote, VOUT, type Mains, type Plan } from '../data/power'
 import { supplyAt, type SupplyBlock } from '../data/supply'
+import { hasGame } from '../levels'
 import type { Stars } from '../levels/types'
-import { usePower } from '../lib/power'
 import { href } from '../lib/route'
-import { PowerFacts, PowerSources } from './PowerFacts'
+import { Fold } from './Fold'
+import { StarRow } from './LevelMarks'
 import { BlockArt, MainsArt, OutputArt } from './supplyArt'
 
 type StarMap = ReadonlyMap<string, Stars>
@@ -17,6 +18,8 @@ const MAINS_NAME: Record<Mains, string> = {
   three: '三相电',
 }
 const COUNT = { 1: '一', 2: '两', 3: '三' }
+
+const levelsOf = (block: SupplyBlock) => MAIN_LESSONS.filter((l) => l.block === block.id)
 
 /** Lights up for a moment when `what` changes, but not when the page opens. */
 function Flash({ what, children }: { what: string; children: ReactNode }) {
@@ -34,93 +37,174 @@ function Flash({ what, children }: { what: string; children: ReactNode }) {
 }
 
 /** What a drawing shows, apart from the wire widths, which change all the time. */
-function looksOf({ id }: SupplyBlock, plan: Plan | null) {
-  if (!plan) return 'none'
-  const { modules, phases, switches, topology, diodes } = plan
+function looksOf({ id }: SupplyBlock, { modules, phases, switches, topology, diodes }: Plan) {
   if (id === 'pfc') return `${modules} ${phases}`
   if (id === 'bridge' || id === 'aux') return `${modules} ${switches} ${topology}`
   if (id === 'rectifier') return `${modules} ${diodes} ${topology === 'flyback'}`
   return `${modules}`
 }
 
-function Block({ block, stars, plan }: { block: SupplyBlock; stars: StarMap; plan: Plan | null }) {
-  const levels = MAIN_LESSONS.filter((l) => l.block === block.id)
-  const passed = levels.filter((l) => stars.has(l.id)).length
-  const target = levels.find((l) => !stars.has(l.id)) ?? levels[0]
-  const state = passed === levels.length ? ' is-lit' : passed > 0 ? ' is-warm' : ''
-  const main = block.zone !== 'support'
+/** What a part does, and the levels about it. */
+function PartInfo({ block, stars }: { block: SupplyBlock; stars: StarMap }) {
   return (
-    <a
-      className={`supply-block${main ? ' is-main' : ''}${state}${block.spare ? ' is-spare' : ''}`}
-      href={href.lesson(target.id)}
-      aria-label={`${block.name}，${block.role}，点亮 ${passed} / ${levels.length}，打开${target.title}`}
-    >
-      {main ? (
-        <Flash what={looksOf(block, plan)}>
-          <BlockArt id={block.id} plan={plan} />
-        </Flash>
-      ) : null}
-      <strong>{block.name}</strong>
-      <span>{block.role}</span>
-      <span className="supply-cells">
-        {levels.map((l) => (
-          <i key={l.id} className={stars.has(l.id) ? 'is-on' : undefined} />
+    <>
+      <h3>{block.name}</h3>
+      <p>{block.does}</p>
+      <ul className="part-levels">
+        {levelsOf(block).map((l) => (
+          <li key={l.id}>
+            <a href={href.lesson(l.id)}>
+              <small>{lessonCode(l)}</small>
+              <span>{l.title}</span>
+              {hasGame(l.id) ? <StarRow stars={stars.get(l.id) ?? 0} /> : <small>制作中</small>}
+            </a>
+          </li>
         ))}
-      </span>
-    </a>
+      </ul>
+    </>
   )
 }
 
-/** The supply the visitor picked: what is inside, how many, and which levels teach it. Not how to wire it. */
-export function SupplyMap({ stars }: { stars: StarMap }) {
-  const watts = usePower()
-  const plan = watts === null ? null : planAt(watts)
-  const blocks = supplyAt(plan)
-  const list = (main: boolean) =>
-    blocks
-      .filter((b) => (b.zone !== 'support') === main)
-      // By place in the chain: the flyback takes the bridge's column, and should flash as a change there.
-      .map((b, i) => (
-        <li key={main ? i : b.id}>
-          <Block block={b} stars={stars} plan={plan} />
-        </li>
-      ))
+type MapProps = {
+  plan: Plan | null
+  shown: boolean
+  stars: StarMap
+  /** The danger note. It stays between the drawing and the talk, so opening a part never pushes it away. */
+  children: ReactNode
+}
+
+/** The supply the visitor picked: what is inside, and how many. Tapping a part opens it. Not how to wire it. */
+export function SupplyMap({ plan, shown, stars, children }: MapProps) {
+  const [openPart, setOpenPart] = useState<string>()
+  if (!shown && openPart) setOpenPart(undefined)
+  const chain = plan ? supplyAt(plan).filter((b) => b.zone !== 'support') : []
+  const part = chain.find((b) => b.id === openPart)
+  const close = () => setOpenPart(undefined)
   return (
-    <section className={`supply${plan ? '' : ' is-unset'}`} aria-labelledby="supply-title">
-      <header className="supply-head">
-        <h2 id="supply-title">{plan ? `你选的 ${powerText(plan.watts)} 电源` : '开关电源里有什么'}</h2>
-        <p aria-live="polite">
-          <Flash what={plan ? whyOf(plan) : ''}>{plan ? whyOf(plan) : '先选一个功率，图会跟着变。'}</Flash>
-        </p>
-      </header>
+    <div onKeyDown={(e) => (e.key === 'Escape' ? close() : undefined)}>
+      <Fold open={shown}>
+        {plan ? (
+          <Drawing
+            plan={plan}
+            chain={chain}
+            part={part}
+            stars={stars}
+            onPart={(b) => setOpenPart(b === part ? undefined : b.id)}
+          />
+        ) : null}
+      </Fold>
+      {children}
+      <Fold open={shown}>
+        <div id="supply-say" className="supply-say" aria-live="polite">
+          {part ? (
+            <div key={part.id} className="supply-part">
+              <PartInfo block={part} stars={stars} />
+              <button type="button" className="quiet-btn" onClick={close}>
+                看整体
+              </button>
+            </div>
+          ) : plan ? (
+            <p>{gistOf(plan)}</p>
+          ) : null}
+        </div>
+        {/* The mains current never stands without its warning. */}
+        {plan ? (
+          <p className="power-line">
+            <span>
+              {plan.mains === 'three' ? '市电每根相线' : '市电'} <b>{ampsText(plan.inputAmps)}</b>，{mainsNote(plan)}。
+            </span>
+            <span>
+              发热约 <b>{heatText(plan.heat)}</b>，{plan.fan ? '用风扇吹' : '靠外壳散热'}。
+            </span>
+          </p>
+        ) : null}
+      </Fold>
+    </div>
+  )
+}
+
+type DrawingProps = {
+  plan: Plan
+  chain: SupplyBlock[]
+  part?: SupplyBlock
+  stars: StarMap
+  onPart: (block: SupplyBlock) => void
+}
+
+function Drawing({ plan, chain, part, stars, onPart }: DrawingProps) {
+  return (
+    <div className={`supply${part ? ' has-part' : ''}`}>
       <div className="supply-zones" aria-hidden="true">
         <span>市电和高压一侧</span>
-        {plan && plan.modules > 1 ? <b>{COUNT[plan.modules]}台一样的</b> : null}
+        {plan.modules > 1 ? <b>{COUNT[plan.modules]}台一样的</b> : null}
         <span>输出一侧</span>
       </div>
       <div className="supply-chain">
         <div className="supply-end">
-          <Flash what={plan?.mains ?? ''}>
+          <Flash what={plan.mains}>
             <MainsArt plan={plan} />
           </Flash>
-          <strong>{plan ? MAINS_NAME[plan.mains] : '市电'}</strong>
-          <span>{plan?.mains === 'three' ? '每台 220 V' : '220 V'}</span>
+          <strong>{MAINS_NAME[plan.mains]}</strong>
+          <span>{plan.mains === 'three' ? '每台 220 V' : '220 V'}</span>
         </div>
-        <ol>{list(true)}</ol>
+        <ol>
+          {/* Keyed by place: the flyback takes the bridge's column, and should flash as a change there. */}
+          {chain.map((block, i) => {
+            const levels = levelsOf(block)
+            const passed = levels.filter((l) => stars.has(l.id)).length
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  className="supply-block"
+                  aria-expanded={block === part}
+                  aria-controls="supply-say"
+                  aria-label={`${block.name}，${block.role}，过关 ${passed} / ${levels.length}`}
+                  onClick={() => onPart(block)}
+                >
+                  <Flash what={looksOf(block, plan)}>
+                    <BlockArt id={block.id} plan={plan} />
+                  </Flash>
+                  <strong>{block.name}</strong>
+                  <span>{block.role}</span>
+                  {passed > 0 ? (
+                    <span className="supply-cells">
+                      {levels.map((l) => (
+                        <i key={l.id} className={stars.has(l.id) ? 'is-on' : undefined} />
+                      ))}
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
         <div className="supply-end">
-          <Flash what={`${plan?.modules ?? ''}`}>
+          <Flash what={`${plan.modules}`}>
             <OutputArt plan={plan} />
           </Flash>
           <strong>{VOUT} V</strong>
-          {plan ? <span>{ampsText(plan.outputAmps)}</span> : null}
+          <span>{ampsText(plan.outputAmps)}</span>
         </div>
       </div>
-      <PowerFacts plan={plan} />
-      <ul className="supply-support">{list(false)}</ul>
       <p className="supply-note">
-        红线是相线和高压，灰线是零线，蓝线是输出。线越粗，电流越大。过一关，点亮一格；换功率，星星都还在。这是示意图，不是电路图。
+        红线是相线和高压，灰线是零线（也不能碰），蓝线是输出。真电线的颜色不一样，别照着认。
       </p>
-      <PowerSources plan={plan} />
-    </section>
+    </div>
+  )
+}
+
+/** Everything around the power path: not in the drawing, but with levels of its own. */
+export function SupplyExtras({ plan, stars }: { plan: Plan; stars: StarMap }) {
+  return (
+    <ul className="supply-extras">
+      {supplyAt(plan)
+        .filter((b) => b.zone === 'support')
+        .map((b) => (
+          <li key={b.id}>
+            <PartInfo block={b} stars={stars} />
+          </li>
+        ))}
+    </ul>
   )
 }

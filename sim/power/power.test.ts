@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ampsText, CHOICES, efficiencyAt, EXAMPLE_POWER, exampleInputRange, heatText, LIMITS, LOW_MAINS, MAINS, mainsNote, planAt, POWERS, powerText, PRESETS, snapPower, whyOf,
+  ampsText, CHOICES, efficiencyAt, EXAMPLE_POWER, exampleInputRange, gistOf, heatText, LIMITS, LOW_MAINS, MAINS, mainsNote, planAt, POWERS, powerText, PRESETS, snapPower, whyOf,
 } from '../../src/data/power.ts'
 import { EXAMPLE, EXAMPLE_SPECS } from '../../src/data/example.ts'
 import { SUPPLY_BLOCKS, supplyAt } from '../../src/data/supply.ts'
@@ -35,7 +35,7 @@ test('3 kW agrees with the levels', () => {
   assert.match(mainsNote(planAt(2900)), /^普通墙插只有 10 A，不够.*电工/)
   for (const w of [1900, 2900]) assert.match(mainsNote(planAt(w)), /别用插线板或转换插头/)
   assert.match(mainsNote(planAt(6000)), /电工.*不能分开插三个插座/)
-  assert.match(whyOf(planAt(6000)), /相线和零线之间，每台还是 220 V/)
+  for (const text of [gistOf, whyOf]) assert.match(text(planAt(6000)), /相线和零线之间，每台还是 220 V/)
 })
 
 test('the example keeps its socket current down by giving less at low voltage', () => {
@@ -116,17 +116,15 @@ test('a bigger supply never gets simpler or lighter', () => {
 
 test('every block stays on the map, so no star goes missing', () => {
   const ids = SUPPLY_BLOCKS.map((b) => b.id).toSorted()
-  for (const plan of [null, ...plans]) {
+  for (const plan of plans) {
     const blocks = supplyAt(plan)
     assert.equal(blocks.filter((b) => b.zone !== 'support').length, 6)
     assert.deepEqual(blocks.map((b) => b.id).toSorted(), ids)
-    assert.equal(blocks.some((b) => b.spare), plan?.topology === 'flyback')
-    if (plan) assert.ok(whyOf(plan).length > 10)
+    assert.equal(blocks.some((b) => b.spare), plan.topology === 'flyback')
+    for (const b of blocks) assert.match(b.does, /。$/, b.id)
+    assert.match(gistOf(plan), /^[^。]+。$/)
+    assert.ok(whyOf(plan).length > 10)
   }
-})
-
-test('nothing about 3 kW shows before a power is picked', () => {
-  assert.doesNotMatch(supplyAt(null).map((b) => b.name + b.role).join(), /kW|\d A|LLC|[一两四]/)
 })
 
 test('the slider and what it remembers', () => {

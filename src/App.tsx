@@ -453,7 +453,7 @@ export default function App() {
           tests={testHits}
         />
       ) : null}
-      {route.view === 'home' && !q ? <CourseHome /> : null}
+      {route.view === 'home' && !q ? <CourseHome section={route.section} /> : null}
       {route.view === 'start' && !q ? <StartPage /> : null}
       {route.view === 'glossary' && !q ? <GlossaryPage active={route.section} /> : null}
       {route.view === 'workflow' && !q ? <WorkflowHome /> : null}

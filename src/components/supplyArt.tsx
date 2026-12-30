@@ -14,9 +14,9 @@ const BUS_VOLTS = 400
 type Lane = { y: number; h: number }
 
 /** One converter grows from 100 W to 4 kW, the largest that is built as one. */
-export function lanesOf(plan: Plan | null): Lane[] {
-  const n = plan?.modules ?? 1
-  const size = plan ? Math.min(1, Math.log(plan.watts / 100) / Math.log(40)) : 0.5
+function lanesOf(plan: Plan): Lane[] {
+  const n = plan.modules
+  const size = Math.min(1, Math.log(plan.watts / 100) / Math.log(40))
   const h = n === 1 ? 60 + 70 * size : (HEIGHT - 6 - (n - 1) * 6) / n
   return Array.from({ length: n }, (_, i) => ({ y: MIDDLE + (i - (n - 1) / 2) * (h + 6), h }))
 }
@@ -28,8 +28,8 @@ const widthOf = (amps: number) => Math.max(1.2, 1.1 * Math.sqrt(amps))
 const NEUTRAL = 11
 
 /** `over`: passes above the wires drawn before it, without joining them. */
-function Wire({ d, amps, side, over }: { d: string; amps?: number; side: 'high' | 'low' | 'neutral'; over?: boolean }) {
-  const width = amps === undefined ? 2 : widthOf(amps)
+function Wire({ d, amps, side, over }: { d: string; amps: number; side: 'high' | 'low' | 'neutral'; over?: boolean }) {
+  const width = widthOf(amps)
   return (
     <>
       {over ? <path className="sa-bridge" d={d} style={{ strokeWidth: width + 3 } as CSSProperties} /> : null}
@@ -38,7 +38,7 @@ function Wire({ d, amps, side, over }: { d: string; amps?: number; side: 'high' 
         d={d}
         style={{ strokeWidth: width } as CSSProperties}
       />
-      {amps === undefined ? null : <path className="sa-flow" d={d} />}
+      <path className="sa-flow" d={d} />
     </>
   )
 }
@@ -69,10 +69,10 @@ const SPOTS = {
 const humps = (n: number, r: number) => `a${r} ${r} 0 0 1 ${2 * r} 0 `.repeat(n)
 const downHumps = (n: number, r: number, sweep: 0 | 1) => `a${r} ${r} 0 0 ${sweep} 0 ${2 * r} `.repeat(n)
 
-function Part({ id, plan, y, h }: { id: string; plan: Plan | null } & Lane) {
-  const mainsAmps = plan ? (plan.mains === 'three' ? plan.inputAmps : plan.inputAmps / plan.modules) : undefined
-  const busAmps = plan ? plan.watts / plan.modules / BUS_VOLTS : undefined
-  const outAmps = plan?.moduleAmps
+function Part({ id, plan, y, h }: { id: string; plan: Plan } & Lane) {
+  const mainsAmps = plan.mains === 'three' ? plan.inputAmps : plan.inputAmps / plan.modules
+  const busAmps = plan.watts / plan.modules / BUS_VOLTS
+  const outAmps = plan.moduleAmps
   const through = `M-1 ${y} H101`
   const pitch = Math.min(h * 0.24, 23)
   const size = Math.min(h * 0.34, 22)
@@ -87,7 +87,7 @@ function Part({ id, plan, y, h }: { id: string; plan: Plan | null } & Lane) {
     )
   }
   if (id === 'pfc') {
-    const rows = plan?.phases === 2 ? [y - pitch, y + pitch] : [y]
+    const rows = plan.phases === 2 ? [y - pitch, y + pitch] : [y]
     return rows.map((at) => (
       <g key={at}>
         <Wire d={`M-1 ${y} H28 V${at} H32`} amps={mainsAmps} side="high" />
@@ -119,17 +119,17 @@ function Part({ id, plan, y, h }: { id: string; plan: Plan | null } & Lane) {
     )
   }
   if (id === 'rectifier') {
-    const rows = plan?.topology === 'flyback' || !plan ? [0] : [-1, 1]
+    const rows = plan.topology === 'flyback' ? [0] : [-1, 1]
     return (
       <>
         <Wire d={through} amps={outAmps} side="low" />
         {rows.map((r, i) =>
-          plan && !plan.diodes ? (
+          !plan.diodes ? (
             <Switch key={r} x={50} y={y + r * size * 0.62} size={size} turn={i === 0 ? 0 : 1} kind="sync" />
           ) : (
             <path
               key={r}
-              className={plan ? 'sa-diode' : 'sa-open'}
+              className="sa-diode"
               d={`M42 ${y + r * 11 - 8} v16 l13 -8 z M57 ${y + r * 11 - 8} v16`}
             />
           ),
@@ -141,25 +141,16 @@ function Part({ id, plan, y, h }: { id: string; plan: Plan | null } & Lane) {
   return (
     <>
       <Wire d={through} amps={busAmps} side="high" />
-      {plan ? (
-        SPOTS[plan.switches].map(([dx, dy, turn]) => (
-          <Switch
-            key={`${dx} ${dy}`}
-            x={50 + dx * size * 0.58}
-            y={y + dy * size * 0.58}
-            size={size}
-            turn={turn}
-            kind="main"
-          />
-        ))
-      ) : (
-        <>
-          <rect className="sa-open" x="35" y={y - 15} width="30" height="30" rx="6" />
-          <text className="sa-ask" x="50" y={y + 7}>
-            ?
-          </text>
-        </>
-      )}
+      {SPOTS[plan.switches].map(([dx, dy, turn]) => (
+        <Switch
+          key={`${dx} ${dy}`}
+          x={50 + dx * size * 0.58}
+          y={y + dy * size * 0.58}
+          size={size}
+          turn={turn}
+          kind="main"
+        />
+      ))}
     </>
   )
 }
@@ -186,7 +177,7 @@ function Band({ id, y, h }: { id: string } & Lane) {
   )
 }
 
-export function BlockArt({ id, plan }: { id: SupplyBlock['id']; plan: Plan | null }) {
+export function BlockArt({ id, plan }: { id: SupplyBlock['id']; plan: Plan }) {
   return (
     <Frame>
       {lanesOf(plan).map((lane, i) => (
@@ -200,14 +191,14 @@ export function BlockArt({ id, plan }: { id: SupplyBlock['id']; plan: Plan | nul
 }
 
 /** With three-phase mains every converter sits between its own line and the shared neutral, so it still gets 220 V. */
-export function MainsArt({ plan }: { plan: Plan | null }) {
+export function MainsArt({ plan }: { plan: Plan }) {
   const lanes = lanesOf(plan)
-  const three = plan?.mains === 'three'
-  const socket = plan?.mains === 'socket10' || plan?.mains === 'socket16'
-  const breakers = three ? lanes.map((l) => l.y) : plan && !socket ? [MIDDLE] : []
-  const box = three ? 130 : socket || !plan ? 30 : 44
-  const amps = plan?.inputAmps
-  const eachAmps = plan ? (three ? plan.inputAmps : plan.inputAmps / lanes.length) : undefined
+  const three = plan.mains === 'three'
+  const socket = plan.mains === 'socket10' || plan.mains === 'socket16'
+  const breakers = three ? lanes.map((l) => l.y) : !socket ? [MIDDLE] : []
+  const box = three ? 130 : socket ? 30 : 44
+  const amps = plan.inputAmps
+  const eachAmps = three ? plan.inputAmps : plan.inputAmps / lanes.length
   const rail = three ? 63 : 67
   const from = (three ? lanes[lanes.length - 1].y : MIDDLE) + NEUTRAL
   return (
@@ -246,40 +237,16 @@ export function MainsArt({ plan }: { plan: Plan | null }) {
   )
 }
 
-export function OutputArt({ plan }: { plan: Plan | null }) {
+export function OutputArt({ plan }: { plan: Plan }) {
   const lanes = lanesOf(plan)
   return (
     <Frame className="sa-end">
       {lanes.length > 1
-        ? lanes.map((l) => <Wire key={l.y} d={`M-1 ${l.y} H36 V${MIDDLE}`} amps={plan?.moduleAmps} side="low" />)
+        ? lanes.map((l) => <Wire key={l.y} d={`M-1 ${l.y} H36 V${MIDDLE}`} amps={plan.moduleAmps} side="low" />)
         : null}
-      <Wire d={`M${lanes.length > 1 ? 36 : -1} ${MIDDLE} H50`} amps={plan?.outputAmps} side="low" />
+      <Wire d={`M${lanes.length > 1 ? 36 : -1} ${MIDDLE} H50`} amps={plan.outputAmps} side="low" />
       <rect className="sa-box sa-box--out" x="46" y={MIDDLE - 20} width="22" height="40" rx="5" />
       <path className="sa-pins" d={`M53 ${MIDDLE - 9} h8 M57 ${MIDDLE - 13} v8 M53 ${MIDDLE + 9} h8`} />
     </Frame>
-  )
-}
-
-/** More waves for more heat, and a fan once the case alone is not enough. */
-export function Heat({ plan }: { plan: Plan }) {
-  const waves = Math.max(1, Math.min(6, Math.round(Math.sqrt(plan.heat / 14))))
-  return (
-    <span className="power-heat">
-      {plan.fan ? '用风扇吹' : '靠外壳散热'}
-      <svg viewBox="0 0 120 28" aria-hidden="true">
-        {plan.fan ? (
-          <g transform="translate(14 14)">
-            <g className="sa-fan">
-              {[0, 120, 240].map((a) => (
-                <path key={a} d="M0 0 C-8 -4 -6 -13 1 -13 C6 -11 5 -4 0 0 Z" transform={`rotate(${a})`} />
-              ))}
-            </g>
-          </g>
-        ) : null}
-        {Array.from({ length: waves }, (_, i) => (
-          <path key={i} className="sa-heat" d="M0 0 q-5 -5 0 -10 t0 -10" transform={`translate(${(plan.fan ? 40 : 8) + i * 14} 24)`} />
-        ))}
-      </svg>
-    </span>
   )
 }
