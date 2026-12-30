@@ -252,7 +252,7 @@
 .cat-count {
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  opacity: 0.7;
+  opacity: 0.9;
   font-variant-numeric: tabular-nums;
 }
 
@@ -293,7 +293,7 @@
 .rail-item.is-active {
   background: var(--bg-subtle);
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-xs), inset 0 0 20px rgba(245, 183, 0, 0.04);
+  box-shadow: var(--shadow-xs), inset 0 0 20px var(--accent-soft);
 }
 
 .rail-item.is-active::before {
@@ -539,7 +539,7 @@
   background: var(--oled-bg);
   border: 1px solid var(--oled-border);
   overflow: hidden;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--oled-shadow);
 }
 
 .oled-header {
@@ -551,7 +551,7 @@
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.06em;
-  color: rgba(244, 245, 247, 0.55);
+  color: var(--oled-muted);
 }
 
 .oled-status {
@@ -607,8 +607,8 @@
 .scope-glass {
   border-radius: 4px;
   overflow: hidden;
-  background: #050a12;
-  border: 1px solid rgba(34, 211, 238, 0.22);
+  background: var(--oled-surface);
+  border: 1px solid var(--oled-border);
 }
 
 .scope-svg {
@@ -630,17 +630,17 @@
 }
 
 .scope-cursor {
-  stroke: rgba(245, 158, 11, 0.65);
+  stroke: var(--scope-ch2);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 
 .scope-cursor--b {
-  stroke: rgba(56, 189, 248, 0.7);
+  stroke: var(--scope-ch1);
 }
 
 .scope-cursor-label {
-  fill: rgba(244, 245, 247, 0.72);
+  fill: var(--oled-muted);
   font-family: var(--font-mono);
   font-size: 11px;
 }
@@ -650,7 +650,7 @@
   flex-wrap: wrap;
   gap: 0.4rem 0.85rem;
   padding: 0.4rem 0.6rem;
-  background: rgba(5, 10, 18, 0.96);
+  background: var(--oled-surface);
   border-top: 1px solid var(--oled-border);
   font-family: var(--font-mono);
   font-size: 0.64rem;
@@ -669,7 +669,6 @@
 }
 
 .scope-ch--meta {
-  color: rgba(244, 245, 247, 0.45);
   margin-left: auto;
 }
 
@@ -787,8 +786,8 @@
   width: 100%;
   background: repeating-linear-gradient(
     -45deg,
-    var(--accent-bar),
-    var(--accent-bar) 10px,
+    var(--warn-stripe-light),
+    var(--warn-stripe-light) 10px,
     var(--warn-stripe-dark) 10px,
     var(--warn-stripe-dark) 20px
   );
@@ -808,7 +807,7 @@
 }
 
 .spec-card--warn .spec-card-head {
-  border-bottom-color: rgba(245, 183, 0, 0.22);
+  border-bottom-color: var(--warn-border);
 }
 
 .spec-card-title-wrap {
@@ -945,7 +944,7 @@
   padding-top: 0.1rem;
 }
 
-/* 05 Wiring Notes (Dark OLED) */
+/* 05 Wiring Notes */
 .wiring-notes {
   display: flex;
   flex-direction: column;
@@ -962,7 +961,7 @@
   border: 1px solid var(--oled-border);
   font-size: 0.84rem;
   line-height: 1.55;
-  color: rgba(244, 245, 247, 0.88);
+  color: var(--oled-text);
 }
 
 .wiring-note-idx {
@@ -1058,7 +1057,7 @@
 .step-btn.is-done .step-text {
   color: var(--ok-ink);
   text-decoration: line-through;
-  text-decoration-color: rgba(74, 222, 128, 0.45);
+  text-decoration-color: var(--ok-border);
 }
 
 /* 07 Metrics Readout Rack */
@@ -1090,7 +1089,7 @@
 .metric-bar {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent-bar), var(--scope-ch1) 55%, rgba(34, 211, 238, 0.08));
+  background: linear-gradient(90deg, var(--accent-bar), var(--scope-ch1) 55%, var(--oled-grid));
 }
 
 /* 08 Cautions & 09 Mistakes */
@@ -1110,7 +1109,7 @@
   padding: 0.65rem 0.75rem;
   border-radius: var(--radius-md);
   background: var(--caution-btn-bg);
-  border: 1px solid rgba(202, 138, 4, 0.3);
+  border: 1px solid var(--warn-border);
   font-size: 0.87rem;
   line-height: 1.55;
   color: var(--warn-ink);
@@ -1123,7 +1122,7 @@
 }
 
 .caution-btn.is-done {
-  opacity: 0.58;
+  opacity: 0.8;
   text-decoration: line-through;
 }
 

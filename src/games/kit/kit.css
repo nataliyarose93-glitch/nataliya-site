@@ -20,13 +20,9 @@
   --g-tint-border: #b9d3fb;
   --g-second: #a84a07;
 
-  margin-bottom: 1.25rem;
-  border: 1px solid var(--g-tint-border);
-  border-radius: 20px;
   background: #ffffff;
   color: var(--g-ink);
   color-scheme: light;
-  overflow: hidden;
 }
 
 .g[data-part='topology'] {
@@ -859,10 +855,6 @@
 }
 
 @media (max-width: 720px) {
-  .g {
-    border-radius: 16px;
-  }
-
   .g-head {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.45rem;

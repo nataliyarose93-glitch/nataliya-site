@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { GameProps } from '../../levels/types'
 import { Dock, Game, Stage, type Round, type RoundProps } from '../kit/Game'
 import { ease, useReducedMotion, useSim } from '../kit/hooks'
 import { Meter } from '../kit/Meter'
@@ -371,6 +372,6 @@ const ROUNDS: Round[] = [
   },
 ]
 
-export default function SmpsGame({ onComplete }: { onComplete?: (result: { stars: number }) => void }) {
+export default function SmpsGame({ onComplete }: GameProps) {
   return <Game id="how-smps-works" title="开关电源怎么工作" part="basics" rounds={ROUNDS} onComplete={onComplete} />
 }

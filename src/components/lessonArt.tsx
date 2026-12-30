@@ -6,11 +6,11 @@ import { StageArt } from './stageArt'
 
 const LINE = 'var(--scope-ch1)'
 const AMBER = 'var(--scope-ch2)'
-const DIM = 'rgba(126,160,196,0.42)'
+const DIM = 'var(--scope-dim)'
 const label = {
   fontFamily: 'var(--font-mono)',
   fontSize: 11,
-  fill: 'rgba(232,238,244,0.72)',
+  fill: 'var(--oled-muted)',
 } as const
 
 const trace = (points: [number, number][]) =>
@@ -43,7 +43,17 @@ const llcGain = samples(80, (u) => {
   return [30 + 260 * u, 150 - 78 * gain]
 })
 
-const saturation = samples(60, (u) => [30 + 260 * u, 88 - 56 * Math.tanh((u - 0.5) * 6)])
+/** The same core without and with an air gap: the gap lowers the slope, not the saturation level. */
+const magnetisation = (slope: number) =>
+  samples(80, (u) => [30 + 260 * u, 88 - 56 * Math.tanh((u - 0.5) * slope)])
+
+/** PFC inductor current over half a mains cycle: a sine with switching ripple on it. */
+const pfcInductorCurrent = trace(
+  Array.from({ length: 41 }, (_, i) => {
+    const sine = Math.sin((i / 40) * Math.PI)
+    return [30 + i * 6.5, 146 - 84 * sine - (i % 2 ? 1 : -1) * 9 * sine]
+  }),
+)
 const heating = samples(60, (u) => [30 + 260 * u, 146 - 82 * (1 - Math.exp(-u * 5))])
 
 const square = (shift: number, top: number, bottom: number) =>
@@ -121,13 +131,41 @@ const ART: Record<string, ReactNode> = {
       <text x="236" y="166" {...label}>频率 →</text>
     </>
   ),
-  magnetics: (
+  'magnetics-basics': (
     <>
       <path d="M30 88 H290 M160 26 V150" stroke={DIM} strokeDasharray="4 4" />
-      <path d={saturation} fill="none" stroke={LINE} strokeWidth="2" />
-      <text x="168" y="34" {...label}>磁密</text>
+      <path d={magnetisation(12)} fill="none" stroke={LINE} strokeWidth="2" />
+      <path d={magnetisation(3.4)} fill="none" stroke={AMBER} strokeWidth="2" />
+      <text x="128" y="34" {...label}>磁密</text>
       <text x="254" y="106" {...label}>电流</text>
-      <text x="246" y="24" {...label} fill={AMBER}>饱和</text>
+      <text x="246" y="24" {...label} fill={LINE}>饱和</text>
+      <text x="222" y="72" {...label} fill={AMBER}>加气隙</text>
+    </>
+  ),
+  'inductor-design': (
+    <>
+      <path d="M30 146 H290" stroke={DIM} strokeWidth="1.4" />
+      <path d="M30 36 H290" stroke={AMBER} strokeWidth="1.4" strokeDasharray="5 4" />
+      <path d={pfcInductorCurrent} fill="none" stroke={LINE} strokeWidth="1.8" strokeLinejoin="round" />
+      <text x="30" y="28" {...label} fill={AMBER}>饱和电流</text>
+      <text x="124" y="128" {...label}>电感电流</text>
+      <text x="206" y="166" {...label}>半个市电周期</text>
+    </>
+  ),
+  'transformer-design': (
+    <>
+      <path d="M60 24 H260 V148 H60 Z M84 48 V124 H236 V48 Z" fill={DIM} fillOpacity="0.28" fillRule="evenodd" stroke={DIM} strokeWidth="1.4" />
+      {[98, 222].map((x) =>
+        [58, 72, 86, 100, 114].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill={LINE} />),
+      )}
+      {[138, 154, 170].map((x) => (
+        <rect key={x} x={x} y="54" width="8" height="64" rx="1" fill={AMBER} />
+      ))}
+      <path d="M118 48 V124 M200 48 V124" stroke="var(--scope-ch3)" strokeWidth="1.8" strokeDasharray="4 3" />
+      <text x="86" y="166" {...label} fill={LINE}>原边</text>
+      <text x="147" y="166" {...label} fill={AMBER}>副边</text>
+      <text x="200" y="166" {...label} fill="var(--scope-ch3)">绝缘</text>
+      <text x="138" y="40" {...label}>磁芯窗口</text>
     </>
   ),
   'control-loop': (

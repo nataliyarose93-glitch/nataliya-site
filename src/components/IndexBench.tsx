@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { lessonCode, partOf, sectionLabel } from '../data/course'
+import { lessonCode, partOf, SECTION_LABELS } from '../data/course'
 import { safetyOf } from '../data/safety'
 import { TESTS, type TestCard } from '../data/tests'
+import { TEST_TONES, type Tone } from '../data/tone'
 import { PHASE_BY_ID, STAGE_SECTION_LABELS, stageCode, type Stage } from '../data/workflow'
 import { href } from '../lib/route'
+import type { Stars } from '../levels/types'
 import type { Kind, LessonHit, StageHit } from '../lib/search'
 import { LessonArt } from './lessonArt'
 import { splitFlow, splitList } from './sectionViews'
@@ -58,6 +60,7 @@ export type RailItem = {
   tag: string
   name: string
   short: string
+  tone?: Tone
   art: ReactNode
 }
 
@@ -71,18 +74,20 @@ export function stageRailItem({ stage, section, text }: StageHit): RailItem {
     tag: section ? STAGE_SECTION_LABELS[section] : (PHASE_BY_ID.get(stage.phase)?.name ?? ''),
     name: stage.name,
     short: text ?? stage.summary,
+    tone: PHASE_BY_ID.get(stage.phase)?.tone,
     art: <StageArt id={stage.id} className="rail-thumb-svg" />,
   }
 }
 
-export function lessonRailItem({ lesson, section, text }: LessonHit, done: boolean): RailItem {
+export function lessonRailItem({ lesson, section, text }: LessonHit, stars?: Stars): RailItem {
   return {
     id: `lesson/${lesson.id}`,
     href: href.lesson(lesson.id, section),
     code: lessonCode(lesson),
-    tag: section ? sectionLabel(lesson, section) : done ? '✓ 已学完' : '',
+    tag: section ? SECTION_LABELS[section] : stars ? '★'.repeat(stars) : '',
     name: lesson.title,
-    short: text ?? lesson.can,
+    short: text ?? lesson.game.mission,
+    tone: partOf(lesson).tone,
     art: <LessonArt lesson={lesson} className="rail-thumb-svg" />,
   }
 }
@@ -95,6 +100,7 @@ export function testRailItem(test: TestCard): RailItem {
     tag: test.tag,
     name: test.name,
     short: test.short,
+    tone: TEST_TONES[test.tag],
     art: <TestArt test={test} className="rail-thumb-svg" />,
   }
 }
@@ -166,6 +172,7 @@ export function DirectoryRail({
                   key={item.id}
                   href={item.href}
                   className={`rail-item${on ? ' is-active' : ''}`}
+                  data-tone={item.tone}
                   aria-current={on ? 'page' : undefined}
                 >
                   <div className="rail-thumb" aria-hidden="true">
@@ -196,7 +203,11 @@ export function DirectoryRail({
 
 export function StageCard({ stage, section, text }: StageHit) {
   return (
-    <a className="gallery-card stage-card" href={href.stage(stage.id, section)}>
+    <a
+      className="gallery-card stage-card"
+      data-tone={PHASE_BY_ID.get(stage.phase)?.tone}
+      href={href.stage(stage.id, section)}
+    >
       <div className="gallery-card-screen" aria-hidden="true">
         <StageArt id={stage.id} className="stage-card-svg" />
       </div>
@@ -238,7 +249,7 @@ export function SafetyTag({ testId }: { testId: string }) {
 
 function LessonCard({ lesson, section, text }: LessonHit) {
   return (
-    <a className="gallery-card" href={href.lesson(lesson.id, section)}>
+    <a className="gallery-card" data-tone={partOf(lesson).tone} href={href.lesson(lesson.id, section)}>
       <div className="gallery-card-screen" aria-hidden="true">
         <LessonArt lesson={lesson} className="gallery-card-svg" />
       </div>
@@ -249,8 +260,8 @@ function LessonCard({ lesson, section, text }: LessonHit) {
         </div>
         <h3 className="gallery-card-name">{lesson.title}</h3>
         <p className="gallery-card-short">
-          {section ? <span className="hit-where">{sectionLabel(lesson, section)}</span> : '学完你能'}
-          {text ?? lesson.can}
+          {section ? <span className="hit-where">{SECTION_LABELS[section]}</span> : null}
+          {text ?? lesson.game.mission}
         </p>
       </div>
     </a>
@@ -259,7 +270,11 @@ function LessonCard({ lesson, section, text }: LessonHit) {
 
 function TestCardLink({ test, active }: { test: TestCard; active?: boolean }) {
   return (
-    <a className={`gallery-card${active ? ' is-active' : ''}`} href={href.test(test.id)}>
+    <a
+      className={`gallery-card${active ? ' is-active' : ''}`}
+      data-tone={TEST_TONES[test.tag]}
+      href={href.test(test.id)}
+    >
       <div className="gallery-card-screen" aria-hidden="true">
         <TestArt test={test} className="gallery-card-svg" />
       </div>
@@ -350,7 +365,7 @@ export function OverviewGallery({
         </div>
       )}
 
-      <ResultBlock title="相关课程" count={lessonHits.length}>
+      <ResultBlock title="相关关卡" count={lessonHits.length}>
         {lessonHits.map((hit) => (
           <LessonCard key={hit.lesson.id} {...hit} />
         ))}
@@ -380,7 +395,7 @@ export function SearchResults({
 }) {
   const blocks: Record<Kind, { title: string; cards: ReactNode[] }> = {
     lesson: {
-      title: '课程',
+      title: '关卡',
       cards: lessons.map((hit) => <LessonCard key={hit.lesson.id} {...hit} />),
     },
     stage: {
@@ -402,7 +417,7 @@ export function SearchResults({
             “{query.trim()}”
           </h1>
           <p className="gallery-desc" aria-live="polite">
-            找到 {lessons.length} 节课、{stages.length} 个阶段、{tests.length} 项测试。按 Enter
+            找到 {lessons.length} 个关卡、{stages.length} 个阶段、{tests.length} 项测试。按 Enter
             打开第一条，按 Esc 清除搜索。
           </p>
         </div>

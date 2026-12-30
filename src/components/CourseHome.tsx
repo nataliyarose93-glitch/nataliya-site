@@ -1,99 +1,79 @@
-import {
-  COURSE,
-  MAIN_LESSONS,
-  OPTIONAL_LESSONS,
-  lessonCode,
-  type Lesson,
-} from '../data/course'
+import { BADGES } from '../data/badges'
+import { COURSE, lessonCode, MAIN_LESSONS, OPTIONAL_LESSONS, type Lesson } from '../data/course'
 import { EXAMPLE } from '../data/example'
-import { STAGE_BY_ID } from '../data/workflow'
-import { useDoneLessons } from '../lib/progress'
+import { hasGame } from '../levels'
+import type { Stars } from '../levels/types'
+import { useProgress } from '../lib/progress'
 import { href } from '../lib/route'
 import { LessonArt } from './lessonArt'
+import { Difficulty, NewParams, StarRow } from './LevelMarks'
+import { SupplyMap } from './SupplyMap'
 
-function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
+function LevelCard({
+  lesson,
+  stars,
+  read,
+  suggested,
+}: {
+  lesson: Lesson
+  stars?: Stars
+  read: boolean
+  suggested: boolean
+}) {
   return (
     <li>
-      <a className={`lesson-row${done ? ' is-done' : ''}`} href={href.lesson(lesson.id)}>
-        <span className="lesson-row-no">{lessonCode(lesson)}</span>
-        <span className="rail-thumb" aria-hidden="true">
-          <LessonArt lesson={lesson} className="rail-thumb-svg" />
+      <a
+        className={`level-node${stars ? ' is-passed' : ''}${suggested ? ' is-next' : ''}`}
+        href={href.lesson(lesson.id)}
+      >
+        <span className="level-node-top">
+          <b>{lessonCode(lesson)}</b>
+          {suggested ? <em className="next-tag">建议先玩</em> : null}
+          {lesson.hazard ? <em className="hazard-tag">高压</em> : null}
         </span>
-        <span className="lesson-row-text">
-          <strong>
-            {lesson.title}
-            {lesson.hazard ? <em className="hazard-tag">高压</em> : null}
-          </strong>
-          <span>学完你能{lesson.can}</span>
+        <span className="level-node-art" aria-hidden="true">
+          <LessonArt lesson={lesson} className="level-node-svg" />
         </span>
-        {lesson.stages[0] ? (
-          <span className="lesson-row-stage">
-            {STAGE_BY_ID.get(lesson.stages[0])?.name}
-          </span>
-        ) : null}
-        <span className="lesson-row-state">{done ? '✓ 已学完' : '打开 →'}</span>
+        <strong>{lesson.title}</strong>
+        <NewParams lesson={lesson} />
+        <span className="level-node-foot">
+          <Difficulty lesson={lesson} />
+          {hasGame(lesson.id) ? (
+            <StarRow stars={stars ?? 0} />
+          ) : (
+            <span className="level-state">{read ? '以前读过' : '制作中'}</span>
+          )}
+        </span>
       </a>
     </li>
   )
 }
 
-function ProgressPanel({ done }: { done: ReadonlySet<string> }) {
-  const finished = MAIN_LESSONS.filter((l) => done.has(l.id)).length
-  return (
-    <div className="oled-monitor">
-      <div className="oled-header">
-        <span>学习进度</span>
-        <span className="oled-status">
-          {finished} / {MAIN_LESSONS.length}
-        </span>
-      </div>
-      <div className="course-panel">
-        {COURSE.map((part) => (
-          <div key={part.id} className="course-panel-row">
-            <p>
-              <strong>{part.name}</strong>
-              <span>
-                {part.lessons.length} 课{part.optional ? ' · 选学' : ''}
-              </span>
-            </p>
-            <div className="course-cells" aria-hidden="true">
-              {part.lessons.map((l) => (
-                <i key={l.id} className={done.has(l.id) ? 'is-done' : undefined} />
-              ))}
-            </div>
-          </div>
-        ))}
-        <p className="fine-print">进度只保存在本机浏览器中。</p>
-      </div>
-    </div>
-  )
-}
-
 export function CourseHome() {
-  const done = useDoneLessons()
-  const next = MAIN_LESSONS.find((l) => !done.has(l.id)) ?? MAIN_LESSONS[0]
-  const started = MAIN_LESSONS.some((l) => done.has(l.id))
+  const { stars, read } = useProgress()
+  const open = MAIN_LESSONS.filter((l) => !stars.has(l.id))
+  const next = open.find((l) => hasGame(l.id)) ?? open[0] ?? MAIN_LESSONS[0]
+  const passed = MAIN_LESSONS.length - open.length
+  const total = MAIN_LESSONS.reduce((sum, l) => sum + (stars.get(l.id) ?? 0), 0)
 
   return (
     <main className="gallery-wrap flow-home">
-      <header className="sheet-hero flow-hero">
-        <div className="flow-hero-copy">
-          <p className="gallery-kicker">大功率开关电源设计教程</p>
+      <header className="sheet-hero quest-hero">
+        <div>
+          <p className="gallery-kicker">大功率开关电源闯关</p>
           <h1 className="flow-title" data-page-title tabIndex={-1}>
-            学会设计一台
-            <br />
-            {EXAMPLE.name}
+            一关一关，造出一台 {EXAMPLE.name}
           </h1>
           <p className="sheet-subtitle">
-            从电容和开关管讲起，推到 PFC 和全桥 LLC，再走完选型、版图和验证。不用做实物，靠仿真、计算和读波形来学。懂欧姆定律就能开始。
+            从只转一个旋钮开始，每关多学一点，最后让整台电源通过验收。不用买器件，也不用接线。
           </p>
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.lesson(next.id)}>
-              {started ? `继续：${lessonCode(next)} ${next.title}` : `从${lessonCode(next)}开始`} →
+              {passed > 0 ? '继续' : '开始'}：{lessonCode(next)} {next.title} →
             </a>
             {OPTIONAL_LESSONS[0] ? (
               <a className="btn-outline" href={href.lesson(OPTIONAL_LESSONS[0].id)}>
-                零基础？先补一课
+                零基础？先热身
               </a>
             ) : null}
             <a className="btn-outline" href={href.workflow}>
@@ -101,39 +81,68 @@ export function CourseHome() {
             </a>
           </div>
         </div>
-        <ProgressPanel done={done} />
+        <div className="quest-score">
+          <p className="quest-totals">
+            <span>
+              <strong>
+                {passed}
+                <small> / {MAIN_LESSONS.length}</small>
+              </strong>
+              过关
+            </span>
+            <span>
+              <strong>
+                {total}
+                <small> / {MAIN_LESSONS.length * 3}</small>
+              </strong>
+              星星
+            </span>
+          </p>
+          <ul className="badges" aria-label="徽章">
+            {BADGES.map((badge) => {
+              const earned = badge.earned(stars)
+              return (
+                <li key={badge.id} className={earned ? 'is-earned' : undefined}>
+                  <i aria-hidden="true">{earned ? '★' : ''}</i>
+                  <span>
+                    <strong>{badge.name}</strong>
+                    {earned ? '已获得' : badge.how}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="fine-print">进度只保存在本机浏览器中。</p>
+        </div>
+        <SupplyMap stars={stars} />
       </header>
 
       <section id="section-course" className="card-anchor flow-board" aria-labelledby="course-title">
         <div className="course-head">
           <h2 id="course-title" className="result-title">
-            课程目录 <span>主线 {MAIN_LESSONS.length} 课</span>
+            关卡地图 <span>主线 {MAIN_LESSONS.length} 关</span>
           </h2>
           <p>
-            第一次来，先看<a className="text-link" href={href.start}>开始前</a>。遇到不懂的词，查
-            <a className="text-link" href={href.glossary()}>术语表</a>。
+            每一关都开着，可以跳着玩。第一次来，先看<a className="text-link" href={href.start}>开始前</a>
+            。不懂的词，查<a className="text-link" href={href.glossary()}>术语表</a>。
           </p>
         </div>
-        <p className="example-strip">
-          <strong>贯穿全课的示例设计</strong>
-          <span>
-            {EXAMPLE.input}输入，{EXAMPLE.topology}，隔离 {EXAMPLE.outputVolts} 输出，{EXAMPLE.power}
-            。其余参数待定。
-          </span>
-          <a className="text-link" href={href.start}>
-            看参数和安全提醒
-          </a>
-        </p>
         {COURSE.map((part) => (
-          <section key={part.id} className="course-part" aria-label={part.name}>
+          <section key={part.id} className="course-part" data-tone={part.tone} aria-label={part.name}>
             <header className="phase-head">
-              <span className="phase-idx">{part.optional ? '选学' : `${part.lessons.length} 课`}</span>
+              <span className="phase-idx">{part.optional ? '选学' : `${part.lessons.length} 关`}</span>
               <strong>{part.name}</strong>
               <span className="phase-note">{part.note}</span>
             </header>
-            <ol className="lesson-list">
+            <ol className="level-map">
               {part.lessons.map((lesson) => (
-                <LessonRow key={lesson.id} lesson={lesson} done={done.has(lesson.id)} />
+                <LevelCard
+                  key={lesson.id}
+                  lesson={lesson}
+                  stars={stars.get(lesson.id)}
+                  read={read.has(lesson.id)}
+                  suggested={lesson === next}
+                />
               ))}
             </ol>
           </section>

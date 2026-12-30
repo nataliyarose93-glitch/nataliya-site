@@ -1,49 +1,59 @@
 import { EXAMPLE } from './example'
+import { PARAMS, type ParamId } from './params'
 import type { HazardLevel } from './safety'
+import type { BlockId } from './supply'
+import type { Tone } from './tone'
 import type { StageId } from './workflow'
 
-export type LessonSectionKey = 'figure' | 'key' | 'example' | 'do' | 'exercise' | 'mistakes'
+export type LessonSectionKey = 'game' | 'found' | 'do' | 'example' | 'mistakes'
 
-export const LESSON_SECTION_LABELS: Record<LessonSectionKey, string> = {
-  figure: '互动图',
-  key: '重点',
-  example: '公式算例',
-  do: '仿真与计算',
-  exercise: '练习',
+export const SECTION_LABELS: Record<LessonSectionKey, string> = {
+  game: '小游戏',
+  found: '你刚才发现了',
+  do: '动手做',
+  example: '公式与算例',
   mistakes: '常见错误',
 }
 
-export const LESSON_SECTION_ORDER = Object.keys(LESSON_SECTION_LABELS) as LessonSectionKey[]
-
-export type LessonVideoSource = {
-  src: string
-  poster: string
-  /** WebVTT, Chinese. */
-  captions: string
+/**
+ * One idea per level. Round one has a single control, and each later round adds one more. A parameter
+ * is taught in one level and only used after that; the check at the end of this file enforces it.
+ */
+export type GameIdea = {
+  mission: string
+  /** Parameters met here for the first time. */
+  teaches: ParamId[]
+  /** `effect` replaces the general one in `params.ts` where the parameter acts differently here. */
+  rounds: { param: ParamId; task: string; effect?: string }[]
+  /** What counts as winning. */
+  win: string
+  /** What goes wrong. Never let it suggest that a real mistake at 400 V is harmless. */
+  fail: string
 }
 
 export type Lesson = {
   id: string
   title: string
-  /** Completes the sentence 学完你能…… */
-  can: string
   /** The stage this lesson belongs to comes first. */
   stages: StageId[]
   /** Bench tests that check what this lesson covers. */
   tests?: string[]
+  /** Lessons whose results this one builds on or must meet. */
+  needs?: string[]
   /** Set on every lesson about the primary side, the bus or bench tests. */
   hazard?: HazardLevel
-  /** Main lessons need no hardware. Only a lesson that does names its `do` section 动手做. */
-  handsOn?: boolean
-  video?: LessonVideoSource
-  /** One line per section, shown as a plan until the section is written. */
-  outline: Record<LessonSectionKey, string>
+  /** The part of the example supply this level lights up. Every main level has one. */
+  block?: BlockId
+  game: GameIdea
+  /** One line per section, shown as a plan until the section is written in `src/levels`. */
+  outline: Record<'found' | 'example' | 'mistakes', string>
 }
 
 export type CoursePart = {
   id: string
   name: string
   note: string
+  tone: Tone
   /** Optional parts sit outside the numbering and the progress count. */
   optional?: boolean
   /** Background parts are linked to stages, but stage pages do not list them back. */
@@ -62,7 +72,8 @@ export const MOVED_LESSONS: Record<string, string> = {
   'isolated-topologies': 'bridge',
   'input-rectifier': 'bus-output-caps',
   'output-rectifier': 'bus-output-caps',
-  'flyback-transformer': 'magnetics',
+  magnetics: 'magnetics-basics',
+  'flyback-transformer': 'transformer-design',
   'feedback-loop': 'control-loop',
   soldering: 'bring-up',
   'first-power-up': 'bring-up',
@@ -73,63 +84,89 @@ export const COURSE: CoursePart[] = [
   {
     id: 'foundation',
     name: '基础篇',
-    note: '先弄懂四件事，全程不接市电',
+    note: '一关只学一个参数，全程不接市电',
+    tone: 'blue',
     background: true,
     lessons: [
       {
         id: 'how-smps-works',
         title: '开关电源怎么工作',
-        can: '说清开关电源和线性电源差在哪里',
         stages: ['circuit-design'],
+        block: 'spec',
+        game: {
+          mission: '只转一个旋钮，让输出稳在目标上',
+          teaches: ['duty'],
+          rounds: [
+            { param: 'duty', task: '输入电压一直在变，把输出拉回目标线' },
+          ],
+          win: '输出留在目标范围内，发热也比旁边的线性电源少得多',
+          fail: '接通太久，输出冲过上限，负载报警；太短，输出掉下去',
+        },
         outline: {
-          figure: '拖动输入电压，比较两种电源的发热',
-          key: '线性电源把多余的电压变成热，开关电源快速开关，一份一份地搬运能量',
-          example: `同样输出 ${EXAMPLE.power}，效率差一个百分点，发热差多少`,
-          do: '用仿真对比两种电源的发热',
-          exercise: '什么场合仍然适合用线性电源',
+          found: '开关电源不把多余的电压变成热，只调接通时间的长短',
+          example: '由输入和输出电压，算占空比（理想降压电路，电感电流连续）',
           mistakes: '以为开关电源没有损耗',
         },
       },
       {
         id: 'capacitor',
         title: '电容',
-        can: '算出电容上的纹波，并选对电容',
         stages: ['circuit-design'],
+        block: 'bus',
+        game: {
+          mission: '换一颗电容，把晃动的电压稳下来',
+          teaches: ['capacitance'],
+          rounds: [
+            { param: 'capacitance', task: '让电压的起伏低于上限，电容又不能太占地方' },
+          ],
+          win: '纹波低于上限，体积也不超',
+          fail: '电容太小，电压一掉，设备就重启；太大，装不进去',
+        },
         outline: {
-          figure: '拖动容量、ESR 和开关频率，看纹波怎么变',
-          key: '电压不能突变，变多快由电流和容量决定',
+          found: '电压不能突变，变多快由电流和容量决定',
           example: '用 i = C·dv/dt，算电容在一个周期里掉多少电压',
-          do: '在仿真里改 ESR，看纹波的形状怎么变',
-          exercise: '给定纹波上限，反推电容的 ESR',
           mistakes: '按标称容量算陶瓷电容',
         },
       },
       {
         id: 'inductor',
         title: '电感与续流',
-        can: '算出电感电流的起伏和峰值，说清续流是怎么回事',
         stages: ['circuit-design', 'component-selection'],
+        block: 'pfc',
+        game: {
+          mission: '换一只电感，把电流的尖峰削平',
+          teaches: ['inductance'],
+          rounds: [
+            { param: 'inductance', task: '让电流留在绿色区间里' },
+          ],
+          win: '电流起伏在范围内，峰值不碰红线',
+          fail: '电感太小，电流冲过红线；太大，体积超标，电流也跟不上变化',
+        },
         outline: {
-          figure: '拖动电感量和输入电压，看电流三角波怎么变',
-          key: '电流不能突变，断开时一定要给它留一条路',
+          found: '电流不能突变，断开时一定要给它留一条路',
           example: '用 V = L·di/dt，算电感电流的起伏和峰值',
-          do: '在仿真里断开电感，看没有续流时电压冲到多高',
-          exercise: '电感量减半，峰值电流怎么变',
-          mistakes: '只看平均电流，忘了核对饱和电流',
+          mistakes: '只看平均电流，忘了峰值更高',
         },
       },
       {
         id: 'mosfet-pwm',
         title: '功率开关管与 PWM',
-        can: '说出 MOSFET、IGBT、SiC 和 GaN 各适合什么场合',
         stages: ['component-selection'],
+        block: 'bridge',
+        game: {
+          mission: '让开关快起来，但别把管子烤坏',
+          teaches: ['frequency'],
+          rounds: [
+            { param: 'frequency', task: '电感不变，找到起伏和发热都能接受的频率' },
+            { param: 'inductance', task: '换一只更小的电感，再找一次' },
+          ],
+          win: '电流起伏达标，管子的发热也不超',
+          fail: '频率一味往上推，开关损耗跟着涨，管子过热',
+        },
         outline: {
-          figure: '切换四种管子，比较导通损耗和开关损耗',
-          key: '电压、电流和开关频率，决定用哪一种管子',
+          found: '频率越高，电感可以越小，开关损耗却越大',
           example: '分别算导通损耗和开关损耗，看谁更大',
-          do: '读一张开关波形，找出损耗发生在哪一段',
-          exercise: '频率翻倍，哪一部分损耗会跟着翻倍',
-          mistakes: '把常温下的导通电阻，当成发热以后的数值',
+          mistakes: '以为频率越高越好，忘了开关损耗也跟着涨',
         },
       },
     ],
@@ -138,95 +175,154 @@ export const COURSE: CoursePart[] = [
     id: 'topologies',
     name: '拓扑篇',
     note: '从 Buck 和 Boost 出发，推到 PFC 和全桥 LLC',
+    tone: 'teal',
     background: true,
     lessons: [
       {
         id: 'buck',
         title: 'Buck 与 Boost',
-        can: '由输入和输出算出占空比，并说清能量怎么走',
         stages: ['circuit-design'],
+        block: 'pfc',
+        game: {
+          mission: '先降压，再升压，都要追上目标',
+          teaches: ['connection'],
+          rounds: [
+            { param: 'duty', task: '用 Buck 把电压降到目标' },
+            { param: 'connection', task: '改接成 Boost，再把电压升上去' },
+          ],
+          win: '两种接法都稳在目标范围内',
+          fail: 'Boost 的占空比推得太高，输出电压一路冲上去',
+        },
         outline: {
-          figure: '拖动占空比，看两种电路的输出电压',
-          key: 'Buck 降压，Boost 升压。PFC 常常就是从 Boost 变来的',
+          found: 'Buck 降压，Boost 升压。PFC 常常就是从 Boost 变来的',
           example: '用伏秒平衡推出两种电路的占空比公式',
-          do: '在仿真里调占空比，核对手算',
-          exercise: '负载变轻以后，占空比公式什么时候不再成立',
           mistakes: 'Boost 空载又没有反馈，输出电压会一直升高',
         },
       },
       {
         id: 'pfc',
         title: 'PFC 功率因数校正',
-        can: '说清 PFC 怎样让输入电流跟着输入电压走',
         stages: ['circuit-design'],
         hazard: 'theory',
+        block: 'pfc',
+        game: {
+          mission: '让输入电流长成和电压一样的形状',
+          teaches: ['currentRef'],
+          rounds: [
+            {
+              param: 'duty',
+              task: '一段一段地调，把电流拉成正弦波',
+              effect: '每一小段接通多久，决定这一段电流有多高',
+            },
+            { param: 'currentRef', task: '负载变了，再调电流大小，把母线拉回来' },
+          ],
+          win: `功率因数达标，母线稳在${EXAMPLE.bus}`,
+          fail: '电流全挤在电压峰值附近，变成又高又窄的尖峰',
+        },
         outline: {
-          figure: '打开和关掉 PFC，比较输入电流的波形',
-          key: `让输入电流变成和电压同步的正弦波，同时把母线升到${EXAMPLE.bus}`,
+          found: `让输入电流变成和电压同步的正弦波，同时把母线升到${EXAMPLE.bus}`,
           example: '由输出功率、效率和功率因数，算最大输入电流',
-          do: '读一张输入电流波形，判断有没有 PFC',
-          exercise: '母线电压为什么要高于输入电压的峰值',
           mistakes: '只核对额定输入，忘了输入电压最低时电流最大',
+        },
+      },
+      {
+        id: 'flyback',
+        title: '反激：辅助电源',
+        stages: ['circuit-design'],
+        hazard: 'theory',
+        block: 'aux',
+        game: {
+          mission: '先存能，再放能，给控制电路供上电',
+          teaches: ['turnsRatio'],
+          rounds: [
+            {
+              param: 'duty',
+              task: '调接通时间，存够一次要用的能量',
+              effect: '接通得越久，存进去的能量越多',
+            },
+            { param: 'turnsRatio', task: '换一个匝比，让输出电压落在范围内' },
+          ],
+          win: '辅助电压在范围内，启动时也不掉下去',
+          fail: '接通太久，电流峰值冲过红线',
+        },
+        outline: {
+          found: '反激变压器其实是带几组线圈的电感：先存能，再放能',
+          example: '把控制和驱动的用电加起来，定出辅助电源的功率',
+          mistakes: '漏算启动瞬间的用电',
         },
       },
       {
         id: 'bridge',
         title: '桥式隔离变换',
-        can: '说清半桥和全桥怎样通过变压器传递能量',
         stages: ['circuit-design'],
         hazard: 'theory',
+        block: 'bridge',
+        game: {
+          mission: '指挥四只管子，把能量送过变压器',
+          teaches: ['deadTime'],
+          rounds: [
+            { param: 'turnsRatio', task: '选好匝比，让副边电压够用' },
+            { param: 'deadTime', task: '调上下管之间的空档，不让它们同时导通' },
+          ],
+          win: '副边电压达标，全程没有直通',
+          fail: '空档太短，上下管同时导通，母线被短路',
+        },
         outline: {
-          figure: '切换半桥和全桥，看变压器上的电压',
-          key: '上下两只管子轮流导通，中间必须留一段死区',
+          found: '上下两只管子轮流导通，中间必须留一段死区',
           example: '由母线电压和匝比，算副边电压',
-          do: '在仿真里改死区，看上下管会不会直通',
-          exercise: '同样的功率换成半桥，原边电流变成几倍',
           mistakes: '没有处理变压器的偏磁，磁芯慢慢走向饱和',
         },
       },
       {
         id: 'llc',
         title: '软开关与 LLC',
-        can: '说清零电压开通，并看懂 LLC 的增益曲线',
         stages: ['circuit-design'],
         hazard: 'theory',
+        block: 'bridge',
+        game: {
+          mission: `负载一直在变，把输出稳在 ${EXAMPLE.outputVolts}`,
+          teaches: ['resonantCap'],
+          rounds: [
+            {
+              param: 'frequency',
+              task: '跟着负载调频率，把输出拉回来',
+              effect: '频率往下降，输出往上走，但不能降过头',
+            },
+            { param: 'resonantCap', task: '换谐振电容，让频率不用跑太远' },
+          ],
+          win: '输出留在范围内，全程保持零电压开通',
+          fail: '频率降得太低，掉进容性区，丢掉零电压开通',
+        },
         outline: {
-          figure: '拖动开关频率和负载，看增益怎么变',
-          key: '管子两端的电压先降到零，再开通，开通损耗就很小',
+          found: '管子两端的电压先降到零，再开通，开通损耗就很小',
           example: '由谐振电感和谐振电容，算谐振频率',
-          do: '在仿真里改频率，看软开关什么时候丢失',
-          exercise: '输出电压偏低时，频率该往哪边调',
           mistakes: '频率调得太低，进入容性区，丢掉零电压开通',
         },
       },
       {
         id: 'phase-shift',
         title: '移相全桥',
-        can: '说清移相怎样调节输出，并和 LLC 比较',
         stages: ['circuit-design'],
         hazard: 'theory',
-        outline: {
-          figure: '拖动移相角，看变压器电压的宽度怎么变',
-          key: '每个桥臂的占空比不变，靠两个桥臂错开的时间来调输出',
-          example: '由移相角算有效占空比',
-          do: '读一张波形，找出占空比丢失的那一段',
-          exercise: '输出电压范围很宽时，选 LLC 还是移相全桥',
-          mistakes: '没发现轻载时，滞后桥臂会丢掉软开关',
+        block: 'bridge',
+        game: {
+          mission: '频率不变，只靠错开两个桥臂来稳住输出',
+          teaches: ['phaseShift'],
+          rounds: [
+            { param: 'phaseShift', task: '错开多少，决定输出多高' },
+            {
+              param: 'deadTime',
+              task: '负载变轻，再调死区，留住软开关',
+              effect: '轻载时，管子两端的电压要多等一会儿才降到零',
+            },
+          ],
+          win: '输出稳定，两个桥臂都保持软开关',
+          fail: '负载太轻，滞后桥臂的能量不够，先丢掉软开关',
         },
-      },
-      {
-        id: 'flyback',
-        title: '反激：辅助电源',
-        can: '说清反激怎样给控制和驱动电路供电',
-        stages: ['circuit-design'],
-        hazard: 'theory',
         outline: {
-          figure: '切换开关状态，看能量怎么进变压器、怎么出来',
-          key: '反激变压器其实是带几组线圈的电感：先存能，再放能',
-          example: '把控制和驱动的用电加起来，定出辅助电源的功率',
-          do: '在仿真里看原边和副边的电流怎么交替',
-          exercise: '辅助电源掉电时，功率管应该是什么状态',
-          mistakes: '漏算启动瞬间的用电',
+          found: '每个桥臂的占空比不变，靠两个桥臂错开的时间来调输出',
+          example: '由移相角算有效占空比',
+          mistakes: '没发现轻载时，滞后桥臂会丢掉软开关',
         },
       },
     ],
@@ -234,173 +330,350 @@ export const COURSE: CoursePart[] = [
   {
     id: 'design',
     name: '设计篇',
-    note: `按设计顺序，算完整台 ${EXAMPLE.name}`,
+    note: '参数开始互相牵制，要学会取舍',
+    tone: 'violet',
     lessons: [
       {
         id: 'spec',
         title: '规格与系统架构',
-        can: `把“想要一台 ${EXAMPLE.power} 电源”写成数字，并画出系统框图`,
         stages: ['requirements'],
+        block: 'spec',
+        game: {
+          mission: `客户只说想要一台 ${EXAMPLE.power} 电源，把指标定得做得出来`,
+          teaches: ['efficiencyTarget', 'inputVoltage'],
+          rounds: [
+            { param: 'efficiencyTarget', task: '定效率目标，看发热和成本怎么变' },
+            { param: 'inputVoltage', task: '再定最低输入电压，看输入电流涨到多少' },
+          ],
+          win: '指标都有数值和条件，发热、电流和成本也都没超',
+          fail: '为了讨好客户，每一项都定到最高，成本和电流一起超标',
+        },
         outline: {
-          figure: '改动效率，看输入功率和总损耗怎么变',
-          key: '先分清 PFC、LLC 和辅助电源各管什么，再给每一级定指标',
+          found: '先分清 PFC、LLC 和辅助电源各管什么，再给每一级定指标',
           example: '由两级的效率，算整机效率和总损耗',
-          do: '填一页规格表，没定的先写待定',
-          exercise: '找出一份规格里互相矛盾的两条',
           mistakes: '只写标称值，不写范围和条件',
+        },
+      },
+      {
+        id: 'safety-spacing',
+        title: '安规与隔离距离',
+        stages: ['requirements', 'pcb-layout'],
+        tests: ['hipot'],
+        hazard: 'theory',
+        block: 'transformer',
+        game: {
+          mission: '在板上划一条绝缘边界，两侧留够距离',
+          teaches: ['isolation', 'slot'],
+          rounds: [
+            { param: 'isolation', task: '移动零件，让两侧离得够远' },
+            { param: 'slot', task: '地方不够了，就在中间开一条槽' },
+          ],
+          win: '最短的电气间隙和爬电距离都达标，板子也没有变大',
+          fail: '一根走线悄悄靠近边界，整块板都不合格',
+        },
+        outline: {
+          found: '电气间隙走空气，爬电距离沿表面，两个都要够',
+          example: '按工作电压、污染等级和材料，从标准表格里查爬电距离',
+          mistakes: '变压器和光耦够远，板上的走线却靠得太近',
         },
       },
       {
         id: 'power-stage',
         title: '功率级参数计算',
-        can: '定下 PFC 电感量、变压器匝比和谐振参数',
         stages: ['circuit-design'],
         hazard: 'theory',
+        block: 'bridge',
+        game: {
+          mission: '母线掉到最低时，输出也不能跟着掉',
+          teaches: ['magnetizing'],
+          rounds: [
+            { param: 'turnsRatio', task: '先定匝比，让平时的增益刚好' },
+            { param: 'magnetizing', task: '再调励磁电感，换来更多增益' },
+            { param: 'resonantCap', task: '最后调谐振电容，把频率范围收回来' },
+          ],
+          win: '母线最低、负载最大时增益够用，环流也不太大',
+          fail: '只照顾额定点，母线一跌，输出就跟着掉',
+        },
         outline: {
-          figure: '拖动谐振参数，看增益曲线够不够用',
-          key: '先有这些参数，才知道每颗器件要承受多大的电压和电流',
+          found: '先有这些参数，才知道每颗器件要承受多大的电压和电流',
           example: '由母线电压和输出电压，估算变压器匝比',
-          do: '把各处的电压和电流，填进一张应力表',
-          exercise: '母线电压跌到最低时，增益要做到多大',
           mistakes: '只算额定点，没算母线最低、负载最大的情况',
         },
       },
       {
         id: 'power-devices',
         title: '功率器件选型',
-        can: '按电压、电流和损耗，选出合适的功率管',
         stages: ['component-selection'],
         tests: ['double-pulse'],
         hazard: 'theory',
+        block: 'bridge',
+        game: {
+          mission: '预算有限，挑出又凉又撑得住的功率管',
+          teaches: ['onResistance', 'deviceType'],
+          rounds: [
+            { param: 'onResistance', task: '选导通电阻，压低导通发热' },
+            { param: 'frequency', task: '频率提高了，再把开关发热算进来' },
+            { param: 'deviceType', task: '换一种材料，看能不能两头都省' },
+          ],
+          win: '耐压余量够，总损耗和成本都达标',
+          fail: '只挑导通电阻最小的，开关损耗反而更大',
+        },
         outline: {
-          figure: '拖动电流和频率，比较硅、SiC 和 GaN 的损耗',
-          key: '先看耐压余量，再看损耗和结温',
+          found: '先看耐压余量，再看导通损耗和开关损耗谁更大',
           example: '算一只功率管的导通损耗和开关损耗',
-          do: '从公开的数据手册里抄出关键参数，填一张对比表',
-          exercise: '在两颗管子里选一颗，并说明理由',
           mistakes: '只看手册首页的额定电流',
         },
       },
       {
         id: 'gate-drive-design',
         title: '栅极驱动与隔离',
-        can: '定下驱动电压、栅极电阻和隔离方式',
         stages: ['circuit-design', 'schematic'],
         tests: ['gate-drive'],
         hazard: 'theory',
+        block: 'drive',
+        game: {
+          mission: '让管子开得快、关得牢，还不误开通',
+          teaches: ['gateResistor', 'gateNegative'],
+          rounds: [
+            { param: 'gateResistor', task: '调开关速度，平衡损耗和尖峰' },
+            { param: 'deadTime', task: '速度变了，死区也要跟着改' },
+            { param: 'gateNegative', task: '关断时再压低一点，挡住干扰' },
+          ],
+          win: '开关损耗达标，尖峰不超，也没有误开通',
+          fail: '对面的管子开得太快，把本该关着的这只顶开，上下管直通',
+        },
         outline: {
-          figure: '拖动栅极电阻，看开关速度和尖峰怎么变',
-          key: '要开得快、关得牢，还要挡住对面那只管子带来的干扰',
+          found: '要开得快、关得牢，还要挡住对面那只管子带来的干扰',
           example: '由栅极电荷，算驱动电流和驱动功率',
-          do: '读一张驱动波形，找出米勒平台',
-          exercise: '关断时栅极电压被抬高，可以改哪里',
           mistakes: '只看隔离耐压，没核对抗共模瞬变的能力',
         },
       },
       {
-        id: 'magnetics',
-        title: '磁性元件',
-        can: '定下 PFC 电感和 LLC 变压器的磁芯、匝数和气隙',
-        stages: ['component-selection', 'circuit-design'],
-        tests: ['current-ripple'],
-        hazard: 'theory',
+        id: 'magnetics-basics',
+        title: '磁性元件基础',
+        stages: ['component-selection'],
+        block: 'transformer',
+        game: {
+          mission: '让磁芯多存一点能量，又不饱和',
+          teaches: ['turns', 'airGap'],
+          rounds: [
+            { param: 'turns', task: '加匝数，看电感量和饱和点怎么变' },
+            { param: 'airGap', task: '磁芯开一条缝，再试一次' },
+          ],
+          win: '存下目标能量，磁芯没有饱和',
+          fail: '越过拐点，电感量骤降，电流猛冲',
+        },
         outline: {
-          figure: '拖动匝数，看磁密、铜损和铁损怎么变',
-          key: '饱和、铜损、铁损和绝缘，四件事都要核对',
-          example: '由伏秒和匝数，算最大磁密',
-          do: '查一份公开的磁芯手册，算一次铁损',
-          exercise: '铁损偏大时，可以改哪几个量',
+          found: '铁氧体损耗小、容易饱和，磁粉芯更耐大电流、损耗也更大',
+          example: '由电压、时间、匝数和磁芯截面积，算磁密的摆幅',
           mistakes: '高频下仍然只按直流电阻算铜损',
+        },
+      },
+      {
+        id: 'inductor-design',
+        title: '电感设计',
+        stages: ['component-selection', 'circuit-design'],
+        tests: ['current-ripple', 'thermal-rise'],
+        needs: ['magnetics-basics', 'power-stage', 'safety-spacing', 'thermal'],
+        hazard: 'theory',
+        block: 'pfc',
+        game: {
+          mission: '绕一只 PFC 电感，峰值电流下也不能饱和',
+          teaches: ['wire'],
+          rounds: [
+            {
+              param: 'turns',
+              task: '电感量已经定好，先选匝数',
+              effect: '电感量不变时，匝数越多，磁密越低，铜损越大',
+            },
+            {
+              param: 'airGap',
+              task: '再调气隙，把电感量拉回目标',
+              effect: '匝数加了，气隙也要加大，电感量才回到目标',
+            },
+            { param: 'wire', task: '最后选线径，装进窗口' },
+          ],
+          win: '电感量达标，磁密留有余量，铜损和铁损都不超',
+          fail: '匝数和气隙都太小，磁芯饱和；匝数太多，窗口绕不下，铜损也超标',
+        },
+        outline: {
+          found: 'PFC 电感先看大电流下会不会饱和；LLC 谐振电感的电流是高频交流，先看损耗',
+          example: '由电感量和峰值电流，定匝数，再核对磁密和损耗',
+          mistakes: '只按常温核对饱和，忘了铁氧体越热越容易饱和',
+        },
+      },
+      {
+        id: 'transformer-design',
+        title: '变压器设计',
+        stages: ['component-selection', 'circuit-design'],
+        tests: ['hipot', 'thermal-rise'],
+        needs: ['magnetics-basics', 'power-stage', 'safety-spacing', 'thermal'],
+        hazard: 'theory',
+        block: 'transformer',
+        game: {
+          mission: '绕一只变压器，损耗要低，绝缘不能丢',
+          teaches: ['interleave'],
+          rounds: [
+            {
+              param: 'turns',
+              task: '选匝数，让铜损和铁损差不多',
+              effect: '匝数越多，铁损越小，铜损越大',
+            },
+            { param: 'interleave', task: '改绕组排布，再压低铜损' },
+            { param: 'isolation', task: '把绝缘距离加回去，看还装不装得下' },
+          ],
+          win: '铜损加铁损低于目标，绝缘距离足够，绕组装得进窗口',
+          fail: '为了省损耗，把原副边贴得太近，绝缘不合格，直接出局',
+        },
+        outline: {
+          found: '匝数平衡铜损和铁损，气隙定励磁电感，绕法定漏感，绝缘距离不能拿来换',
+          example: '由副边电压、频率和匝数，算最大磁密',
+          mistakes: '为了减小铜损把原副边绕得太近，绝缘距离不够',
         },
       },
       {
         id: 'bus-output-caps',
         title: '母线与输出电容',
-        can: '选好母线电容和输出电容，并估算寿命',
         stages: ['component-selection', 'circuit-design'],
         tests: ['voltage-ripple'],
         hazard: 'theory',
+        block: 'bus',
+        game: {
+          mission: '市电突然断了一下，别让输出掉下去',
+          teaches: ['esr', 'parallel'],
+          rounds: [
+            {
+              param: 'capacitance',
+              task: '加大母线电容，撑过断电的那一刻',
+              effect: '电容越大，断电以后撑得越久',
+            },
+            { param: 'esr', task: '再看发热，换 ESR 更小的' },
+            { param: 'parallel', task: '还是太热，就多并几颗分担' },
+          ],
+          win: '撑过规定的保持时间，纹波和电容发热都不超',
+          fail: '只加容量，不管发热，电容提前失效',
+        },
         outline: {
-          figure: '拖动母线电容，看纹波和掉电后能撑多久',
-          key: '母线电容要做两件事：吸收两倍工频的纹波，撑过短暂的掉电',
+          found: '母线电容要做两件事：吸收两倍工频的纹波，撑过短暂的掉电',
           example: '由保持时间，算母线电容',
-          do: '查一份电容手册，用寿命公式估算能用多久',
-          exercise: '母线电容减半，保持时间变成多少',
           mistakes: '只看容量，不看纹波电流额定值',
         },
       },
       {
         id: 'sync-rect',
         title: '同步整流',
-        can: '说清大电流输出为什么要用 MOSFET 代替二极管',
         stages: ['circuit-design', 'component-selection'],
+        block: 'rectifier',
+        game: {
+          mission: '卡准时机，让 MOSFET 接替二极管',
+          teaches: ['srTiming'],
+          rounds: [
+            { param: 'srTiming', task: '选关断的时刻，早了晚了都不行' },
+            { param: 'onResistance', task: '换导通电阻更小的管子' },
+            { param: 'parallel', task: '电流太大，再并几只分担' },
+          ],
+          win: '整流损耗低于目标，电流没有倒流',
+          fail: '关得太晚，电流从输出倒流回来',
+        },
         outline: {
-          figure: '拖动输出电流，比较二极管和 MOSFET 的损耗',
-          key: '输出电流大时，二极管的压降会变成很多热量',
+          found: '输出电流大时，二极管的压降会变成很多热量',
           example: `算输出 ${EXAMPLE.outputAmps} 时，二极管整流要损失多少功率`,
-          do: '读一张波形，找出同步整流管关晚了的地方',
-          exercise: '两只管子并联以后，导通损耗怎么变',
           mistakes: '关断太晚，电流从输出倒流回来',
         },
       },
       {
         id: 'control-loop',
         title: '采样与环路控制',
-        can: '说清电压环和电流环各管什么，并让它们稳定',
         stages: ['circuit-design'],
         tests: ['dynamic-response'],
         hazard: 'theory',
+        block: 'control',
+        game: {
+          mission: '负载突然跳变，把输出拉回来，别振荡',
+          teaches: ['loopGain', 'compZero'],
+          rounds: [
+            { param: 'loopGain', task: '推高增益，让输出回得更快' },
+            { param: 'compZero', task: '开始振荡了，用零点把它压住' },
+            {
+              param: 'capacitance',
+              task: '还差一点，再调输出电容',
+              effect: '电容越大，负载跳变的那一刻掉得越少',
+            },
+          ],
+          win: '跌落和恢复时间达标，相位裕量足够',
+          fail: '增益推得太高，输出开始振荡',
+        },
         outline: {
-          figure: '拖动补偿参数，看穿越频率和相位裕量',
-          key: 'PFC 的电压环要慢，否则输入电流会变形',
+          found: 'PFC 的电压环要慢，否则输入电流会变形',
           example: '由采样电阻和放大倍数，算采样信号有多大',
-          do: '在仿真里做一次负载突变，看输出怎么恢复',
-          exercise: '相位裕量不够，波形会变成什么样',
           mistakes: '只在一个工作点上核对稳定性',
         },
       },
       {
         id: 'protection',
         title: '保护电路',
-        can: '列出每种故障会发生什么，以及由谁来切断',
         stages: ['circuit-design', 'schematic'],
         tests: ['ocp'],
         hazard: 'theory',
+        block: 'protection',
+        game: {
+          mission: '故障随时会来，让保护先一步动作',
+          teaches: ['tripLevel', 'filterDelay'],
+          rounds: [
+            { param: 'tripLevel', task: '定阈值，放过正常峰值，拦住故障' },
+            { param: 'filterDelay', task: '噪声来了，加一点延时，又不能太久' },
+          ],
+          win: '每次都在器件损坏之前切断，平时也不误动作',
+          fail: '延时太长，保护还没动作，器件先坏了',
+        },
         outline: {
-          figure: '切换故障，看保护在哪一刻动作',
-          key: '保护点要高于正常峰值，动作要赶在器件损坏之前',
+          found: '保护点要高于正常峰值，动作要赶在器件损坏之前',
           example: '把检测、滤波和关断的延时加起来，算出总延时',
-          do: '填一张故障和保护的对照表',
-          exercise: '输出短路时，应该由哪一级先动作',
           mistakes: '只想着过流，忘了母线过压和过温',
         },
       },
       {
         id: 'simulation',
         title: '仿真验证',
-        can: '用仿真核对手算，并说出哪些事仿真说明不了',
         stages: ['circuit-design'],
+        block: 'control',
+        game: {
+          mission: '仿真和手算对不上，找出差在哪里',
+          teaches: ['strayInductance'],
+          rounds: [
+            { param: 'strayInductance', task: '把漏掉的寄生电感加回模型，尖峰就出来了' },
+            { param: 'gateResistor', task: '改栅极电阻，把尖峰压下去' },
+            { param: 'inputVoltage', task: '换成输入最低和最高，再核对一遍' },
+          ],
+          win: '找到差异的原因，输入最低和最高时也都合格',
+          fail: '只信理想波形，漏掉了关断尖峰',
+        },
         outline: {
-          figure: '切换理想模型和带寄生参数的模型，比较波形',
-          key: '先手算，再仿真。两边对不上，就先找出原因',
+          found: '先手算，再仿真。两边对不上，就先找出原因',
           example: '比较一组手算和仿真结果，算出误差',
-          do: '扫描输入最低和最高、负载最轻和最重的四个组合',
-          exercise: '波形很漂亮，还缺哪些证据',
-          mistakes: '模型里没有寄生参数，却相信仿真出来的尖峰',
+          mistakes: '模型里没有寄生参数，却相信它没有尖峰',
         },
       },
       {
         id: 'schematic',
         title: '原理图绘制',
-        can: '看懂并检查一张分页的电源原理图',
         stages: ['schematic'],
         hazard: 'theory',
+        block: 'board',
+        game: {
+          mission: '打样之前，找出图纸里藏着的错误',
+          teaches: [],
+          rounds: [
+            { param: 'isolation', task: '先查绝缘边界，有没有零件跨错' },
+            { param: 'gateResistor', task: '再查驱动，数值对不对' },
+            { param: 'tripLevel', task: '最后查保护，会不会来不及' },
+          ],
+          win: '在限定的次数内找全错误，也没有冤枉正确的部分',
+          fail: '规则检查没报错就放行，错误等到打样以后才暴露',
+        },
         outline: {
-          figure: '点开系统框图的每个模块，看它负责什么',
-          key: '原边和副边要一眼分清，滤波器的位置也要先留好',
+          found: '原边和副边要一眼分清，滤波器的位置也要先留好',
           example: '在图上标出每一颗跨越绝缘边界的器件',
-          do: '按检查表，逐项核对一张原理图',
-          exercise: '在一张图里找出三处问题',
           mistakes: '规则检查没有报错，就以为电路是对的',
         },
       },
@@ -409,68 +682,85 @@ export const COURSE: CoursePart[] = [
   {
     id: 'layout',
     name: '版图与可靠性篇',
-    note: '先定隔离距离和散热，再画板',
+    note: '把前面学到的合起来：散热、布局和噪声',
+    tone: 'orange',
     lessons: [
-      {
-        id: 'safety-spacing',
-        title: '安规与隔离距离',
-        can: '找出绝缘边界，并查出两侧要留多远',
-        stages: ['pcb-layout', 'requirements'],
-        tests: ['hipot'],
-        hazard: 'theory',
-        outline: {
-          figure: '在板上移动两个点，看电气间隙和爬电距离怎么量',
-          key: '电气间隙走空气，爬电距离沿表面，两个都要够',
-          example: '按工作电压、污染等级和材料，从标准表格里查爬电距离',
-          do: '在一张版图上，量出原边和副边之间的最短路径',
-          exercise: '开一条槽以后，哪个距离变长了',
-          mistakes: '变压器和光耦够远，板上的走线却靠得太近',
-        },
-      },
       {
         id: 'thermal',
         title: '损耗与热设计',
-        can: '算清损耗，并估算最热的器件有多烫',
         stages: ['component-selection', 'pcb-layout'],
         tests: ['efficiency', 'thermal-rise'],
         hazard: 'theory',
+        block: 'board',
+        game: {
+          mission: '夏天满载，让每颗器件都不超温',
+          teaches: ['thermalRes'],
+          rounds: [
+            { param: 'thermalRes', task: '换散热方式，把热送出去' },
+            {
+              param: 'frequency',
+              task: '还是热，就把频率降一点',
+              effect: '频率降一点，开关损耗就少一点',
+            },
+            { param: 'onResistance', task: '再不行，换导通电阻更小的管子' },
+          ],
+          win: '环境最热、负载最大时，结温都留有余量',
+          fail: '温度升高，损耗跟着变大，结果越来越热',
+        },
         outline: {
-          figure: '拖动损耗和热阻，看结温怎么变',
-          key: '功率大了，几个百分点的损耗就可能是上百瓦的热',
+          found: '功率大了，几个百分点的损耗就可能是上百瓦的热',
           example: '由损耗和热阻算结温',
-          do: '把每颗器件的损耗加起来，和目标效率对账',
-          exercise: '环境温度升高后，还剩多少余量',
           mistakes: '用常温参数算发热以后的损耗',
         },
       },
       {
         id: 'pcb-layout',
         title: '大电流 PCB 布局',
-        can: '先圈出高频回路和大电流路径，再摆零件',
         stages: ['pcb-layout'],
         tests: ['switching-spike'],
         hazard: 'theory',
+        block: 'board',
+        game: {
+          mission: '摆放零件，把开关回路缩到最小',
+          teaches: ['copperWidth'],
+          rounds: [
+            { param: 'strayInductance', task: '移动去耦电容，让回路变小' },
+            { param: 'copperWidth', task: '加宽大电流的铜皮' },
+            { param: 'isolation', task: '地方不够了，也不能占绝缘边界' },
+          ],
+          win: '尖峰和铜皮发热都达标，绝缘边界没被占用',
+          fail: '回路太大，关断尖峰超过器件的耐压',
+        },
         outline: {
-          figure: '拖动去耦电容的位置，看高频回路的面积怎么变',
-          key: '高频回路要小，大电流路径要宽，绝缘边界要干净',
+          found: '高频回路要小，大电流路径要宽，绝缘边界要干净',
           example: `算 ${EXAMPLE.outputAmps} 流过一段铜皮时的损耗`,
-          do: '比较两种布局，估算各自的回路面积',
-          exercise: '什么时候该用铜排代替铜皮',
           mistakes: '并联的管子走线不对称，电流分得不均匀',
         },
       },
       {
         id: 'emi',
         title: 'EMI',
-        can: '说出噪声从哪里来，以及滤波器的每个零件管什么',
         stages: ['pcb-layout', 'validation'],
         hazard: 'theory',
+        block: 'filter',
+        game: {
+          mission: '追踪噪声电流，把它堵在机器里面',
+          teaches: ['yCap', 'cmChoke'],
+          rounds: [
+            { param: 'yCap', task: '给噪声一条近路，但漏电流会变大' },
+            { param: 'cmChoke', task: '再加共模电感，把剩下的挡住' },
+            {
+              param: 'gateResistor',
+              task: '还超标，就让开关慢一点',
+              effect: '开关慢一点，噪声小一点，开关损耗多一点',
+            },
+          ],
+          win: '噪声低于限值，漏电流和开关损耗也不超',
+          fail: '一味加大 Y 电容，噪声降了，漏电流却超标',
+        },
         outline: {
-          figure: '切换差模和共模，看噪声电流走哪条路',
-          key: '差模在两根输入线之间流，共模经过寄生电容流向大地',
+          found: '差模在两根输入线之间流，共模经过寄生电容流向大地',
           example: '估算开关节点经寄生电容漏出的电流',
-          do: '在一张版图上，标出噪声电流的路径',
-          exercise: 'Y 电容加大，哪些指标变好，哪些变差',
           mistakes: '测试不过才发现没给滤波器留位置',
         },
       },
@@ -479,58 +769,86 @@ export const COURSE: CoursePart[] = [
   {
     id: 'verification',
     name: '验证篇',
-    note: '看懂工程师怎样证明一台电源合格',
+    note: '像工程师那样，证明一台电源合格',
+    tone: 'lime',
     lessons: [
       {
         id: 'mains-safety',
         title: '高压安全',
-        can: '说出工程师给高压样机通电之前，必须做到哪些事',
         stages: ['bring-up'],
         hazard: 'bench',
+        block: 'bench',
+        game: {
+          mission: '样机上高压之前，找出所有隐患',
+          teaches: ['dischargeTime', 'probeSetup'],
+          rounds: [
+            { param: 'dischargeTime', task: '断电以后，等母线电压降下来，再用仪表确认' },
+            { param: 'probeSetup', task: '选对测量接法，不让地夹造成短路' },
+            { param: 'isolation', task: '检查隔离和防护，有没有被绕过' },
+          ],
+          win: '隐患全部找出来，才允许上电',
+          fail: '漏掉一个，这一局就结束，并说明现实中可能的后果',
+        },
         outline: {
-          figure: '切换接法，看示波器的地夹什么时候会造成短路',
-          key: '用隔离的电源供电，首次上电要限流，不要一个人做',
+          found: '用隔离的电源供电，首次上电要限流，不要一个人做',
           example: `算${EXAMPLE.bus} 的母线电容要放电多久，还要用仪表确认`,
-          do: '给一份通电前检查表，找出漏掉的项目',
-          exercise: '哪些地方必须用高压差分探头来量',
           mistakes: '把接地的示波器地夹，夹到原边',
         },
       },
       {
         id: 'double-pulse-drive',
         title: '双脉冲与驱动测试',
-        can: '看懂双脉冲波形，并算出开关损耗',
         stages: ['validation', 'component-selection'],
         tests: ['double-pulse', 'gate-drive'],
         hazard: 'bench',
+        block: 'drive',
+        game: {
+          mission: '用两个脉冲，读出管子的开关损耗',
+          teaches: ['pulseWidth'],
+          rounds: [
+            { param: 'pulseWidth', task: '调第一个脉冲，让电流升到目标' },
+            {
+              param: 'inductance',
+              task: '换测试电感，别让它先饱和',
+              effect: '电感越大，电流升得越慢',
+            },
+            { param: 'gateResistor', task: '改开关速度，再读一次损耗' },
+          ],
+          win: '在目标电流下，读准开通和关断损耗',
+          fail: '脉冲太宽，电感饱和，读数作废',
+        },
         outline: {
-          figure: '拖动第一个脉冲的宽度，看电流升到多少',
-          key: '第一个脉冲结束时看关断，第二个脉冲开始时看开通',
+          found: '第一个脉冲结束时看关断，第二个脉冲开始时看开通',
           example: '由母线电压、电感量和脉冲宽度，算出测试电流',
-          do: '在一张示例波形上，把电压和电流相乘再积分',
-          exercise: '电压和电流通道没有对齐，算出的损耗会怎样',
           mistakes: '脉冲太宽，电感先饱和了',
         },
       },
       {
         id: 'bring-up',
         title: '样机调试流程',
-        can: '说清工程师按什么顺序，让一台样机工作起来',
         stages: ['bring-up'],
         hazard: 'bench',
+        block: 'bench',
+        game: {
+          mission: '样机第一次通电，一步一步推到额定电压',
+          teaches: ['currentLimit', 'busVoltage'],
+          rounds: [
+            { param: 'currentLimit', task: '先定限流值，出错也不至于烧掉' },
+            { param: 'busVoltage', task: '一级一级升母线电压，读数对了才继续' },
+            { param: 'deadTime', task: '波形不对，停下来，回去改死区' },
+          ],
+          win: '每一步都有证据才往下走，并找出藏着的故障',
+          fail: '跳过一步直接加高压，一个小错毁掉整个功率级',
+        },
         outline: {
-          figure: '按步骤推进，看每一步在确认什么',
-          key: '先辅助电源，再驱动，再低压母线，最后才到额定电压',
+          found: '先辅助电源，再驱动，再低压母线，最后才到额定电压',
           example: '算预充电电阻要吸收多少能量',
-          do: '看一组调试记录，判断能不能进入下一步',
-          exercise: '一加母线电压电源就限流，先查哪里',
           mistakes: '一次改了两个地方，分不清是哪个起作用',
         },
       },
       {
         id: 'validation',
         title: '整机测试',
-        can: '用测量数据回答规格里的每一条',
         stages: ['validation'],
         tests: [
           'voltage-ripple',
@@ -543,26 +861,44 @@ export const COURSE: CoursePart[] = [
           'hipot',
         ],
         hazard: 'bench',
+        block: 'bench',
+        game: {
+          mission: '让测出来的每一个数，都算得了数',
+          teaches: ['loadPoint'],
+          rounds: [
+            { param: 'loadPoint', task: '选负载点，测出效率曲线' },
+            { param: 'probeSetup', task: '换测量接法，把假的纹波去掉' },
+            { param: 'inputVoltage', task: '再换输入电压，补齐最差的情况' },
+          ],
+          win: '每个读数都写明条件，误差小到可以下结论',
+          fail: '示波器地线太长，把噪声当成纹波',
+        },
         outline: {
-          figure: '改动读数误差，看效率结果的误差有多大',
-          key: '没有写明条件的数据，不能算结论',
+          found: '没有写明条件的数据，不能算结论',
           example: '由输入和输出功率，算出效率和误差',
-          do: '读一份示例数据，判断哪几条合格',
-          exercise: '效率很高时，损耗的误差为什么会变大',
           mistakes: '示波器地线太长，把噪声当成纹波',
         },
       },
       {
         id: 'review',
-        title: '评审与量产导入',
-        can: '判断一个设计算不算做完，并写出下一版要改什么',
+        title: '整机验收',
         stages: ['production'],
+        block: 'bench',
+        game: {
+          mission: `把整台 ${EXAMPLE.power} 电源送上验收台，逐项过关`,
+          teaches: [],
+          rounds: [
+            { param: 'frequency', task: '效率不够，先从频率改起' },
+            { param: 'thermalRes', task: '温升超了，再改散热' },
+            { param: 'loopGain', task: '负载一跳就掉压，再改环路' },
+            { param: 'tripLevel', task: '最后做短路，核对保护' },
+          ],
+          win: '规格里的每一条，都有合格的实测结论',
+          fail: '只改好一项，却让另一项不合格，要重新测',
+        },
         outline: {
-          figure: '逐条对照规格，看哪些还没有证据',
-          key: '每一条规格都要有对应的实测结论',
+          found: '每一条规格都要有对应的实测结论',
           example: '用一组实测数据估算过程能力',
-          do: '根据一份测试结果，写出改进清单',
-          exercise: '哪些问题必须改完才能量产',
           mistakes: '样机能用，就当成可以量产',
         },
       },
@@ -570,23 +906,28 @@ export const COURSE: CoursePart[] = [
   },
   {
     id: 'basics',
-    name: '零基础补课',
+    name: '零基础热身',
     background: true,
     note: '选学。欧姆定律还不熟，就从这里开始',
+    tone: 'slate',
     optional: true,
     lessons: [
       {
         id: 'first-led',
         title: '点亮你的第一颗 LED',
-        can: '说清电压、电流和电阻，并会用面包板',
         stages: [],
-        handsOn: true,
+        game: {
+          mission: '给 LED 配一个电阻，让它亮起来，又不烧坏',
+          teaches: ['resistance'],
+          rounds: [
+            { param: 'resistance', task: '换电阻，看灯变亮还是变暗' },
+          ],
+          win: '电流落在合适的范围，灯亮得看得清',
+          fail: '电阻太小，电流过大，LED 烧坏',
+        },
         outline: {
-          figure: '换不同的电阻，看电流和亮度怎么变',
-          key: '',
+          found: '',
           example: '',
-          do: '',
-          exercise: '',
           mistakes: '',
         },
       },
@@ -603,7 +944,7 @@ export const partOf = (lesson: Lesson) => COURSE.find((p) => p.lessons.includes(
 
 export function lessonCode(lesson: Lesson) {
   const at = MAIN_LESSONS.indexOf(lesson)
-  return at < 0 ? '选学' : `第 ${at + 1} 课`
+  return at < 0 ? '选学' : `第 ${at + 1} 关`
 }
 
 /** Optional lessons lead into the main line instead of into each other's part. */
@@ -613,9 +954,6 @@ export function neighbours(lesson: Lesson): { prev?: Lesson; next?: Lesson } {
   return { prev: list[at - 1], next: list[at + 1] }
 }
 
-export const sectionLabel = (lesson: Lesson, key: LessonSectionKey) =>
-  key === 'do' && lesson.handsOn ? '动手做' : LESSON_SECTION_LABELS[key]
-
 /** The lessons that do this stage's work on the example design. */
 export const lessonsForStage = (id: StageId) =>
   COURSE.filter((p) => !p.background)
@@ -623,3 +961,26 @@ export const lessonsForStage = (id: StageId) =>
     .filter((l) => l.stages[0] === id)
 
 export const lessonsForTest = (testId: string) => LESSONS.filter((l) => l.tests?.includes(testId))
+
+const DIFFICULTIES = ['入门', '进阶', '挑战', '综合']
+
+/** Difficulty is the number of things to set in the last round. */
+export function difficultyOf(lesson: Lesson) {
+  const level = Math.min(lesson.game.rounds.length, DIFFICULTIES.length)
+  return { level, max: DIFFICULTIES.length, name: DIFFICULTIES[level - 1] }
+}
+
+export const taughtNames = (lesson: Lesson) => lesson.game.teaches.map((id) => PARAMS[id].name)
+
+if (import.meta.env.DEV) {
+  const taught = new Set<ParamId>()
+  for (const { id, game } of [...MAIN_LESSONS, ...OPTIONAL_LESSONS]) {
+    for (const p of game.teaches) {
+      if (taught.has(p)) throw new Error(`${id} teaches ${p}, which an earlier level already teaches`)
+      taught.add(p)
+    }
+    for (const { param } of game.rounds) {
+      if (!taught.has(param)) throw new Error(`${id} uses ${param} before any level teaches it`)
+    }
+  }
+}

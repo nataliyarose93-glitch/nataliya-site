@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import type { GameProps, Stars as StarCount } from '../../levels/types'
 import { useReducedMotion } from './hooks'
 import './kit.css'
 
@@ -42,7 +43,7 @@ type Props = {
   /** Course part, for its colour. */
   part: 'basics' | 'topology'
   rounds: Round[]
-  onComplete?: (result: { stars: number }) => void
+  onComplete: GameProps['onComplete']
 }
 
 type Overlay = { kind: 'fail'; failure: Failure } | { kind: 'win'; stars: number; note?: string } | { kind: 'done' } | null
@@ -50,7 +51,7 @@ type Overlay = { kind: 'fail'; failure: Failure } | { kind: 'win'; stars: number
 const starsFor = (misses: number) => (misses === 0 ? 3 : misses <= 2 ? 2 : 1)
 /** 1 to 3 for the whole game. */
 const overall = (best: number[]) =>
-  Math.max(1, Math.round(best.reduce((a, b) => a + b, 0) / best.length))
+  Math.max(1, Math.round(best.reduce((a, b) => a + b, 0) / best.length)) as StarCount
 
 const keyOf = (id: string) => `nataliya:game:${id}`
 function load(id: string, count: number): number[] {
@@ -140,7 +141,7 @@ export function Game({ id, title, part, rounds, onComplete }: Props) {
       // The stars still count for this visit.
     }
     setOverlay({ kind: 'win', stars, note })
-    if (next.every(Boolean)) onComplete?.({ stars: overall(next) })
+    if (next.every(Boolean)) onComplete({ stars: overall(next) })
   }
 
   // Keyboard players go from the card's button back to the control without hunting for it.

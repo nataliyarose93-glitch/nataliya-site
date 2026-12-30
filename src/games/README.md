@@ -1,6 +1,6 @@
 # Lesson games
 
-A lesson with a game shows it at the top of its page. Register it in `index.ts` under the lesson id.
+Each folder is the game of one level. Register it in `src/levels/index.ts` under the lesson id.
 
 ## Rules
 

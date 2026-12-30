@@ -87,7 +87,7 @@ export function CalcPanel({ calc }: { calc: Calculator }) {
           {valid && alert ? <p className="calc-alert">{alert}</p> : null}
         </div>
       </div>
-      <p className="calc-note">{calc.note}默认数值只作演示，不是教程示例设计的参数。</p>
+      <p className="calc-note">{calc.note}默认数值只作演示，不是示例电源的参数。</p>
     </section>
   )
 }

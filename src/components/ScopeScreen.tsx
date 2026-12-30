@@ -25,26 +25,21 @@ export function ScopeScreen() {
                 <path
                   d="M36 0H0V36"
                   fill="none"
-                  stroke="rgba(94,184,217,0.12)"
+                  stroke="var(--oled-grid)"
                   strokeWidth="1"
                 />
               </pattern>
-              <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.06)" />
-                <stop offset="50%" stopColor="rgba(255,255,255,0)" />
-                <stop offset="100%" stopColor="rgba(46,155,180,0.08)" />
-              </linearGradient>
               <filter id="beamSoft" x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur stdDeviation="0.6" />
               </filter>
             </defs>
 
-            <rect width="720" height="420" fill="#050a12" />
+            <rect width="720" height="420" fill="var(--oled-surface)" />
             <rect width="720" height="420" fill="url(#graticule)" />
             {/* Major graticule cross */}
             <path
               d="M0 210 H720 M360 0 V420"
-              stroke="rgba(94,184,217,0.22)"
+              stroke="var(--oled-grid)"
               strokeWidth="1"
             />
             {[72, 144, 216, 288, 360, 432, 504, 576, 648].map((x) => (
@@ -54,7 +49,7 @@ export function ScopeScreen() {
                 y1="0"
                 x2={x}
                 y2="420"
-                stroke="rgba(94,184,217,0.08)"
+                stroke="var(--oled-grid)"
               />
             ))}
             {[42, 84, 126, 168, 252, 294, 336, 378].map((y) => (
@@ -64,7 +59,7 @@ export function ScopeScreen() {
                 y1={y}
                 x2="720"
                 y2={y}
-                stroke="rgba(94,184,217,0.08)"
+                stroke="var(--oled-grid)"
               />
             ))}
 
@@ -126,7 +121,6 @@ export function ScopeScreen() {
               </text>
             </g>
 
-            <rect width="720" height="420" fill="url(#glassShine)" />
           </svg>
 
           <div className="scope-readout" aria-hidden="true">

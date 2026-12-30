@@ -1,4 +1,96 @@
+:root {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --font-display: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
 :root,
+:root[data-theme='light'] {
+  --bg-canvas: #f3f8fe;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e6f0fa;
+  --bg-hover: #f6faff;
+
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --rail-bg: rgba(255, 255, 255, 0.8);
+  --rail-foot-bg: rgba(230, 240, 250, 0.72);
+  --strip-bg: rgba(255, 255, 255, 0.94);
+
+  --canvas-bg-image:
+    radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 6%, rgba(20, 184, 166, 0.12), transparent 36%),
+    linear-gradient(rgba(29, 95, 209, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 95, 209, 0.035) 1px, transparent 1px);
+
+  --ink-primary: #13233c;
+  --ink-secondary: #3f526d;
+  --ink-muted: #586a82;
+  --ink-inverse: #ffffff;
+
+  /* `--accent` is for text and thin lines; the bright yellow is only ever a fill. */
+  --accent: #8a5a00;
+  --accent-bar: #ffc62e;
+  --accent-hover: #ffb700;
+  --accent-soft: #fff4cf;
+  --accent-border: #ecc65a;
+  --accent-glow: rgba(255, 198, 46, 0.4);
+  --accent-on: #13233c;
+
+  --electric: #0b67b2;
+  --electric-soft: #e3f1fd;
+  --electric-border: #a9d0f2;
+
+  /* Instrument screens and drawings */
+  --oled-bg: #f0f6ff;
+  --oled-surface: #ffffff;
+  --oled-border: #c3d8f0;
+  --oled-grid: rgba(29, 95, 209, 0.08);
+  --oled-text: #13233c;
+  --oled-muted: #3f526d;
+  --oled-shadow: none;
+  --scope-ch1: #1d5fd1;
+  --scope-ch2: #a84a07;
+  --scope-ch3: #166f3b;
+  --scope-dim: #7f93ab;
+
+  --warn-bg: #fff6d6;
+  --warn-card-bg: linear-gradient(180deg, #fff0bd 0%, #fffaea 100%);
+  --warn-border: #e5b82e;
+  --warn-ink: #713f12;
+  --warn-accent: #8a5a00;
+  --warn-stripe-light: #ffc62e;
+  --warn-stripe-dark: #f97316;
+  --caution-btn-bg: rgba(255, 255, 255, 0.78);
+  --caution-btn-hover: #ffffff;
+
+  --ok-bg: #e5f8ec;
+  --ok-border: #8fdcae;
+  --ok-ink: #166f3b;
+  --ok-check-ink: #ffffff;
+
+  --border: #d3e1ef;
+  --border-strong: #adc3d9;
+  --shadow-xs: 0 1px 2px rgba(30, 80, 140, 0.06);
+  --shadow-sm: 0 4px 16px rgba(30, 80, 140, 0.08);
+  --shadow-md: 0 14px 32px rgba(30, 80, 140, 0.14);
+
+  --selection-bg: rgba(255, 198, 46, 0.45);
+  --selection-ink: #13233c;
+
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
   /* High-Voltage Power Grid × Substation Dispatch Console (Dark) */
   --bg-canvas: #090f18;
@@ -43,6 +135,8 @@
   --oled-grid: rgba(34, 211, 238, 0.08);
   --oled-text: #eef4fc;
   --oled-muted: rgba(238, 244, 252, 0.65);
+  --oled-shadow: inset 0 0 28px rgba(0, 0, 0, 0.5);
+  --scope-dim: rgba(126, 160, 196, 0.42);
   --scope-ch1: #22d3ee;
   --scope-ch2: #f5b700;
   --scope-ch3: #34d399;
@@ -53,6 +147,7 @@
   --warn-border: rgba(245, 183, 0, 0.42);
   --warn-ink: #fde68a;
   --warn-accent: #f5b700;
+  --warn-stripe-light: #f5b700;
   --warn-stripe-dark: #11151d;
   --caution-btn-bg: rgba(245, 183, 0, 0.06);
   --caution-btn-hover: rgba(245, 183, 0, 0.12);
@@ -73,98 +168,116 @@
   --selection-bg: rgba(245, 183, 0, 0.28);
   --selection-ink: #ffffff;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-
-  --font-display: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
-  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
-
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-
   color-scheme: dark;
-  font-family: var(--font-sans);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 
-:root[data-theme='light'] {
-  /* Power Grid Blueprint × High-Voltage Lab Bench (Light) */
-  --bg-canvas: #eef3f8;
-  --bg-surface: #ffffff;
-  --bg-subtle: #e2eaf2;
-  --bg-hover: #f5f8fc;
+/*
+ * One colour family per course part; workflow phases and test categories reuse them.
+ * ink: text and lines. fill: solid blocks, never text. second: the other waveform.
+ */
+[data-tone='blue'] {
+  --tone-ink: #1d5fd1;
+  --tone-fill: #3b82f6;
+  --tone-soft: #e8f1ff;
+  --tone-border: #b9d3fb;
+  --tone-second: #a84a07;
+}
 
-  --topbar-bg: rgba(238, 243, 248, 0.9);
-  --rail-bg: rgba(255, 255, 255, 0.84);
-  --rail-foot-bg: rgba(226, 234, 242, 0.72);
-  --strip-bg: rgba(255, 255, 255, 0.92);
+[data-tone='teal'] {
+  --tone-ink: #0b756c;
+  --tone-fill: #14b8a6;
+  --tone-soft: #e0f7f3;
+  --tone-border: #a3e3d9;
+  --tone-second: #a84a07;
+}
 
-  --canvas-bg-image:
-    radial-gradient(circle at 16% 0%, rgba(2, 132, 199, 0.06), transparent 40%),
-    radial-gradient(circle at 86% 6%, rgba(245, 183, 0, 0.07), transparent 36%),
-    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+[data-tone='violet'] {
+  --tone-ink: #6a3bd0;
+  --tone-fill: #8b5cf6;
+  --tone-soft: #f1ecff;
+  --tone-border: #d3c4fb;
+  --tone-second: #a84a07;
+}
 
-  --ink-primary: #0f172a;
-  --ink-secondary: #334155;
-  --ink-muted: #64748b;
-  --ink-inverse: #ffffff;
+[data-tone='orange'] {
+  --tone-ink: #a84a07;
+  --tone-fill: #f97316;
+  --tone-soft: #fff0e2;
+  --tone-border: #fccfa6;
+  --tone-second: #1d5fd1;
+}
 
-  /* High-Voltage Amber & Grid Blue */
-  --accent: #c47f00;
-  --accent-bar: #eab308;
-  --accent-hover: #a16207;
-  --accent-soft: rgba(234, 179, 8, 0.14);
-  --accent-border: rgba(196, 127, 0, 0.36);
-  --accent-glow: rgba(234, 179, 8, 0.35);
-  --accent-on: #0f172a;
+[data-tone='lime'] {
+  --tone-ink: #47720c;
+  --tone-fill: #84cc16;
+  --tone-soft: #eff8dc;
+  --tone-border: #cbe696;
+  --tone-second: #a84a07;
+}
 
-  /* Power Grid Electric Blue */
-  --electric: #0369a1;
-  --electric-soft: rgba(2, 132, 199, 0.1);
-  --electric-border: rgba(2, 132, 199, 0.3);
+[data-tone='slate'] {
+  --tone-ink: #475569;
+  --tone-fill: #94a3b8;
+  --tone-soft: #eef2f7;
+  --tone-border: #cbd5e1;
+  --tone-second: #a84a07;
+}
 
-  /* Recessed OLED Instrument & Schematic Screen (stays dark like real benchtop gear) */
-  --oled-bg: #08121f;
-  --oled-surface: #0f1d30;
-  --oled-border: #20344f;
-  --oled-grid: rgba(34, 211, 238, 0.09);
-  --oled-text: #eef4fc;
-  --oled-muted: rgba(238, 244, 252, 0.68);
-  --scope-ch1: #22d3ee;
-  --scope-ch2: #f5b700;
-  --scope-ch3: #34d399;
+:root[data-theme='dark'] [data-tone='blue'] {
+  --tone-ink: #7cb0ff;
+  --tone-second: #f5b700;
+}
 
-  /* High-Voltage Safety / Hazard */
-  --warn-bg: #fefce8;
-  --warn-card-bg: linear-gradient(180deg, #fef9c3 0%, #fefce8 100%);
-  --warn-border: #e5b82e;
-  --warn-ink: #713f12;
-  --warn-accent: #ca8a04;
-  --warn-stripe-dark: #18181b;
-  --caution-btn-bg: rgba(255, 255, 255, 0.72);
-  --caution-btn-hover: rgba(255, 255, 255, 0.96);
+:root[data-theme='dark'] [data-tone='teal'] {
+  --tone-ink: #3fd8c5;
+  --tone-second: #f5b700;
+}
 
-  /* Ground / PE Verified */
-  --ok-bg: #ecfdf5;
-  --ok-border: #86efac;
-  --ok-ink: #15803d;
-  --ok-check-ink: #ffffff;
+:root[data-theme='dark'] [data-tone='violet'] {
+  --tone-ink: #b9a0ff;
+  --tone-second: #f5b700;
+}
 
-  /* Industrial Steel Borders & Depth */
-  --border: #d4dfe9;
-  --border-strong: #b6c6d6;
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.1);
+:root[data-theme='dark'] [data-tone='orange'] {
+  --tone-ink: #ffa563;
+  --tone-second: #7cb0ff;
+}
 
-  --selection-bg: rgba(234, 179, 8, 0.28);
-  --selection-ink: #0f172a;
+:root[data-theme='dark'] [data-tone='lime'] {
+  --tone-ink: #b5e05a;
+  --tone-second: #f5b700;
+}
 
-  color-scheme: light;
+:root[data-theme='dark'] [data-tone='slate'] {
+  --tone-ink: #a9b8cc;
+  --tone-second: #f5b700;
+}
+
+[data-tone] {
+  --accent: var(--tone-ink);
+  --accent-bar: var(--tone-ink);
+  --accent-hover: var(--tone-ink);
+  --accent-soft: var(--tone-soft);
+  --accent-border: var(--tone-border);
+  --accent-glow: var(--tone-border);
+  --accent-on: #ffffff;
+  --electric: var(--tone-ink);
+  --electric-soft: var(--tone-soft);
+  --electric-border: var(--tone-border);
+  --oled-bg: var(--tone-soft);
+  --oled-border: var(--tone-border);
+  --oled-grid: color-mix(in srgb, var(--tone-ink) 9%, transparent);
+  --scope-ch1: var(--tone-ink);
+  --scope-ch2: var(--tone-second);
+}
+
+/* Dark screens stay dark; only the lines take the colour. */
+:root[data-theme='dark'] [data-tone] {
+  --tone-soft: color-mix(in srgb, var(--tone-ink) 14%, transparent);
+  --tone-border: color-mix(in srgb, var(--tone-ink) 38%, transparent);
+  --accent-on: #090f18;
+  --oled-bg: #050a12;
+  --oled-border: #1d2e47;
 }
 
 *,

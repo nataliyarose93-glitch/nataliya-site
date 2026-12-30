@@ -1,10 +1,6 @@
 import { CALCULATORS } from '../data/calculators'
-import {
-  LESSONS,
-  LESSON_SECTION_ORDER,
-  type Lesson,
-  type LessonSectionKey,
-} from '../data/course'
+import { LESSONS, type Lesson, type LessonSectionKey } from '../data/course'
+import { PARAMS } from '../data/params'
 import { TESTS, type TestCard } from '../data/tests'
 import { STAGES, type Stage, type StageSectionKey } from '../data/workflow'
 
@@ -79,17 +75,36 @@ export function searchStages(q: string): StageHit[] {
 
 export type LessonHit = { lesson: Lesson; section?: LessonSectionKey; text?: string }
 
-/** Lessons whose title or goal matches come before those matching only in a section plan. */
+/** Per level: its rounds, parameters and plans, in the order shown on the page. */
+const LESSON_INDEX = LESSONS.map((lesson) => {
+  const { rounds, win, fail } = lesson.game
+  const body: { section: LessonSectionKey; text: string; match?: string }[] = [
+    ...rounds.map(({ param, task, effect }) => ({
+      section: 'game' as const,
+      text: task,
+      match: `${task} ${PARAMS[param].name} ${effect ?? PARAMS[param].effect}`,
+    })),
+    { section: 'game', text: win },
+    { section: 'game', text: fail },
+    ...(['found', 'example', 'mistakes'] as const).map((section) => ({
+      section,
+      text: lesson.outline[section],
+    })),
+  ]
+  return { lesson, body }
+})
+
+/** Levels whose title or mission matches come before those matching only further down. */
 export function searchLessons(q: string): LessonHit[] {
   if (!q) return LESSONS.map((lesson) => ({ lesson }))
   const named: LessonHit[] = []
-  const planned: LessonHit[] = []
-  for (const lesson of LESSONS) {
-    const section = LESSON_SECTION_ORDER.find((key) => includes(lesson.outline[key], q))
-    if (includes(lesson.title, q) || includes(lesson.can, q)) named.push({ lesson })
-    else if (section) planned.push({ lesson, section, text: lesson.outline[section] })
+  const inside: LessonHit[] = []
+  for (const { lesson, body } of LESSON_INDEX) {
+    const hit = body.find((e) => includes(e.match ?? e.text, q))
+    if (includes(lesson.title, q) || includes(lesson.game.mission, q)) named.push({ lesson })
+    else if (hit) inside.push({ lesson, section: hit.section, text: hit.text })
   }
-  return [...named, ...planned]
+  return [...named, ...inside]
 }
 
 function matchesTest(test: TestCard, q: string): boolean {

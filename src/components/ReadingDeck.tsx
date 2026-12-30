@@ -7,6 +7,7 @@ import {
   SECTION_ORDER,
   type TestCard,
 } from '../data/tests'
+import { TEST_TONES } from '../data/tone'
 import { stageCode, stagesForTest } from '../data/workflow'
 import { href } from '../lib/route'
 import { IconFlow } from './icons'
@@ -55,7 +56,7 @@ export function ReadingDeck({
     setCheckedCautions((prev) => ({ ...prev, [idx]: !prev[idx] }))
 
   return (
-    <main className="sheet" aria-labelledby={titleId}>
+    <main className="sheet" data-tone={TEST_TONES[test.tag]} aria-labelledby={titleId}>
       <header className="sheet-hero">
         <div className="sheet-hero-main">
           <div>
@@ -82,7 +83,7 @@ export function ReadingDeck({
             ) : null}
             {lessonsForTest(test.id).length > 0 ? (
               <div className="lesson-stages">
-                <span>对应课程</span>
+                <span>对应关卡</span>
                 {lessonsForTest(test.id).map((lesson) => (
                   <a key={lesson.id} className="tag-badge tag-badge--link" href={href.lesson(lesson.id)}>
                     {lessonCode(lesson)} {lesson.title}

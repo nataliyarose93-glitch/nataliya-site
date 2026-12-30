@@ -32,17 +32,15 @@ export function ArtDoublePulse({ className }: ArtProps) {
       <path
         d="M10 48 H34 L38 68 H46 L48 48 H74 L78 68 H106 L108 48 H150"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--scope-ch2)"
         strokeWidth="1.3"
-        opacity="0.7"
       />
       {/* IL: ramp, freewheel plateau, ramp, freewheel — no zero after 2nd pulse */}
       <path
         d="M10 86 H34 L48 76 L74 77 L108 53 L150 55"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--scope-ch3)"
         strokeWidth="1.4"
-        opacity="0.55"
       />
     </>,
     className,
@@ -59,7 +57,7 @@ export function ArtGateDrive({ className }: ArtProps) {
         fill="none"
         stroke="currentColor"
         strokeWidth="1"
-        opacity="0.25"
+        opacity="0.45"
       />
       {/* Vgs: rise → Miller plateau → finish rise → hold → fall with Miller */}
       <path
@@ -96,7 +94,7 @@ export function ArtVoltageRipple({ className }: ArtProps) {
         d="M10 48 H150"
         stroke="currentColor"
         strokeWidth="1"
-        opacity="0.25"
+        opacity="0.45"
         strokeDasharray="3 3"
       />
     </>,
@@ -118,7 +116,7 @@ export function ArtCurrentRipple({ className }: ArtProps) {
         d="M12 48 H148"
         stroke="currentColor"
         strokeWidth="1"
-        opacity="0.25"
+        opacity="0.45"
         strokeDasharray="3 3"
       />
     </>,
@@ -144,7 +142,7 @@ export function ArtSwitchingSpike({ className }: ArtProps) {
         d="M10 58 H150"
         stroke="currentColor"
         strokeWidth="1"
-        opacity="0.2"
+        opacity="0.45"
         strokeDasharray="3 3"
       />
     </>,
@@ -230,9 +228,8 @@ export function ArtDynamic({ className }: ArtProps) {
       <path
         d="M10 78 H40 V58 H90 V78 H150"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--scope-ch2)"
         strokeWidth="1.2"
-        opacity="0.35"
       />
       {/* Vout: dip on step-up, overshoot on step-down */}
       <path
@@ -250,7 +247,7 @@ export function ArtDynamic({ className }: ArtProps) {
         d="M10 36 H150"
         stroke="currentColor"
         strokeWidth="1"
-        opacity="0.2"
+        opacity="0.45"
         strokeDasharray="3 3"
       />
     </>,
@@ -265,12 +262,11 @@ export function ArtOcp({ className }: ArtProps) {
       {/* Threshold */}
       <path
         d="M10 40 H150"
-        stroke="currentColor"
+        stroke="var(--scope-ch2)"
         strokeWidth="1"
-        opacity="0.3"
         strokeDasharray="4 3"
       />
-      <text x="118" y="36" fontSize="8" fill="currentColor" opacity="0.7">
+      <text x="118" y="36" fontSize="8" fill="currentColor">
         Ith
       </text>
       {/* Current: rise past threshold then abrupt shutoff to zero */}
@@ -299,26 +295,24 @@ export function ArtHipot({ className }: ArtProps) {
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <text x="82" y="28" fontSize="8" fill="currentColor" textAnchor="middle" opacity="0.8">
+      <text x="82" y="28" fontSize="8" fill="currentColor" textAnchor="middle">
         保持
       </text>
       <path
         d="M12 62 H150"
-        stroke="currentColor"
+        stroke="var(--scope-ch2)"
         strokeWidth="1"
-        opacity="0.4"
         strokeDasharray="4 3"
       />
-      <text x="13" y="58" fontSize="8" fill="currentColor" opacity="0.7">
+      <text x="13" y="58" fontSize="8" fill="currentColor">
         漏电限值
       </text>
       <path
         d="M12 86 H30 L56 72 H108 L130 86 H150"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--scope-ch2)"
         strokeWidth="1.3"
         strokeLinejoin="round"
-        opacity="0.7"
       />
     </>,
     className,
