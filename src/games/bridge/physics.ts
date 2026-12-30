@@ -113,6 +113,6 @@ export const NEW_JOBS: Pick<Setting, 'bus' | 'f' | 'slow'>[][] = [
   ],
   [
     { bus: 360, f: 400e3, slow: 160e-9 },
-    { bus: 430, f: 300e3, slow: 170e-9 },
+    { bus: 430, f: 300e3, slow: 180e-9 },
   ],
 ]

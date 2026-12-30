@@ -129,16 +129,38 @@
   }
 
   .br-bench {
+    position: relative;
     height: auto;
-    padding: 0.35rem 0.6rem 0.3rem;
+    padding: 0.9rem 0.6rem 0.3rem;
+  }
+
+  .br-stage .s-scope {
+    height: 236px;
   }
 
   .br-bench .fb {
     flex: none;
   }
 
+  /* Beside the bus tag, in a strip the drawing leaves empty. */
   .br-state {
-    font-size: 0.95rem;
+    position: absolute;
+    top: 0;
+    right: 0.6rem;
+    left: 92px;
+    min-height: 26px;
+    font-size: 0.85rem;
+  }
+
+  .br-dock .s-brief {
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    word-spacing: -3px;
+  }
+
+  .br-dock .s-brief > div {
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
   }
 
   .br-pair {

@@ -42,7 +42,18 @@ const GAP = 16
 const NAMES: Record<SwitchName, string> = { s1: '左上', s2: '左下', s3: '右上', s4: '右下' }
 const PAIR: Record<SwitchName, 'a' | 'b'> = { s1: 'a', s4: 'a', s2: 'b', s3: 'b' }
 
-const line = (points: Place[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('')
+const HOP = 7
+/** A path, with a small arc wherever a level piece of it passes over an upright wire. */
+const lineOver = (hops: Place[]) => (points: Place[]) =>
+  points
+    .map(([x, y], i) => {
+      if (!i) return `M${x} ${y}`
+      const [from, level] = points[i - 1]
+      const way = Math.sign(x - from)
+      const arcs = level !== y ? [] : hops.filter(([hx, hy]) => hy === y && (hx - from) * (hx - x) < 0).sort((p, q) => way * (p[0] - q[0]))
+      return `${arcs.map(([hx]) => `H${hx - way * HOP}a${HOP} ${HOP} 0 0 ${way > 0 ? 1 : 0} ${2 * way * HOP} 0`).join('')}L${x} ${y}`
+    })
+    .join('')
 const middle = ([[ax, ay], [bx, by]]: [Place, Place]): Place => [(ax + bx) / 2, (ay + by) / 2]
 
 /** Half circles down from `from` to `to`, bulging to one side. */
@@ -68,6 +79,7 @@ export function FullBridge({
 }: Props) {
   const b = board(room)
   const { pins } = b
+  const line = lineOver(b.hops)
   const moved = (charge % 1) * GAP
   const flow = (path: Place[], width: number, end = 0) => (
     <>
@@ -100,14 +112,6 @@ export function FullBridge({
         </>
       ) : null}
 
-      {b.hops.map(([x, y]) => (
-        <g key={`${x} ${y}`}>
-          <rect className="fb-back" x={x - 7} y={y - 7} width="14" height="14" />
-          <path className="fb-wire" d={`M${x} ${y - 7}V${y + 7}`} />
-          <path className="fb-back is-line" d={`M${x - 8} ${y}a8 8 0 0 1 16 0`} />
-          <path className="fb-wire" d={`M${x - 8} ${y}a8 8 0 0 1 16 0`} />
-        </g>
-      ))}
       {b.joints.map(([x, y]) => (
         <circle key={`${x} ${y}`} className="fb-joint" cx={x} cy={y} r="4.5" />
       ))}
@@ -127,15 +131,17 @@ export function FullBridge({
         const state = switches[name]
         const [x, y] = middle(pins[name])
         const left = name === 's1' || name === 's2'
+        // Levers open into the space between the legs, away from the names.
+        const side = left ? 1 : -1
         return (
           <g key={name}>
             <g className={`fb-switch is-${state} is-${PAIR[name]}`} transform={`translate(${x} ${y})`}>
               <rect className="fb-back" x="-7" y="-22" width="14" height="44" />
-              <path d={state === 'on' ? 'M0 -22V22' : state === 'opening' ? 'M0 -22V-10M0 22V11L4 -9' : 'M0 -22V-10M0 22V11L15 -8'} />
+              <path d={state === 'on' ? 'M0 -22V22' : state === 'opening' ? `M0 -22V-10M0 22V11L${side * 4} -9` : `M0 -22V-10M0 22V11L${side * 15} -8`} />
               <circle cy="-10" r="3.5" />
               <circle cy="11" r="3.5" />
             </g>
-            <text className={`fb-text is-${PAIR[name]}`} x={left ? x - 9 : x + (state === 'off' ? 17 : 10)} y={y + 5} textAnchor={left ? 'end' : 'start'}>
+            <text className={`fb-text is-${PAIR[name]}`} x={x - side * 9} y={y + 5} textAnchor={left ? 'end' : 'start'}>
               {NAMES[name]}
             </text>
           </g>

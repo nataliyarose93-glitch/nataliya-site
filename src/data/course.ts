@@ -262,8 +262,8 @@ export const COURSE: CoursePart[] = [
           mission: '指挥四只管子，把能量送过变压器',
           teaches: ['deadTime'],
           rounds: [
-            { param: 'turnsRatio', task: '选好匝比，让副边电压够用' },
             { param: 'deadTime', task: '调上下管之间的空档，不让它们同时导通' },
+            { param: 'turnsRatio', task: '选好匝比，让副边电压够用' },
           ],
           win: '副边电压达标，全程没有直通',
           fail: '空档太短，上下管同时导通，母线被短路',

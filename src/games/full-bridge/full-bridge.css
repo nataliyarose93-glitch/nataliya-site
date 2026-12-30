@@ -44,7 +44,6 @@
   fill: var(--g-tint);
 }
 
-.fb-back.is-line,
 .fb-back.is-coil {
   fill: none;
   stroke: var(--g-tint);

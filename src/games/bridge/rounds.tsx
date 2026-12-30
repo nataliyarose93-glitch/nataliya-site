@@ -6,7 +6,7 @@ import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { useTrial } from '../kit/useTrial'
 import {
-  FEWEST, gap, HIGH, KNOWN, LONGEST, LONGEST_PLAIN, LOW, MOST, NEW_JOBS, outputVolts, PLAIN, RIGHT_TURNS, SHORTEST, shorts,
+  FEWEST, gap, HIGH, KNOWN, LONGEST, LONGEST_PLAIN, MOST, NEW_JOBS, outputVolts, PLAIN, RIGHT_TURNS, SHORTEST, shorts,
   troubleOf, type Setting, type Trouble,
 } from './physics'
 import { margin, nano, Scene, type Ghost } from './Scene'
@@ -224,7 +224,7 @@ export function Decide(p: RoundProps) {
   const changes = [
     { what: '频率', from: kilo(KNOWN.f), to: `${kilo(job.f)} kHz` },
     { what: '母线', from: String(KNOWN.bus), to: `${job.bus} V` },
-    { what: '最慢的管子', from: nano(KNOWN.slow), to: `${nano(job.slow)} ns` },
+    { what: '关断', from: nano(KNOWN.slow), to: `${nano(job.slow)} ns` },
   ].filter((c) => !c.to.startsWith(`${c.from} `))
   return (
     <Commit
@@ -259,5 +259,3 @@ export function Decide(p: RoundProps) {
     </Commit>
   )
 }
-
-export const TARGET = `${LOW}～${HIGH} V`

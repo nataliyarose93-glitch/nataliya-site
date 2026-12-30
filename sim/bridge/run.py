@@ -23,6 +23,27 @@ import numpy as np
 HERE = Path(__file__).parent
 
 
+#: The power path of the full bridge, for the check of the drawing. First pin of a winding is its dot, of a
+#: diode its anode. `bridge` and `mosfets` add body diodes, leakage, snubbers and Rref.
+NETLIST = [
+    ["bus", "bus", "0"],
+    ["s1", "bus", "a"], ["s2", "a", "0"], ["s3", "bus", "b"], ["s4", "b", "0"],
+    ["primary", "a", "b"], ["upperHalf", "x", "ct"], ["lowerHalf", "ct", "y"],
+    ["upperDiode", "x", "r"], ["lowerDiode", "y", "r"],
+    ["coil", "r", "out"], ["capacitor", "out", "ct"], ["load", "out", "ct"],
+]
+
+
+def check_netlist(deck):
+    """NETLIST is what the deck says, with the leakage inductance in the primary's branch taken as a wire."""
+    names = dict(bus="Vb", s1="S1", s2="S2", s3="S3", s4="S4", primary="Lp", upperHalf="Ls1", lowerHalf="Ls2",
+                 upperDiode="D5", lowerDiode="D6", coil="Lo", capacitor="Co", load="Rl")
+    lines = {l.split()[0]: l.split()[1:3] for l in deck.splitlines() if len(l.split()) > 2}
+    assert lines["Lk"] == ["m", "b"]
+    for part, *nets in NETLIST:
+        assert [{"m": "b"}.get(n, n) for n in lines[names[part]]] == nets, part
+
+
 def spice(deck, columns):
     with tempfile.TemporaryDirectory() as d:
         Path(d, "deck.cir").write_text(deck)
@@ -85,6 +106,7 @@ quit
 .endc
 .end
 """
+    check_netlist(deck)
     t, vo, vp, vr, il, ip = spice(deck, 5)
     return dict(ratio=ratio, dead=dead, f=f, bus=bus, volts=float(vo.mean()), push=float(np.abs(vp).max()), **stretches(t, T, dead, vp, vr, il, ip))
 
@@ -206,13 +228,22 @@ if __name__ == "__main__":
             legs.append(dict(rg=rg, dead=dead, closing=need, bus_amps=one["bus_amps"]))
             print(f"   dead {dead / ns:.0f} ns: bus {one['bus_amps']:.0f} A")
     print("Rg 15, shut after", {a: round(leg(15, 500 * ns, a)["shut"] / ns) for a in (1, 3, 8, 16)}, "ns by load current")
+    real = []
+    for rg in (15, 22):
+        far = leg(rg, 500 * ns)
+        need = far["shut"] - far["opens"]
+        for dead, f in [(200, 200), (300, 200), (300, 400)]:
+            real.append(dict(mosfets(rg, dead * ns, f * 1e3), slow=need))
+            print({k: v if v < 1e-3 else round(v, 2) for k, v in real[-1].items()})
     out = dict(
-        bridge=[bridge(n, d * ns, f * 1e3) for n, d, f in [
-            (8, 50, 100), (8, 150, 100), (8, 300, 100), (8, 60, 200), (8, 150, 200), (8, 300, 200),
-            (6, 150, 100), (7, 150, 100), (10, 150, 100), (16, 150, 100), (8, 170, 400), (7, 170, 400), (7, 250, 400), (6.5, 170, 400),
+        bridge=[bridge(n, d * ns, f * 1e3, *bus) for n, d, f, *bus in [
+            (8, 100, 200), (8, 300, 200), (8, 600, 200), (8, 150, 200), (7.5, 100, 200), (10, 100, 200),
+            (8, 100, 400), (7.5, 60, 400), (6.5, 170, 400), (7, 60, 500), (6.5, 60, 400, 360), (8.25, 60, 300, 430), (8, 150, 100),
         ]],
         legs=legs,
+        mosfets=real,
+        netlist=NETLIST,
     )
     Path(HERE, "reference.json").write_text(json.dumps(out) + "\n")
     for b in out["bridge"]:
-        print(b, "model", round(400 / b["ratio"] * (1 - 2 * b["dead"] * b["f"]) - 1, 2))
+        print(b, "model", round(b["bus"] / b["ratio"] * (1 - 2 * b["dead"] * b["f"]) - 1, 2))
