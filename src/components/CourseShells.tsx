@@ -10,11 +10,11 @@ export function StartPage() {
     <main className="gallery-wrap course-shell">
       <header className="gallery-hero">
         <div>
-          <p className="gallery-kicker">大功率开关电源闯关</p>
+          <p className="gallery-kicker">开关电源闯关</p>
           <h1 className="gallery-title" data-page-title tabIndex={-1}>
             开始前
           </h1>
-          <p className="gallery-desc">怎么玩，有什么危险，造的是哪一台电源。</p>
+          <p className="gallery-desc">怎么玩，有什么危险，关卡用的是哪个例子。</p>
         </div>
       </header>
       <div className="course-shell-grid">
@@ -51,7 +51,7 @@ export function StartPage() {
           </ul>
         </section>
         <section className="start-box">
-          <h2>你要造的电源：{EXAMPLE.name}</h2>
+          <h2>关卡用的例子：{EXAMPLE.name}</h2>
           <dl className="example-specs">
             {EXAMPLE_SPECS.map(({ label, value }) => (
               <div key={label}>
@@ -60,7 +60,7 @@ export function StartPage() {
               </div>
             ))}
           </dl>
-          <p className="fine-print">这是教学用的通用设计，只参考公开的数据手册、应用笔记和教材。</p>
+          <p className="fine-print">首页可以选别的功率，看看结构怎么变；关卡里的数字都按这个例子算。这是教学用的通用设计，只参考公开的数据手册、应用笔记和教材。</p>
         </section>
       </div>
       <a className="btn-outline btn-solid course-shell-cta" href={href.lesson(MAIN_LESSONS[0].id)}>
@@ -94,7 +94,7 @@ export function GlossaryPage({ active }: { active?: string }) {
     <main className="gallery-wrap course-shell">
       <header className="gallery-hero">
         <div>
-          <p className="gallery-kicker">大功率开关电源闯关</p>
+          <p className="gallery-kicker">开关电源闯关</p>
           <h1 className="gallery-title" data-page-title tabIndex={-1}>
             术语表
           </h1>
