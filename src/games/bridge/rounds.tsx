@@ -83,22 +83,23 @@ export function Watch({ win, live }: RoundProps) {
 
 /* —— Rounds 2 and 3: choose and commit —— */
 
-const reasons: Record<Trouble, (s: Setting) => Failure> = {
+/** `free` when the turns can be changed as well. */
+const reasons: Record<Trouble, (s: Setting, free?: boolean) => Failure> = {
   short: (s) => ({
     title: '上下同时通，短路了',
-    hint: `最慢的管子要 ${nano(s.slow)} ns 才关断，空档只有 ${nano(s.dead)} ns。真的 400 V 母线这样短路，几微秒管子就会炸裂，碎片和电弧会伤人。空档要更长。`,
+    hint: `最慢的管子要 ${nano(s.slow)} ns 才关断，空档只有 ${nano(s.dead)} ns。真的 ${s.bus} V 母线这样短路，几微秒管子就会炸裂，碎片和电弧会伤人。空档要更长。`,
   }),
   thin: (s) => ({
     title: '余量太薄',
     hint: `空档只比最慢的管子多 ${nano(gap(s))} ns，本例至少要多 ${margin} ns。真的管子热了会更慢，一慢就短路、炸裂。空档再长一点。`,
   }),
-  gap: (s) => ({
+  gap: (s, free) => ({
     title: '电压太低',
-    hint: `每个周期有两次 ${nano(gap(s))} ns 没人推，只剩 ${outputVolts(s).toFixed(1)} V。真的设备电压不够，会重启或停机。可以缩短空档，但余量要留够。`,
+    hint: `每个周期有两次 ${nano(gap(s))} ns 没人推，只剩 ${outputVolts(s).toFixed(1)} V。真的设备电压不够，会重启或停机。可以缩短空档，但余量要留够。${free ? '左边少绕几圈也行。' : ''}`,
   }),
   turns: (s) => ({
     title: '电压太低',
-    hint: `左边 ${s.turns} 圈太多，右边分到的电压就低，只有 ${outputVolts(s).toFixed(1)} V。真的设备电压不够，会重启或停机。`,
+    hint: `母线 ${s.bus} V，左边 ${s.turns} 圈太多，右边分到的电压就低，只有 ${outputVolts(s).toFixed(1)} V。真的设备电压不够，会重启或停机。`,
   }),
   high: (s) => ({
     title: '电压太高',
@@ -113,6 +114,8 @@ type CommitProps = {
   /** Seconds the result is shown before it is judged. A short always gets time to be seen. */
   seconds: number
   last: boolean
+  /** Both dead time and turns are the player's. */
+  free?: boolean
   note?: string
   scene: (running: boolean) => ReactNode
   /** Something to answer before the controls appear. */
@@ -120,10 +123,10 @@ type CommitProps = {
   children: (locked: boolean) => ReactNode
 }
 
-function Commit({ round: { win, fail, nextStep, live }, setting, button, seconds, last, note, scene, guess, children }: CommitProps) {
+function Commit({ round: { win, fail, nextStep, live }, setting, button, seconds, last, free, note, scene, guess, children }: CommitProps) {
   const trial = useTrial(live, shorts(setting) ? 2.3 : seconds, () => {
     const trouble = troubleOf(setting)
-    if (trouble) return fail(reasons[trouble](setting))
+    if (trouble) return fail(reasons[trouble](setting, free))
     if (last) return win(note)
     nextStep()
   })
@@ -232,6 +235,7 @@ export function Decide(p: RoundProps) {
       setting={setting}
       button="通电"
       seconds={2.8}
+      free
       last={step === NEW_JOBS.length - 1}
       note={`这次是 ${kilo(job.f)} kHz，空档 ${nano(dead)} ns，匝比 ${turns} : ${RIGHT_TURNS}，输出 ${outputVolts(setting).toFixed(1)} V。`}
       scene={(running) => (

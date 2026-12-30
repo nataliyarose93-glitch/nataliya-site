@@ -123,6 +123,10 @@
   --c: #c2410c;
 }
 
+:root[data-theme='dark'] .br-stage .s-head.is-heat {
+  --c: #ff9d5c;
+}
+
 @media (max-width: 720px) {
   .br-stage {
     grid-template-columns: minmax(0, 1fr);

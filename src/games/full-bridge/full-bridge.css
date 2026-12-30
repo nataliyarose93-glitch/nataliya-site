@@ -197,11 +197,11 @@
 }
 
 .fb-no circle {
-  fill: #13233c;
+  fill: var(--g-ink);
 }
 
 .fb-no text {
   font-size: 13px;
   font-weight: 700;
-  fill: #ffffff;
+  fill: var(--g-surface);
 }
