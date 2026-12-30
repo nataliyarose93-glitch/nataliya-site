@@ -67,3 +67,23 @@ What the game leaves out:
 - Loss in the coil itself, which grows with ripple current and frequency.
 - Coil weight is a rule of thumb: for the same current it grows with the inductance, 0.4 g per µH. The number is made up.
 - Temperatures assume 200 °C/W for the chip, and settle in under a second.
+
+## transformer-design
+
+The LLC transformer of level 9 on a core about the size of an ETD49: 8:1, 100 kHz, 3 kW, litz primary, 0.3 mm foil secondary, copper at 100 °C. Core loss, saturation, gap and inductance come from `src/games/magnetics/physics.ts`; this folder checks the winding. Its `run.py` also needs scipy.
+
+| Quantity | Largest error, arrangements with up to 4 + 4 layers |
+|---|---|
+| Foil loss against ngspice, one dimension | 0.5 % |
+| Leakage inductance against ngspice, one dimension | 2 % |
+| Foil loss against a field solver in two dimensions | 16 %, mostly too high |
+| Leakage inductance against the same solver | 17 %, too high |
+| Primary current against the converter in ngspice | 7 %, too low |
+
+What the game leaves out:
+
+- The bare margins at both ends let the field spread, so real leakage is lower than the game says. The game's target bands are narrower than this error: they make a puzzle, not a tolerance. A real design measures the leakage and corrects it.
+- Heat from the fringing field at the gap, in the leads and in the turns' ends. The magnetising current heats the primary as an even current. It is not in the field, which costs about 0.5 W.
+- Harmonics, winding temperature and its feedback on resistance, and cooling: a hot spot inside the winding can matter more than total watts.
+- Capacitance between the windings, which grows with every place they meet and carries common-mode noise. The page says so.
+- The insulation rule is one number, 0.4 mm, for this example only. The margins stand for creepage and cannot be changed. Insulation to the core, leads, layer counts and the withstand test are named on the page and not modelled. Every task fails on thin insulation before anything else is looked at, and a test covers all arrangements.
