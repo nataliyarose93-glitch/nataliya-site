@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { BEAT, BUS, busVolts, leastAmps, MAINS, MAINS_PEAK, shapeOf, SLICES } from '../../src/games/pfc/physics.ts'
+import { BEAT, BUS, busVolts, EFFICIENCY, leastAmps, MAINS, MAINS_PEAK, shapeOf, SLICES, SOCKET } from '../../src/games/pfc/physics.ts'
 
 type Reference = {
   shapes: { duties: number[]; watts: number; amps: number; powerFactor: number; slices: number[] }[]
@@ -59,4 +59,11 @@ test('no shape needs less current than a sine', () => {
     assert.ok(amps >= leastAmps(watts))
   }
   near(leastAmps(3000), 3000 / MAINS, 1e-9, 'sine')
+})
+
+test('round 1 gives 3 kW after losses with more than 1 A to spare', () => {
+  const { watts, amps, powerFactor } = shapeOf([26, 21.5, 17, 14, 14, 17, 21.5, 26].map((d) => d / 100))
+  assert.ok(watts * EFFICIENCY >= 3000)
+  assert.ok(powerFactor >= 0.98)
+  assert.ok(amps < SOCKET - 1)
 })

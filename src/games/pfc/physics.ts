@@ -9,6 +9,8 @@ export const MAINS = 220
 export const BUS = 400
 /** What the wall socket and its breaker carry for long, in A RMS. */
 export const SOCKET = 16
+/** Share of the mains power that reaches the output in round 1. The worked example on the page uses the same number. */
+export const EFFICIENCY = 0.95
 /** The bus of a boost cannot stay below this: its diode would conduct straight from the mains. */
 export const MAINS_PEAK = MAINS * Math.SQRT2
 
@@ -24,6 +26,7 @@ const FINE = 24
 export type Shape = {
   /** Input current over the half cycle, evenly spaced from 0 to 1. */
   points: [number, number][]
+  /** Power from the mains, before any loss. */
   watts: number
   /** RMS current, which is what heats the wires. */
   amps: number

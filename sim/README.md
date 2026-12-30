@@ -97,16 +97,16 @@ A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus. The game 
 | Power factor | 0.001 |
 | Bus voltage under a changing load, half cycle by half cycle | 3.5 V of 400 V |
 
-The bus runs lower in ngspice because about 2 % of the power is lost there. The game has no losses.
+The bus runs lower in ngspice because about 2 % of the power is lost there. The show in the game has no losses.
 
 What the game leaves out:
 
-- Losses, so 3 kW in is 3 kW out. The worked example below the game counts 95 % efficiency.
+- Losses in the show, so 3 kW in is 3 kW out there. The first round counts 95 % efficiency, like the worked example below the game: its current is what the mains really gives, and 3 kW at the output takes about 14.5 A.
 - The first round uses a 12.5 µH coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
 - Switching ripple. The current shown is the average that an input filter leaves.
 - The voltage loop of a real converter, which does what the player does with the slider. The current changes only at a zero crossing, so that its shape stays intact.
 - Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
-- A 16 A breaker trips in one to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
+- A 16 A breaker trips in half a second to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
 - Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.
 
 ## flyback

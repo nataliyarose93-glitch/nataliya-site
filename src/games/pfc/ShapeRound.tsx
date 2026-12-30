@@ -4,7 +4,7 @@ import { ease, useSim, useSize } from '../kit/hooks'
 import { Meter } from '../kit/Meter'
 import { Breaker, Bulbs } from './art'
 import { Columns } from './Columns'
-import { leastAmps, shapeOf, SLICES, SOCKET } from './physics'
+import { EFFICIENCY, leastAmps, shapeOf, SLICES, SOCKET } from './physics'
 
 const BRIGHT: [number, number] = [2900, 3300]
 const ALIKE = 0.98
@@ -16,14 +16,15 @@ const PARTY = 1.1
 const TOP = 34
 /** Only the middle conducts at first, as in a plain rectifier. */
 const START = [0, 0, 0, 10, 10, 0, 0, 0]
-const PEAK = leastAmps(3000) * Math.SQRT2
+const PEAK = leastAmps(3000 / EFFICIENCY) * Math.SQRT2
 
 export function ShapeTheCurrent({ step, nextStep, win, fail, live, kept }: RoundProps) {
   const [duties, setDuties] = useState(() => START.map((d, i) => kept.get(`d${i}`) ?? d))
   const [off, setOff] = useState(false)
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const shape = useMemo(() => shapeOf(duties.map((d) => d / 100)), [duties])
-  const { watts, amps, powerFactor } = shape
+  const { amps, powerFactor } = shape
+  const watts = shape.watts * EFFICIENCY
   const bright = watts >= BRIGHT[0] && watts <= BRIGHT[1]
   const good = bright && amps <= SOCKET && (step === 0 || powerFactor >= ALIKE)
 
@@ -54,7 +55,7 @@ export function ShapeTheCurrent({ step, nextStep, win, fail, live, kept }: Round
     if (s.party > 0) {
       s.party -= dt
       if (s.party > 0) return
-      if (step === 1) return win(`同样约 3 kW，现在只要 ${amps.toFixed(1)} A。`)
+      if (step === 1) return win(`同样约 3 kW，现在只要 ${amps.toFixed(1)} A，已经算上 5% 的损耗。`)
       s.held = 0
       return nextStep()
     }
@@ -80,7 +81,7 @@ export function ShapeTheCurrent({ step, nextStep, win, fail, live, kept }: Round
         <div className="pfc-shape">
           <div className="pfc-screen" ref={ref}>
             {width > 0 ? (
-              <svg width={width} height={height} role="img" aria-label={`输入电流 ${amps.toFixed(1)} 安，功率 ${(watts / 1000).toFixed(2)} 千瓦，形状和电压像 ${Math.round(powerFactor * 100)}%`}>
+              <svg width={width} height={height} role="img" aria-label={`输入电流 ${amps.toFixed(1)} 安，输出功率 ${(watts / 1000).toFixed(2)} 千瓦，形状和电压像 ${Math.round(powerFactor * 100)}%`}>
                 {Array.from({ length: SLICES - 1 }, (_, i) => (
                   <path key={i} className="pfc-cut" d={`M${x((i + 1) / SLICES)} ${roof}V${base}`} />
                 ))}
@@ -102,8 +103,8 @@ export function ShapeTheCurrent({ step, nextStep, win, fail, live, kept }: Round
       <Dock>
         <p className="pfc-tip">拖柱子。越高，这一小段接通越久，电流也越大。</p>
         <div className="pfc-meters">
-          <Meter label="功率" value={watts} max={4500} text={`${(watts / 1000).toFixed(2)} kW`} goal={BRIGHT} />
-          <Meter label="电流" value={amps} max={24} text={`${amps > 99 ? '99+' : amps.toFixed(1)} A`} goal={[0, SOCKET]} />
+          <Meter label="输出" value={watts} max={4500} text={`${(watts / 1000).toFixed(2)} kW`} goal={BRIGHT} />
+          <Meter label="输入" value={amps} max={24} text={`${amps > 99 ? '99+' : amps.toFixed(1)} A`} goal={[0, SOCKET]} />
           {step === 1 ? (
             <Meter label="和电压像" value={Math.max(0, powerFactor - 0.6)} max={0.4} text={`${(powerFactor * 100).toFixed(0)}%`} goal={[ALIKE - 0.6, 0.4]} />
           ) : null}
