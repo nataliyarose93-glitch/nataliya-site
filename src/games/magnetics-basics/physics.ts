@@ -1,4 +1,4 @@
-import { currentFor, fluxAt, fluxSwing, inductance, saturation, valley, type Core } from '../magnetics/physics.ts'
+import { currentFor, fluxSwing, fullAt, inductance, valley, type Core } from '../magnetics/physics.ts'
 
 /** A finger-sized ferrite, the same one in the whole level. */
 export const CORE: Core = {
@@ -24,6 +24,8 @@ export type Pull = {
   /** 1 where the inductance has fallen to half. */
   fill: number
   henries: number
+  /** Peak current if the core never saturated, A. */
+  straight: number
   /** Current over one period, from the moment the switch turns on: [share of the period, A]. */
   wave: [number, number][]
 }
@@ -37,8 +39,6 @@ export function pull({ turns, gap }: Coil, amps: number): Pull {
   for (let i = 0; i <= 10; i++) wave.push([((1 - OFF) * i) / 10, at(from + (swing * i) / 10)])
   for (let i = 1; i <= 10; i++) wave.push([1 - OFF + (OFF * i) / 10, at(from + swing * (1 - i / 10))])
   const flux = from + swing
-  return { low: at(from), peak: at(flux), flux, fill: flux / saturation(), henries: inductance(CORE, turns, gap), wave }
+  const henries = inductance(CORE, turns, gap)
+  return { low: at(from), peak: at(flux), flux, fill: flux / fullAt(CORE, gap), henries, straight: amps + (MOTOR * OFF * PERIOD) / henries / 2, wave }
 }
-
-/** What the core would hold at a current that does not change, T. */
-export const holding = ({ turns, gap }: Coil, amps: number) => fluxAt(CORE, turns, gap, amps)

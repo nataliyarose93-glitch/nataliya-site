@@ -2,10 +2,10 @@ import {
   acFactor,
   currentFor,
   fluxSwing,
+  fullAt,
   inductance,
   lossDensity,
   packing,
-  saturation,
   settle,
   thermalResistance,
   valley,
@@ -36,6 +36,8 @@ export type Look = {
   copper: number
   iron: number
   henries: number
+  /** Highest current if the core never saturated, A. */
+  straight: number
   fits: boolean
   /** [share of the mains half-wave, lowest A, highest A]. */
   band: [number, number, number][]
@@ -51,6 +53,8 @@ export function look({ core, turns, gap, wire }: Part, vac: number, celsius: num
   let iron = 0
   let peak = 0
   let flux = 0
+  let straight = 0
+  const henries = inductance(core, turns, gap)
   for (let k = 0; k <= POINTS; k++) {
     const share = Math.sin((Math.PI * k) / (2 * POINTS))
     const volts = Math.SQRT2 * vac * share
@@ -61,6 +65,7 @@ export function look({ core, turns, gap, wire }: Part, vac: number, celsius: num
     const weight = (k === 0 || k === POINTS ? 0.5 : 1) / POINTS
     ripple += (weight * (high - low) ** 2) / 12
     iron += weight * lossDensity(FREQUENCY, swing / 2) * core.volume
+    straight = Math.max(straight, crest * share + (swing * turns * core.area) / henries / 2)
     if (high > peak) {
       peak = high
       flux = from + swing
@@ -71,10 +76,11 @@ export function look({ core, turns, gap, wire }: Part, vac: number, celsius: num
   return {
     peak,
     flux,
-    fill: flux / saturation(celsius),
+    fill: flux / fullAt(core, gap, celsius),
     copper: (crest ** 2 / 2 + ripple * acFactor(core, turns, wire, FREQUENCY, celsius)) * ohms,
     iron,
-    henries: inductance(core, turns, gap),
+    henries,
+    straight,
     fits: packing(core, turns, wire).fits,
     band: [...half, ...half.slice(0, -1).reverse().map(([x, a, b]): [number, number, number] => [1 - x, a, b])],
   }

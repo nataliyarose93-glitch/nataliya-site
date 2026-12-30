@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { FREQUENCY, look, LOW, settled, TALL, type Part } from '../../src/games/inductor-design/physics.ts'
 import { CORE, pull } from '../../src/games/magnetics-basics/physics.ts'
-import { acFactor, currentFor, fluxAt, fluxSwing, packing, saturation, valley } from '../../src/games/magnetics/physics.ts'
+import { acFactor, currentFor, fluxAt, fluxSwing, fullAt, inductance, packing, saturation, valley } from '../../src/games/magnetics/physics.ts'
 
 type Run = { turns: number; gap: number; amps: number; low: number; peak: number; flux: number }
 type Point = Run & { core: 'TALL' | 'LOW'; vac: number; share: number; celsius: number }
@@ -57,6 +57,14 @@ test('energy at the edge of saturation depends on the gap, not on the turns', ()
   }
   close(energy(30, 0.5e-3), energy(10, 0.5e-3), 1e-9, 'energy')
   assert.ok(energy(12, 0.5e-3) > 10 * energy(12, 0))
+})
+
+test('at the full mark the inductance is half of what it was, with or without a gap', () => {
+  for (const gap of [0, 0.2e-3, 1e-3]) {
+    const b = fullAt(CORE, gap)
+    const slope = (currentFor(CORE, 12, gap, b + 1e-5) - currentFor(CORE, 12, gap, b - 1e-5)) / 2e-5
+    close((12 * CORE.area) / slope, inductance(CORE, 12, gap) / 2, 0.02, `gap ${gap * 1e3} mm`)
+  }
 })
 
 test('hot ferrite saturates earlier', () => {
