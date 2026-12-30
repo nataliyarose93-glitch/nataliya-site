@@ -165,7 +165,7 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
             {before && ghost ? (
               <text className="s-text" x={px(SPAN * 0.97)} y={py(limits ? 0.33 : -0.2)} textAnchor="end">虚线：{ghost.name}</text>
             ) : null}
-            {limits ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + RIPPLE / 2) - 5}>起伏最多 {RIPPLE} A</text> : null}
+            {limits ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + RIPPLE / 2) - 5}>本例起伏最多 {RIPPLE} A</text> : null}
           </>
         )
       },

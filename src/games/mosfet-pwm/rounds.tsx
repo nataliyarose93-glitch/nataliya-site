@@ -95,11 +95,11 @@ const swaps = (f: number) => `一秒切换 ${((2 * f) / 1e4).toFixed(0)} 万次`
 
 const tooWavy: Reason = (f, site) => ({
   title: '电流起伏太大',
-  hint: `每次接通 ${(onTime(f) * 1e6).toFixed(1)} µs，太久了，电流爬高了 ${showAmps(ripple(f, site.henries))}。开关再快一点。`,
+  hint: `每次接通 ${(onTime(f) * 1e6).toFixed(1)} µs，太久了，电流爬高了 ${showAmps(ripple(f, site.henries))}。最高点太高，真的线圈可能饱和，电流猛冲，把管子烧坏。开关再快一点。`,
 })
 const tooHot: Reason = (f, site) => ({
   title: '管子太热',
-  hint: `${swaps(f)}，每次都热一下，积到了 ${celsius(f, site).toFixed(0)} °C。开关慢一点。`,
+  hint: `${swaps(f)}，每次都热一下，积到了 ${celsius(f, site).toFixed(0)} °C。真的管子一直过热会烧坏，还可能变成短路。开关慢一点。`,
 })
 
 type CommitProps = RoundProps & {

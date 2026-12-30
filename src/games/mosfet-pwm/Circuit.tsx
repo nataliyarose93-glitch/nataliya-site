@@ -105,7 +105,7 @@ export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries,
 
       <No at={[70, 105]} n={3} />
       <text className="pwm-celsius" x="112" y="112" textAnchor="middle">{celsius.toFixed(0)} °C</text>
-      {limit ? <text className="pwm-text is-chip is-small" x="104" y="132" textAnchor="middle">最多 {limit} °C</text> : null}
+      {limit ? <text className="pwm-text is-chip is-small" x="104" y="132" textAnchor="middle">本例最多 {limit} °C</text> : null}
 
       {falling ? (
         <>
