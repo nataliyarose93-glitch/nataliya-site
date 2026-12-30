@@ -1,0 +1,15 @@
+{
+  // Used by both Cloudflare builds: `wrangler deploy` for main (the live site) and
+  // `wrangler preview` for pull requests, which refuses to run without `previews`.
+  "name": "nataliya-site",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "previews": {}
+}
