@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { LESSON_SECTION_LABELS, lessonCode, partOf } from '../data/course'
+import { lessonCode, partOf, sectionLabel } from '../data/course'
 import { safetyOf } from '../data/safety'
 import { TESTS, type TestCard } from '../data/tests'
 import { PHASE_BY_ID, STAGE_SECTION_LABELS, stageCode, type Stage } from '../data/workflow'
@@ -80,7 +80,7 @@ export function lessonRailItem({ lesson, section, text }: LessonHit, done: boole
     id: `lesson/${lesson.id}`,
     href: href.lesson(lesson.id, section),
     code: lessonCode(lesson),
-    tag: section ? LESSON_SECTION_LABELS[section] : done ? '✓ 已学完' : '',
+    tag: section ? sectionLabel(lesson, section) : done ? '✓ 已学完' : '',
     name: lesson.title,
     short: text ?? lesson.can,
     art: <LessonArt lesson={lesson} className="rail-thumb-svg" />,
@@ -249,7 +249,7 @@ function LessonCard({ lesson, section, text }: LessonHit) {
         </div>
         <h3 className="gallery-card-name">{lesson.title}</h3>
         <p className="gallery-card-short">
-          {section ? <span className="hit-where">{LESSON_SECTION_LABELS[section]}</span> : '学完你能'}
+          {section ? <span className="hit-where">{sectionLabel(lesson, section)}</span> : '学完你能'}
           {text ?? lesson.can}
         </p>
       </div>

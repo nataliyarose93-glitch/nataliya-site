@@ -1,14 +1,14 @@
-/** Lessons that deal with the mains side: `study` never powers the board, `on-site` does. */
-export type MainsLevel = 'study' | 'on-site'
+/** `theory` lessons deal with mains or bus voltage on paper; `bench` lessons describe live work. */
+export type HazardLevel = 'theory' | 'bench'
 
-export const MAINS: Record<MainsLevel, { label: string; note: string }> = {
-  study: {
-    label: '市电高压',
-    note: '这一课讲到直接接市电的原边，碰到会触电，可能致命。这里的动手做只用低压、仿真或断电操作，不接市电。',
+export const HAZARDS: Record<HazardLevel, { label: string; note: string }> = {
+  theory: {
+    label: '高压',
+    note: '这一课讲到市电或约 400 V 的直流母线，碰到可能致命。这里只讲原理和计算，不需要接线。',
   },
-  'on-site': {
-    label: '市电高压 · 要有经验的人在场',
-    note: '板子要接市电。没有有经验的人在现场，就不要通电。具体步骤通过独立安全复核以后，才会写出来。',
+  bench: {
+    label: '高压 · 只讲流程，不要照做',
+    note: '这一课讲工程师怎么做，不是给你照着操作的步骤。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
   },
 }
 
@@ -17,79 +17,61 @@ export type TestSafetyLevel = 'never-alone' | 'output-side'
 const TEST_LABELS: Record<TestSafetyLevel, { label: string; note: string }> = {
   'never-alone': {
     label: '新手不要独自做',
-    note: '需要有经验的人在场，并使用合适的防护和设备。看懂可以，不要一个人动手。',
+    note: '这里讲工程师怎么测。真正操作时，要有高压经验的人在场，并使用合适的防护和设备。',
   },
   'output-side': {
-    label: '只测输出侧，也要有经验的人在场',
-    note: '示例板由市电供电，通电时原边的裸露金属都带高压。探头只接隔离后的输出侧。',
+    label: '新手先看懂，不要独自做',
+    note: '探头接在隔离后的输出侧，但整机由市电供电，输出电流也很大，短路会烧伤人。',
   },
 }
 
-type TestFit = {
-  level: TestSafetyLevel
-  /** Whether the test belongs to the example board, and why. */
-  applies: boolean
-  reason: string
-}
-
-const TESTS_ON_BOARD: Record<string, TestFit> = {
+/** How each bench test is used on the example design. */
+const TESTS_ON_EXAMPLE: Record<string, { level: TestSafetyLevel; use: string }> = {
   'double-pulse': {
     level: 'never-alone',
-    applies: false,
-    reason: '它用来测半桥里的开关损耗，单管的小功率反激不需要做。',
+    use: '测 PFC 功率管的开关损耗。LLC 的功率管是零电压开通，主要看关断。',
   },
   'gate-drive': {
     level: 'never-alone',
-    applies: false,
-    reason: '要等控制芯片选定。开关管如果在芯片里面，就量不到栅极。',
+    use: '检查全桥上下管的驱动电压、死区和抗干扰能力。',
   },
   'voltage-ripple': {
     level: 'output-side',
-    applies: true,
-    reason: '核对输出电容选得够不够。',
+    use: '核对输出电容。母线纹波也能这样看，但要换成高压探头。',
   },
   'current-ripple': {
     level: 'never-alone',
-    applies: true,
-    reason: '借用它的电流测法，看原边电流波形，判断变压器有没有饱和。反激不用算这里的纹波比。',
+    use: '用在 PFC 电感上。LLC 的谐振电流接近正弦波，要看峰值和有效值，不算这里的纹波比。',
   },
   'switching-spike': {
     level: 'never-alone',
-    applies: true,
-    reason: '看漏感引起的关断尖峰，核对 RCD 吸收和开关管耐压。',
+    use: '看 PFC 开关节点和同步整流管的尖峰，核对耐压余量。',
   },
   efficiency: {
     level: 'never-alone',
-    applies: true,
-    reason: '输入侧接市电，要用能测交流有功功率的功率计。',
+    use: '输入侧要用能测交流有功功率的功率分析仪。效率越高，对精度的要求也越高。',
   },
   'thermal-rise': {
     level: 'never-alone',
-    applies: true,
-    reason: '看开关管、变压器和输出二极管的温度。原边器件带高压，不能用手摸。',
+    use: '看功率管、磁性元件和母线电容的温度。原边器件带高压，不能用手摸。',
   },
   'dynamic-response': {
     level: 'output-side',
-    applies: true,
-    reason: '核对光耦反馈和环路补偿。',
+    use: '核对 LLC 的电压环，看负载突变时输出掉多少、多久恢复。',
   },
   ocp: {
     level: 'never-alone',
-    applies: true,
-    reason: '核对过流和短路时能不能安全关断。',
+    use: '核对过流和短路时，能不能在器件损坏之前关断。',
   },
   hipot: {
     level: 'never-alone',
-    applies: true,
-    reason: '直接检验原边和副边之间的绝缘。做的时候板子不接市电，但耐压仪输出的是高压。',
+    use: '检验原边和副边、原边和外壳之间的绝缘。做的时候不接市电，但耐压仪输出的是高压。',
   },
 }
 
 /** A test without an entry is treated as the strictest level. */
 export function safetyOf(testId: string) {
-  const fit = TESTS_ON_BOARD[testId]
-  const level = fit?.level ?? 'never-alone'
-  return { level, ...TEST_LABELS[level], applies: fit?.applies ?? false, reason: fit?.reason ?? '' }
+  const entry = TESTS_ON_EXAMPLE[testId]
+  const level = entry?.level ?? 'never-alone'
+  return { level, ...TEST_LABELS[level], use: entry?.use }
 }
-
-export const BOARD_TESTS = Object.keys(TESTS_ON_BOARD).filter((id) => TESTS_ON_BOARD[id].applies)

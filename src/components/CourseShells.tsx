@@ -1,5 +1,5 @@
-import { BOARD_SPECS, EXAMPLE_BOARD } from '../data/board'
-import { LESSON_BY_ID, MAIN_LESSONS, lessonCode } from '../data/course'
+import { LESSON_BY_ID, MAIN_LESSONS, OPTIONAL_LESSONS, lessonCode } from '../data/course'
+import { EXAMPLE, EXAMPLE_SPECS } from '../data/example'
 import { GLOSSARY, type Term } from '../data/glossary'
 import { href } from '../lib/route'
 
@@ -9,57 +9,63 @@ export function StartPage() {
     <main className="gallery-wrap course-shell">
       <header className="gallery-hero">
         <div>
-          <p className="gallery-kicker">开关电源设计教程</p>
+          <p className="gallery-kicker">大功率开关电源设计教程</p>
           <h1 className="gallery-title" data-page-title tabIndex={-1}>
             开始前
           </h1>
-          <p className="gallery-desc">先看安全底线，再看这套课要做的是哪一块板。</p>
+          <p className="gallery-desc">这套课怎么上，有什么危险，用哪一台电源做例子。</p>
         </div>
       </header>
       <div className="course-shell-grid">
+        <section className="start-box">
+          <h2>这套课怎么上</h2>
+          <p>
+            不用买器件，也不用搭电路。主线每课都靠仿真、计算和读波形来学。只有选学的
+            <a className="text-link" href={href.lesson(OPTIONAL_LESSONS[0].id)}>
+              {OPTIONAL_LESSONS[0].title}
+            </a>
+            要动手，用的是干电池。
+          </p>
+        </section>
         <section className="safety-note safety-note--danger">
-          <h2>安全底线</h2>
+          <h2>安全提醒</h2>
           <ul>
-            <li>示例板直接接 {EXAMPLE_BOARD.input}。通电时碰到原边会触电，可能致命。</li>
+            <li>示例设计接市电，内部有{EXAMPLE.bus} 的直流母线，碰到可能致命。</li>
+            <li>课里讲到的调试和测试，是工程师的做法，不要照着接线。</li>
+            <li>断电以后，母线电容里仍可能有高压。</li>
+            <li>不要拆开现成的电源、充电器或适配器来看。</li>
             <li>
-              首次上电之前的课，动手做只用低压、仿真或断电操作。低压指不超过 15 V 的直流。
-            </li>
-            <li>
-              通电之前，先学完
+              想知道工程师怎样防护，看
               <a className="text-link" href={href.lesson(safety.id)}>
                 {lessonCode(safety)} {safety.title}
               </a>
               。
             </li>
-            <li>接市电时，要有经验的人在场，不要一个人做。没有这样的人，就学到仿真和画板为止。</li>
-            <li>断电以后，电容里仍可能有高压。先放电，再用万用表确认。</li>
-            <li>不要拆开现成的充电器或电源适配器来练手。</li>
-            <li>不要用 3.7 V 锂电池做实验，短路时可能起火。</li>
-            <li>改接线之前，先断电。闻到焦味或发现冒烟，马上断电。</li>
           </ul>
         </section>
-        <section className="board-box">
-          <h2>贯穿全课的示例板：{EXAMPLE_BOARD.name}</h2>
-          <dl className="board-specs">
-            {BOARD_SPECS.map(({ label, value }) => (
+        <section className="start-box">
+          <h2>贯穿全课的示例设计：{EXAMPLE.name}</h2>
+          <dl className="example-specs">
+            {EXAMPLE_SPECS.map(({ label, value }) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd className={value ? undefined : 'is-open'}>{value ?? '待定'}</dd>
               </div>
             ))}
           </dl>
+          <p className="fine-print">这是教学用的通用设计，只参考公开的数据手册、应用笔记和教材。</p>
         </section>
         <section className="planned-box">
           <h2>
-            要准备的工具 <span className="planned-tag">待写</span>
+            要准备的软件 <span className="planned-tag">待写</span>
           </h2>
-          <p className="planned-line">计划：分成低压练习和接市电两张清单，写清哪些要借</p>
+          <p className="planned-line">计划：列出能免费用的仿真软件和计算工具</p>
         </section>
         <section className="planned-box">
           <h2>
-            怎么学这套课 <span className="planned-tag">待写</span>
+            建议的学习顺序 <span className="planned-tag">待写</span>
           </h2>
-          <p className="planned-line">计划：先看视频，再拖动互动图，最后动手</p>
+          <p className="planned-line">计划：每课先看视频，再拖动互动图，最后做仿真与计算</p>
         </section>
       </div>
       <a className="btn-outline btn-solid course-shell-cta" href={href.lesson(MAIN_LESSONS[0].id)}>
@@ -93,7 +99,7 @@ export function GlossaryPage({ active }: { active?: string }) {
     <main className="gallery-wrap course-shell">
       <header className="gallery-hero">
         <div>
-          <p className="gallery-kicker">开关电源设计教程</p>
+          <p className="gallery-kicker">大功率开关电源设计教程</p>
           <h1 className="gallery-title" data-page-title tabIndex={-1}>
             术语表
           </h1>

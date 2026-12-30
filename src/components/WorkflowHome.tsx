@@ -13,7 +13,7 @@ export function WorkflowHome() {
         <div className="flow-hero-copy">
           <p className="gallery-kicker">开关电源设计流程</p>
           <h1 className="flow-title" data-page-title tabIndex={-1}>
-            一块开关电源板，
+            一台开关电源，
             <br />
             从规格到量产
           </h1>

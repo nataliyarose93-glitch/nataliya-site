@@ -1,7 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { CALCULATORS } from '../data/calculators'
 import { lessonCode, lessonsForStage } from '../data/course'
-import { safetyOf } from '../data/safety'
 import { TESTS } from '../data/tests'
 import {
   LOOP,
@@ -133,7 +132,6 @@ function RelatedTests({ stage }: { stage: Stage }) {
                 <span className="rail-idx">{testCode(test)}</span>
                 <strong>{test.name}</strong>
                 <span className="link-why">{reason}</span>
-                {safetyOf(testId).applies ? null : <span className="not-on-board">示例板暂不做</span>}
               </span>
             </a>
           </li>

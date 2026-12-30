@@ -1,14 +1,14 @@
 import { useId, type ReactNode } from 'react'
 import {
-  LESSON_SECTION_LABELS,
   LESSON_SECTION_ORDER,
   lessonCode,
   neighbours,
   partOf,
+  sectionLabel,
   type Lesson,
   type LessonSectionKey,
 } from '../data/course'
-import { MAINS } from '../data/safety'
+import { HAZARDS } from '../data/safety'
 import { TESTS } from '../data/tests'
 import { STAGE_BY_ID, stageCode } from '../data/workflow'
 import { toggleLesson, useDoneLessons } from '../lib/progress'
@@ -50,7 +50,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const { prev, next } = neighbours(lesson)
   const part = partOf(lesson)
   const body = BODIES[lesson.id] ?? {}
-  const mains = lesson.mains ? MAINS[lesson.mains] : undefined
+  const hazard = lesson.hazard ? HAZARDS[lesson.hazard] : undefined
   const tests = TESTS.filter((t) => lesson.tests?.includes(t.id))
 
   return (
@@ -66,15 +66,15 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
               {lesson.title}
             </h1>
             <p className="sheet-subtitle">学完你能{lesson.can}。</p>
-            {mains ? (
+            {hazard ? (
               <p className="safety-banner safety-tag--never-alone">
-                <strong>{mains.label}</strong>
-                {mains.note}
+                <strong>{hazard.label}</strong>
+                {hazard.note}
                 {lesson.id === SAFETY_LESSON ? null : (
                   <>
-                    通电前先学
+                    安全常识见
                     <a className="text-link" href={href.lesson(SAFETY_LESSON)}>
-                      市电安全
+                      高压安全
                     </a>
                     。
                   </>
@@ -96,7 +96,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
 
           {tests.length > 0 ? (
             <div className="lesson-stages">
-              <span>用这些测试检验</span>
+              <span>对应测试</span>
               {tests.map((test) => (
                 <a key={test.id} className="tag-badge tag-badge--link" href={href.test(test.id)}>
                   {test.name}
@@ -120,7 +120,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
       <SectionStrip
         items={LESSON_SECTION_ORDER.map((key) => ({
           key,
-          label: LESSON_SECTION_LABELS[key],
+          label: sectionLabel(lesson, key),
           href: href.lesson(lesson.id, key),
         }))}
       />
@@ -136,7 +136,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
             >
               <CardShell
                 index={i + 1}
-                label={LESSON_SECTION_LABELS[key]}
+                label={sectionLabel(lesson, key)}
                 icon={ICONS[key]}
                 extra={written ? null : <span className="planned-tag">{key === 'figure' ? '待做' : '待写'}</span>}
               >

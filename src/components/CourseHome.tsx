@@ -1,4 +1,3 @@
-import { EXAMPLE_BOARD } from '../data/board'
 import {
   COURSE,
   MAIN_LESSONS,
@@ -6,6 +5,7 @@ import {
   lessonCode,
   type Lesson,
 } from '../data/course'
+import { EXAMPLE } from '../data/example'
 import { STAGE_BY_ID } from '../data/workflow'
 import { useDoneLessons } from '../lib/progress'
 import { href } from '../lib/route'
@@ -22,7 +22,7 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
         <span className="lesson-row-text">
           <strong>
             {lesson.title}
-            {lesson.mains ? <em className="mains-tag">市电高压</em> : null}
+            {lesson.hazard ? <em className="hazard-tag">高压</em> : null}
           </strong>
           <span>学完你能{lesson.can}</span>
         </span>
@@ -78,14 +78,14 @@ export function CourseHome() {
     <main className="gallery-wrap flow-home">
       <header className="sheet-hero flow-hero">
         <div className="flow-hero-copy">
-          <p className="gallery-kicker">开关电源设计教程</p>
+          <p className="gallery-kicker">大功率开关电源设计教程</p>
           <h1 className="flow-title" data-page-title tabIndex={-1}>
-            学会设计一块
+            学会设计一台
             <br />
-            {EXAMPLE_BOARD.name}
+            {EXAMPLE.name}
           </h1>
           <p className="sheet-subtitle">
-            先弄懂开关电源怎么工作，再一步步算清变压器、环路和版图，最后安全地通电测试。懂欧姆定律就能开始。
+            从电容和开关管讲起，推到 PFC 和全桥 LLC，再走完选型、版图和验证。不用做实物，靠仿真、计算和读波形来学。懂欧姆定律就能开始。
           </p>
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.lesson(next.id)}>
@@ -114,14 +114,14 @@ export function CourseHome() {
             <a className="text-link" href={href.glossary()}>术语表</a>。
           </p>
         </div>
-        <p className="board-strip">
-          <strong>贯穿全课的示例板</strong>
+        <p className="example-strip">
+          <strong>贯穿全课的示例设计</strong>
           <span>
-            {EXAMPLE_BOARD.input}输入，隔离 {EXAMPLE_BOARD.output} 输出（{EXAMPLE_BOARD.power}），
-            {EXAMPLE_BOARD.topology}拓扑。其余参数待定。
+            {EXAMPLE.input}输入，{EXAMPLE.topology}，隔离 {EXAMPLE.outputVolts} 输出，{EXAMPLE.power}
+            。其余参数待定。
           </span>
           <a className="text-link" href={href.start}>
-            看参数和安全底线
+            看参数和安全提醒
           </a>
         </p>
         {COURSE.map((part) => (

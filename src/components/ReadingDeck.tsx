@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { lessonCode, lessonsForTest } from '../data/course'
+import { EXAMPLE } from '../data/example'
 import { safetyOf } from '../data/safety'
 import {
   SECTION_LABELS,
@@ -73,10 +74,12 @@ export function ReadingDeck({
               <strong>{safety.label}</strong>
               {safety.note}
             </p>
-            <p className="board-fit">
-              <strong>{safety.applies ? '示例板要做' : '示例板暂不做'}</strong>
-              {safety.reason}
-            </p>
+            {safety.use ? (
+              <p className="test-use">
+                <strong>用在 {EXAMPLE.name}上</strong>
+                {safety.use}
+              </p>
+            ) : null}
             {lessonsForTest(test.id).length > 0 ? (
               <div className="lesson-stages">
                 <span>对应课程</span>

@@ -46,18 +46,23 @@ const llcGain = samples(80, (u) => {
 const saturation = samples(60, (u) => [30 + 260 * u, 88 - 56 * Math.tanh((u - 0.5) * 6)])
 const heating = samples(60, (u) => [30 + 260 * u, 146 - 82 * (1 - Math.exp(-u * 5))])
 
-/** The bulk capacitor follows each peak, then falls slowly until the next one takes over. */
-const busVoltage = (() => {
-  let v = 0
-  return samples(312, (u) => {
-    v = Math.max(Math.abs(Math.sin(u * 3 * Math.PI)), v - 0.0026)
-    return [30 + 260 * u, 146 - 104 * v]
-  })
-})()
+const square = (shift: number, top: number, bottom: number) =>
+  `M30 ${bottom} ` +
+  [0, 1, 2]
+    .map((n) => `H${30 + shift + n * 84} V${top} H${30 + shift + n * 84 + 42} V${bottom}`)
+    .join(' ') +
+  ' H290'
 
-/** The capacitor feeds the load alone until the secondary conducts and recharges it. */
-const outputRipple = trace(
-  [30, 117, 204].flatMap((x): [number, number][] => [[x, 120], [x + 30, 138], [x + 44, 122], [x + 58, 115], [x + 70, 113], [x + 87, 120]]),
+/** At resonance the tank current is a sine that meets the magnetising current at each half period. */
+const HALF = 65
+const MAGNETISING = 14
+const tankCurrent = samples(208, (u) => {
+  const half = Math.floor((u * 260) / HALF)
+  const angle = ((u * 260 - half * HALF) / HALF) * Math.PI - Math.asin(MAGNETISING / 50)
+  return [30 + 260 * u, 88 - (half % 2 ? -1 : 1) * 50 * Math.sin(angle)]
+})
+const magnetising = trace(
+  [0, 1, 2, 3, 4].map((n) => [30 + n * HALF, 88 + (n % 2 ? -1 : 1) * MAGNETISING]),
 )
 
 /** Discontinuous flyback: the primary ramps up, then the secondary ramps down to zero. */
@@ -80,55 +85,12 @@ const ART: Record<string, ReactNode> = {
       <text x="250" y="34" {...label} fill={AMBER}>发热</text>
     </>
   ),
-  'buck-boost': (
-    <>
-      <path d={pulses(65, 32, 46, 136)} fill="none" stroke={LINE} strokeWidth="2" />
-      <path d="M30 91.7 H290" stroke={AMBER} strokeWidth="1.6" strokeDasharray="5 4" />
-      <text x="30" y="36" {...label}>Boost 开关节点</text>
-      <text x="216" y="160" {...label} fill={AMBER}>平均 = 输入</text>
-    </>
-  ),
   flyback: (
     <>
       <path d={repeat((x) => `M${x} 80 L${x + 34} 38 V80 H${x + 87}`)} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
       <path d={repeat((x) => `M${x} 146 H${x + 34} V104 L${x + 76} 146 H${x + 87}`)} fill="none" stroke={AMBER} strokeWidth="2" strokeLinejoin="round" />
       <text x="30" y="28" {...label}>原边电流</text>
       <text x="30" y="166" {...label} fill={AMBER}>副边电流</text>
-    </>
-  ),
-  'flyback-modes': (
-    <>
-      <path d={trace([[30, 60], [73, 34], [117, 60], [160, 34], [204, 60], [247, 34], [290, 60]])} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M30 80 H290 M30 146 H290" stroke={DIM} strokeDasharray="4 4" />
-      <path d={repeat((x) => `M${x} 146 L${x + 30} 104 L${x + 64} 146 H${x + 87}`)} fill="none" stroke={AMBER} strokeWidth="2" strokeLinejoin="round" />
-      <text x="30" y="26" {...label}>CCM：不到零</text>
-      <text x="30" y="166" {...label} fill={AMBER}>DCM：每周期回到零</text>
-    </>
-  ),
-  'isolated-topologies': (
-    <>
-      <path d="M30 72 H290" stroke={DIM} strokeDasharray="4 4" />
-      <path d={llcGain} fill="none" stroke={LINE} strokeWidth="2" />
-      <circle cx="127.5" cy="72" r="4" fill="var(--oled-bg)" stroke={AMBER} strokeWidth="1.8" />
-      <text x="138" y="64" {...label} fill={AMBER}>谐振点</text>
-      <text x="236" y="166" {...label}>频率 →</text>
-    </>
-  ),
-  controller: (
-    <>
-      <path d="M30 44 L290 84" stroke={AMBER} strokeWidth="1.4" strokeDasharray="5 4" />
-      <path
-        d={[30, 95, 160, 225].map((x) => {
-          const on = (84 - 40 * ((x - 30) / 260)) / (2.6 + 40 / 260)
-          return `M${x} 128 L${x + on} ${128 - 2.6 * on} V128 H${x + 65}`
-        }).join(' ')}
-        fill="none"
-        stroke={LINE}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <text x="30" y="34" {...label} fill={AMBER}>控制信号</text>
-      <text x="30" y="150" {...label}>开关管电流</text>
     </>
   ),
   'safety-spacing': (
@@ -150,24 +112,16 @@ const ART: Record<string, ReactNode> = {
       <text x="236" y="166" {...label}>时间 →</text>
     </>
   ),
-  soldering: (
+  llc: (
     <>
-      <path d="M30 140 H290" stroke={DIM} strokeWidth="1.6" />
-      {[12, 22, 40, 66, 96].map((h, i) => (
-        <rect key={h} x={40 + i * 50} y={140 - h} width="32" height={h} fill="none" stroke={LINE} strokeWidth="1.8" />
-      ))}
-      <text x="40" y="34" {...label} fill={AMBER}>先焊矮的，再焊高的 →</text>
+      <path d="M30 72 H290" stroke={DIM} strokeDasharray="4 4" />
+      <path d={llcGain} fill="none" stroke={LINE} strokeWidth="2" />
+      <circle cx="127.5" cy="72" r="4" fill="var(--oled-bg)" stroke={AMBER} strokeWidth="1.8" />
+      <text x="138" y="64" {...label} fill={AMBER}>谐振点</text>
+      <text x="236" y="166" {...label}>频率 →</text>
     </>
   ),
-  'input-rectifier': (
-    <>
-      <path d={samples(156, (u) => [30 + 260 * u, 146 - 104 * Math.abs(Math.sin(u * 3 * Math.PI))])} fill="none" stroke={DIM} strokeWidth="1.6" />
-      <path d={busVoltage} fill="none" stroke={LINE} strokeWidth="2" />
-      <text x="30" y="30" {...label}>母线电压</text>
-      <text x="30" y="166" {...label}>整流后没有电容时</text>
-    </>
-  ),
-  'flyback-transformer': (
+  magnetics: (
     <>
       <path d="M30 88 H290 M160 26 V150" stroke={DIM} strokeDasharray="4 4" />
       <path d={saturation} fill="none" stroke={LINE} strokeWidth="2" />
@@ -176,24 +130,7 @@ const ART: Record<string, ReactNode> = {
       <text x="246" y="24" {...label} fill={AMBER}>饱和</text>
     </>
   ),
-  'mosfet-rcd': (
-    <>
-      <path d="M30 146 H90" stroke={LINE} strokeWidth="2" />
-      <path d={samples(150, (u) => [90 + 200 * u, u === 0 ? 146 : 84 - 50 * Math.exp(-u * 5) * Math.cos(u * 60)])} fill="none" stroke={LINE} strokeWidth="1.8" />
-      <path d="M30 84 H290" stroke={AMBER} strokeWidth="1.4" strokeDasharray="5 4" />
-      <text x="112" y="28" {...label}>关断尖峰</text>
-      <text x="160" y="124" {...label} fill={AMBER}>母线 + 反射电压</text>
-    </>
-  ),
-  'output-rectifier': (
-    <>
-      <path d={repeat((x) => `M${x} 80 H${x + 30} V38 L${x + 70} 80 H${x + 87}`)} fill="none" stroke={AMBER} strokeWidth="1.8" strokeLinejoin="round" />
-      <path d={outputRipple} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
-      <text x="30" y="28" {...label} fill={AMBER}>副边电流</text>
-      <text x="30" y="166" {...label}>输出电压纹波</text>
-    </>
-  ),
-  'feedback-loop': (
+  'control-loop': (
     <>
       <path d="M30 92 H290" stroke={DIM} strokeDasharray="4 4" />
       <path d="M30 34 L175 92 L290 154" fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
@@ -201,6 +138,108 @@ const ART: Record<string, ReactNode> = {
       <text x="184" y="84" {...label} fill={AMBER}>穿越频率</text>
       <text x="30" y="108" {...label}>0 dB</text>
       <text x="236" y="30" {...label}>环路增益</text>
+    </>
+  ),
+  simulation: (
+    <>
+      <path d="M30 146 H90" stroke={LINE} strokeWidth="2" />
+      <path d={samples(150, (u) => [90 + 200 * u, u === 0 ? 146 : 84 - 50 * Math.exp(-u * 5) * Math.cos(u * 60)])} fill="none" stroke={LINE} strokeWidth="1.8" />
+      <path d="M30 84 H290" stroke={AMBER} strokeWidth="1.4" strokeDasharray="5 4" />
+      <text x="112" y="28" {...label}>加上寄生参数</text>
+      <text x="160" y="124" {...label} fill={AMBER}>理想模型</text>
+    </>
+  ),
+  pfc: (
+    <>
+      <path d="M30 88 H290" stroke={DIM} strokeDasharray="4 4" />
+      <path d={samples(130, (u) => [30 + 260 * u, 88 - 54 * Math.sin(u * 4 * Math.PI)])} fill="none" stroke={DIM} strokeWidth="1.8" />
+      <path d={samples(130, (u) => [30 + 260 * u, 88 - 36 * Math.sin(u * 4 * Math.PI)])} fill="none" stroke={LINE} strokeWidth="2" />
+      <text x="30" y="26" {...label}>输入电压</text>
+      <text x="30" y="166" {...label} fill={LINE}>输入电流和它同步</text>
+    </>
+  ),
+  bridge: (
+    <>
+      <path d="M30 88 H290" stroke={DIM} strokeDasharray="4 4" />
+      <path d="M30 88 H40 V44 H84 V88 H94 V132 H138 V88 H148 V44 H192 V88 H202 V132 H246 V88 H290" fill="none" stroke={LINE} strokeWidth="2" />
+      <path d="M84 78 V98 M94 78 V98 M138 78 V98 M148 78 V98 M192 78 V98 M202 78 V98" stroke={AMBER} strokeWidth="1.4" />
+      <text x="30" y="30" {...label}>变压器电压</text>
+      <text x="210" y="80" {...label} fill={AMBER}>死区</text>
+    </>
+  ),
+  'phase-shift': (
+    <>
+      <path d={square(0, 24, 43)} fill="none" stroke={DIM} strokeWidth="1.8" />
+      <path d={square(16, 65, 84)} fill="none" stroke={DIM} strokeWidth="1.8" />
+      <path
+        d={`M30 126 ${[0, 1, 2]
+          .map((n) => 30 + n * 84)
+          .map((x) => `H${x} V104 H${x + 16} V126 H${x + 42} V148 H${x + 58} V126`)
+          .join(' ')} H290`}
+        fill="none"
+        stroke={LINE}
+        strokeWidth="2"
+      />
+      <text x="30" y="17" {...label}>桥臂 A</text>
+      <text x="30" y="59" {...label}>桥臂 B</text>
+      <text x="30" y="168" {...label} fill={LINE}>变压器电压 = A − B</text>
+    </>
+  ),
+  'power-stage': (
+    <>
+      <path d="M30 88 H290" stroke={DIM} strokeDasharray="4 4" />
+      <path d={tankCurrent} fill="none" stroke={LINE} strokeWidth="2" />
+      <path d={magnetising} fill="none" stroke={AMBER} strokeWidth="1.8" strokeLinejoin="round" />
+      <text x="30" y="28" {...label}>谐振电流</text>
+      <text x="30" y="160" {...label} fill={AMBER}>励磁电流</text>
+    </>
+  ),
+  'gate-drive-design': (
+    <>
+      <path
+        d={trace([
+          ...Array.from({ length: 21 }, (_, i): [number, number] => [30 + i * 3, 146 - 52 * (1 - Math.exp(-i / 9)) / (1 - Math.exp(-20 / 9))]),
+          [170, 94],
+          ...Array.from({ length: 31 }, (_, i): [number, number] => [170 + i * 4, 94 - 54 * (1 - Math.exp(-i / 9))]),
+        ])}
+        fill="none"
+        stroke={LINE}
+        strokeWidth="2"
+      />
+      <path d="M90 108 H170" stroke={AMBER} strokeWidth="1.6" />
+      <text x="98" y="126" {...label} fill={AMBER}>米勒平台</text>
+      <text x="30" y="34" {...label}>栅极电压</text>
+    </>
+  ),
+  'bus-output-caps': (
+    <>
+      <path d="M30 122 H290" stroke={AMBER} strokeWidth="1.4" strokeDasharray="5 4" />
+      <path d={samples(60, (u) => [30 + 260 * u, 150 - 104 * (u < 0.35 ? 1 : Math.sqrt(1 - 1.1 * (u - 0.35)))])} fill="none" stroke={LINE} strokeWidth="2" />
+      <path d="M121 36 V150" stroke={DIM} strokeDasharray="4 4" />
+      <text x="30" y="36" {...label}>母线电压</text>
+      <text x="128" y="42" {...label}>市电断开</text>
+      <text x="30" y="140" {...label} fill={AMBER}>最低工作电压</text>
+    </>
+  ),
+  'sync-rect': (
+    <>
+      <path d="M30 146 H290" stroke={DIM} strokeWidth="1.4" />
+      <path d="M30 146 L290 40" stroke={AMBER} strokeWidth="2" />
+      <path d={samples(60, (u) => [30 + 260 * u, 146 - 44 * u * u])} fill="none" stroke={LINE} strokeWidth="2" />
+      <text x="150" y="66" {...label} fill={AMBER}>二极管</text>
+      <text x="222" y="134" {...label}>MOSFET</text>
+      <text x="30" y="34" {...label}>损耗</text>
+      <text x="216" y="166" {...label}>输出电流 →</text>
+    </>
+  ),
+  'double-pulse-drive': (
+    <>
+      <path d="M30 60 H50 V34 H150 V60 H190 V34 H230 V60 H290" fill="none" stroke={AMBER} strokeWidth="1.8" />
+      <path d="M30 146 H50 L150 96 H190 L230 76 H290" fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M150 34 V146 M190 34 V146" stroke={DIM} strokeDasharray="4 4" />
+      <text x="30" y="26" {...label} fill={AMBER}>栅极脉冲</text>
+      <text x="100" y="164" {...label}>看关断</text>
+      <text x="184" y="164" {...label}>看开通</text>
     </>
   ),
   protection: (
@@ -253,7 +292,7 @@ const ART: Record<string, ReactNode> = {
       <path d={pulses(65, 26, 46, 132)} fill="none" stroke={LINE} strokeWidth="2" />
       <path d="M30 97.6 H290" stroke={AMBER} strokeWidth="1.6" strokeDasharray="5 4" />
       <text x="30" y="34" {...label}>占空比 40%</text>
-      <text x="246" y="90" {...label} fill={AMBER}>平均</text>
+      <text x="246" y="34" {...label} fill={AMBER}>平均</text>
     </>
   ),
   buck: (

@@ -80,7 +80,7 @@ function titleOf(route: Route) {
     case 'missing':
       return '页面不存在 · Nataliya'
     default:
-      return 'Nataliya · 开关电源设计教程'
+      return 'Nataliya · 大功率开关电源设计教程'
   }
 }
 
@@ -293,7 +293,7 @@ export default function App() {
             <span className="brand-led" aria-hidden="true" />
             <span>Nataliya</span>
           </a>
-          <span className="brand-sub">开关电源设计教程</span>
+          <span className="brand-sub">大功率开关电源设计教程</span>
         </div>
 
         <div className="topbar-search">
