@@ -128,14 +128,14 @@ export function Waves({ L, c, r, wake, peak, limits, quiet, now }: WaveProps) {
       <path d={trace(r.samples, c, (s) => g(s.lower))} className="dragon-line is-second" />
       <path d={trace(r.samples, c, (s) => g(s.upper))} className="dragon-line is-main" />
       <text className="dragon-note is-wake" x={right} y={g(wake) + (limits ? -5 : 15)} textAnchor="end">醒来线 {wake} V</text>
-      {limits ? <text className="dragon-note is-second" x={right} y={g(GATE_LIMIT[0]) + 13} textAnchor="end">低于 {GATE_LIMIT[0]} V 会击穿</text> : null}
+      {limits ? <text className="dragon-note is-second" x={right} y={g(GATE_LIMIT[0]) + (small ? 9 : 13)} textAnchor="end">{small ? '' : '低于 '}−{-GATE_LIMIT[0]} V 会击穿</text> : null}
 
       {across(peak, RATED, u, 'dragon-near')}
       {across(RATED, CEILING, u, 'dragon-off')}
       {rule(u(peak), 'dragon-rule')}
       <path d={trace(r.samples, c, (s) => u(Math.max(s.across, s.mid)))} className="dragon-line is-volts" />
-      <text className="dragon-note is-second" x={right} y={u(RATED) + 1} textAnchor="end">耐压 {RATED} V</text>
-      <text className="dragon-note is-quiet" x={right} y={u(FLOOR) - 6} textAnchor="end">{small ? '关着那只的电压' : '关着的那只管子，要扛多高的电压'}</text>
+      <text className="dragon-note is-second" x={right} y={u(RATED) + (small && limits ? 9 : 1)} textAnchor="end">耐压 {RATED} V</text>
+      {small && limits ? null : <text className="dragon-note is-quiet" x={right} y={u(FLOOR) - 6} textAnchor="end">{small ? '关着那只的电压' : '关着的那只管子，要扛多高的电压'}</text>}
       {now === undefined ? null : <path d={`M${c.x(now)} ${gates.top - 3}V${volts.bottom + 2}`} className="dragon-now" />}
     </g>
   )
