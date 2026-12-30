@@ -1,0 +1,218 @@
+.lock-scene.is-tap {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.lock-press {
+  width: 100%;
+  min-height: 64px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.g-dock-row > .lock-press {
+  flex: 0 1 360px;
+  width: auto;
+  margin-inline: auto;
+}
+
+.lock-water {
+  fill: #7cc8f5;
+}
+
+.lock-water.is-low {
+  opacity: 0.5;
+}
+
+.lock-dry {
+  fill: var(--g-surface);
+}
+
+.lock-side {
+  fill: var(--g-tint);
+}
+
+.lock-wave {
+  fill: #7cc8f5;
+  stroke: #2f8fd0;
+  stroke-width: 2.5;
+}
+
+.lock-wall {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.lock-flow {
+  fill: none;
+  stroke: #0f6fb0;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 14;
+  animation: lock-flow 0.35s linear infinite;
+}
+
+.lock-flood {
+  fill: none;
+  stroke: #0f6fb0;
+  stroke-dasharray: 26 10;
+  animation: lock-flow 0.12s linear infinite;
+}
+
+@keyframes lock-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.lock-belt {
+  fill: none;
+  stroke: #d9660b;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+.lock-wheel {
+  fill: #ffe08a;
+  stroke: #13233c;
+  stroke-width: 3;
+}
+
+.lock-wheel.is-second {
+  fill: #ffb066;
+}
+
+.lock-spokes {
+  stroke: #13233c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.lock-gate {
+  fill: #ffc62e;
+  stroke: #13233c;
+  stroke-width: 2.5;
+}
+
+.lock-gate.is-tight {
+  fill: #94a3b8;
+}
+
+.lock-gate.is-fresh {
+  fill: var(--g-ok-fill);
+}
+
+.lock-stripes {
+  stroke: #13233c;
+  stroke-width: 2.5;
+}
+
+.lock-bang {
+  fill: #ffc62e;
+  stroke: #d97706;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.lock-hv rect {
+  fill: #d92d20;
+}
+
+.lock-hv text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+
+.lock-radio {
+  fill: none;
+  stroke: var(--g-ok-fill);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.lock-lane {
+  fill: var(--g-surface);
+  stroke: var(--g-tint-border);
+  stroke-width: 1.5;
+}
+
+.lock-bar {
+  fill: var(--g-fill);
+}
+
+.lock-bar.is-clash {
+  fill: var(--g-warn-fill);
+}
+
+.lock-worst {
+  fill: var(--g-fill);
+  opacity: 0.3;
+}
+
+.lock-open {
+  fill: #f59e0b;
+  opacity: 0.32;
+}
+
+.lock-line {
+  stroke: #d9660b;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.lock-clash {
+  fill: #f97316;
+}
+
+.lock-note {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.lock-note.is-big {
+  font-size: 16px;
+}
+
+.lock-note.is-quiet {
+  font-weight: 600;
+  fill: var(--g-ink-2);
+}
+
+.lock-note.is-second,
+.lock-note.is-warn {
+  fill: var(--g-second);
+}
+
+.lock-note.is-ok {
+  fill: var(--g-ok);
+}
+
+.lock-tick {
+  font-size: 12px;
+  fill: var(--g-ink-2);
+}
+
+.lock-tick.is-strong {
+  font-weight: 700;
+  fill: var(--g-ink);
+}
+
+@media (max-width: 720px) {
+  .g-dock-row > .lock-press {
+    flex: none;
+    width: 100%;
+    height: 84px;
+  }
+}

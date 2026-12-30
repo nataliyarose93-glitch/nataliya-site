@@ -130,6 +130,8 @@ export function Game({ title, rounds, onComplete }: Props) {
   // Keyboard players go from the card's button back to the control without hunting for it.
   useLayoutEffect(() => {
     if (overlay) {
+      // Take the focus at once: keys still held down would reach the page, where ↑ and ↓ change lessons.
+      root.current?.querySelector<HTMLElement>('.g-card')?.focus({ preventScroll: true })
       const wait = window.setTimeout(() => {
         const button = root.current?.querySelector<HTMLElement>('[data-primary]')
         if (button) button.focus({ preventScroll: true })
@@ -210,7 +212,7 @@ export function Game({ title, rounds, onComplete }: Props) {
         </div>
 
         {overlay?.kind === 'fail' ? (
-          <div className="g-card is-fail" onPointerDown={pressCard} role="group" aria-label="失败了">
+          <div className="g-card is-fail" tabIndex={-1} onPointerDown={pressCard} role="group" aria-label="失败了">
             <h3>{overlay.failure.title}</h3>
             <p>{overlay.failure.hint}</p>
             <button type="button" className="g-btn" data-primary onClick={(e) => ifFresh(e, restart)}>
@@ -220,7 +222,7 @@ export function Game({ title, rounds, onComplete }: Props) {
         ) : null}
 
         {overlay?.kind === 'win' ? (
-          <div className="g-card is-win" onPointerDown={pressCard} role="group" aria-label="这一轮过了">
+          <div className="g-card is-win" tabIndex={-1} onPointerDown={pressCard} role="group" aria-label="这一轮过了">
             <Confetti />
             <svg className="g-badge" viewBox="0 0 72 72" aria-hidden="true">
               <circle cx="36" cy="36" r="34" />

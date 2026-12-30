@@ -184,13 +184,13 @@ export const COURSE: CoursePart[] = [
         stages: ['circuit-design'],
         block: 'pfc',
         game: {
-          mission: '先降压，再升压，都要追上目标',
+          mission: '同样三个零件，先潜到海里，再飞上天',
           teaches: ['connection'],
           rounds: [
-            { param: 'duty', task: '用 Buck 把电压降到目标' },
-            { param: 'connection', task: '改接成 Boost，再把电压升上去' },
+            { param: 'connection', task: '给三个零件换位置，先把电压降下去，再升上来' },
+            { param: 'duty', task: '输入一直在变，选好接法，再把输出稳住' },
           ],
-          win: '两种接法都稳在目标范围内',
+          win: '输入比目标高或低，输出都稳得住',
           fail: 'Boost 的占空比推得太高，输出电压一路冲上去',
         },
         outline: {
@@ -211,10 +211,11 @@ export const COURSE: CoursePart[] = [
           rounds: [
             {
               param: 'duty',
-              task: '一段一段地调，把电流拉成正弦波',
+              task: '一段一段地捏，让电流和电压长得一样',
               effect: '每一小段接通多久，决定这一段电流有多高',
             },
-            { param: 'currentRef', task: '负载变了，再调电流大小，把母线拉回来' },
+            { param: 'currentRef', task: '一场演出，用电忽大忽小，调电流稳住母线' },
+            { param: 'currentRef', task: '晚高峰电网电压往下掉，演出还得继续' },
           ],
           win: `功率因数达标，母线稳在${EXAMPLE.bus}`,
           fail: '电流全挤在电压峰值附近，变成又高又窄的尖峰',
@@ -280,7 +281,7 @@ export const COURSE: CoursePart[] = [
         hazard: 'theory',
         block: 'bridge',
         game: {
-          mission: `负载一直在变，把输出稳在 ${EXAMPLE.outputVolts}`,
+          mission: `输入和负载都在变，把输出稳在 ${EXAMPLE.outputVolts}`,
           teaches: ['resonantCap'],
           rounds: [
             {
@@ -288,7 +289,7 @@ export const COURSE: CoursePart[] = [
               task: '跟着负载调频率，把输出拉回来',
               effect: '频率往下降，输出往上走，但不能降过头',
             },
-            { param: 'resonantCap', task: '换谐振电容，让频率不用跑太远' },
+            { param: 'resonantCap', task: '换谐振电容，让频率落在芯片能用的范围里' },
           ],
           win: '输出留在范围内，全程保持零电压开通',
           fail: '频率降得太低，掉进容性区，丢掉零电压开通',
