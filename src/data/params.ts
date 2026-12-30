@@ -21,7 +21,7 @@ export const PARAMS = {
   onResistance: { effect: '它越小，导通发热越少，开关发热往往越多', name: '导通电阻', unit: 'mΩ' },
   deviceType: { effect: '材料不同，耐压和开关损耗也不同', name: '器件类型' },
   gateResistor: { effect: '它越大，开关越慢，尖峰越小', name: '栅极电阻', unit: 'Ω' },
-  gateNegative: { effect: '关断时压得越低，越不容易误开通', name: '关断负压', unit: 'V' },
+  gateNegative: { effect: '关断时压得越低，越不容易误开通，但不能超过手册的极限', name: '关断负压', unit: 'V' },
   turns: { effect: '磁芯和电流不变，匝数越多，电感量越大，也越早饱和', name: '匝数', unit: '匝' },
   airGap: { effect: '气隙越大，越不容易饱和，电感量也越小', name: '气隙', unit: 'mm' },
   wire: { effect: '导线越粗，直流铜损越小，也越占窗口', name: '线径', unit: 'mm' },
