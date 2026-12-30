@@ -26,9 +26,6 @@ export const resonance = (t: Tank) => 1 / (2 * Math.PI * Math.sqrt(t.lr * t.cr))
 /** The gain, n·Vout / Vbus, that gives 48 V from this bus voltage. */
 export const neededGain = (vbus: number) => (TURNS * VOUT) / vbus
 
-/** Heat from discharging one leg through its switch, in joules per turn-on. */
-export const hardSwitchingEnergy = (volts: number) => 0.5 * NODE_CAP * volts ** 2
-
 /* —— Steady state —— */
 
 /** Tank state at the end of a half cycle, for a 1 V bus. Multiply by the bus voltage. */
@@ -286,27 +283,17 @@ export type Limits = {
   /** Range the controller may use. */
   fMin: number
   fMax: number
-  /** Tank current at normal full load, A rms. */
-  amps: number
 }
-
-export const CONDITIONS = [
-  { id: 'normal', vbus: 400, load: 1 },
-  { id: 'light', vbus: 420, load: 0.1 },
-  { id: 'outage', vbus: 340, load: 1 },
-  { id: 'overload', vbus: 400, load: 1.3 },
-] as const satisfies readonly (Condition & { id: string })[]
 
 /** The output has to be this close to 48 V. */
 export const TOLERANCE = 0.5
 
 /** `low` and `high`: the frequency range ends before the output reaches 48 V. */
-export type Fault = 'low' | 'high' | 'hard' | 'hot'
+export type Fault = 'low' | 'high' | 'hard'
 export type Outcome = {
   /** Where the controller ends up, at a limit if it cannot reach 48 V. */
   f: number
   vout: number
-  amps: number
   voltsLeft: number
   faults: Fault[]
 }
@@ -319,13 +306,11 @@ export function tryCondition(t: Tank, c: Condition, curve: Curve, limits: Limits
   const s = readCurve(curve, f)
   const vout = (s.gain * c.vbus) / TURNS
   const voltsLeft = voltsAtTurnOn(t, s, c.vbus)
-  const amps = s.rms * c.vbus
   const faults: Fault[] = []
   if (vout > VOUT + TOLERANCE) faults.push('high')
   if (vout < VOUT - TOLERANCE) faults.push('low')
   if (voltsLeft > SOFT_VOLTS) faults.push('hard')
-  if (c.vbus === 400 && c.load === 1 && amps > limits.amps) faults.push('hot')
-  return { f, vout, amps, voltsLeft, faults }
+  return { f, vout, voltsLeft, faults }
 }
 
 /** Lowest frequency that still keeps soft switching at this load and bus voltage. */

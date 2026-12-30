@@ -70,12 +70,12 @@ What the game leaves out:
 
 ## llc
 
-Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The game is not built yet; the model is ready.
+Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 268 to 420 V and the resonant capacitor from 33 to 330 nF in the game; the comparison covers 47 to 220 nF.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Output voltage, 280 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
+| Output voltage, 268 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
 | Tank current, rms | 3.5 % |
 | Time for the switch voltage to reach zero in one dead time | 40 ns |
 
-What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points.
+What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.

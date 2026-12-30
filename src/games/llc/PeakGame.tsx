@@ -195,7 +195,7 @@ function ClimbByHand({ step, nextStep, win, fail, live }: RoundProps) {
 /* —— Round 2: a controller walks, the player picks the capacitor —— */
 
 /** The controller chip may only use these frequencies. */
-const FENCES = { fMin: 75e3, fMax: 150e3, amps: Infinity }
+const FENCES = { fMin: 75e3, fMax: 150e3 }
 const TRIPS: { name: string; at: Condition }[][] = [
   [
     { name: '深夜', at: NIGHT },
@@ -274,7 +274,7 @@ function PickTheCapacitor({ step, nextStep, win, fail, live, kept }: RoundProps)
     <>
       <div className="g-stage peak-stage">
         <Mountain
-          title={going ? (s.leg < trip.length ? trip[s.leg].name : '') : '芯片自己会找频率，但出不了栅栏'}
+          title={going ? (s.leg < trip.length ? trip[s.leg].name : '') : '芯片出不了这两道栅栏'}
           summary={`电容 ${(farads * 1e9).toFixed(0)} 纳法，频率 ${(f / 1e3).toFixed(0)} 千赫，输出 ${volts.toFixed(1)} 伏`}
           curve={curve}
           tank={tank}

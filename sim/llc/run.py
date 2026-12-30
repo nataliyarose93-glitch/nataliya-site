@@ -121,7 +121,7 @@ def measure(**kw):
 
 
 def swing(name, **kw):
-    """Leg A voltage and tank current through one long dead time, for round 2."""
+    """Leg A voltage and tank current through one long dead time, long enough to see it settle."""
     p, t, c = run(**kw)
     T = 1 / p["f"]
     off = T / 2 - p["td"]
@@ -132,7 +132,7 @@ def swing(name, **kw):
 
 
 # Operating points the game can show: the normal tank, the edge of soft switching at a low bus,
-# and designs that pass or fail in rounds 3 to 5, each near the frequency its controller picks.
+# and designs over a wide range, each near the frequency its controller picks.
 GRID = [dict(load=l, f=f * 1e3) for l in (0.1, 0.2, 0.5, 1.0) for f in (60, 70, 80, 90, 100, 120, 140, 160)]
 EDGE = [
     dict(vbus=v, load=l, f=f * 1e3)
@@ -154,7 +154,11 @@ DESIGNS = [
     )
     for (v, l), f in zip(((400.0, 1.0), (420.0, 0.1), (340.0, 1.0), (400.0, 1.3)), fs)
 ]
-# Dead times for round 2. The switch stays on for exactly half a resonant period.
+# What the finished game shows beyond that: the end of the outage, and its capacitors at a 300 V bus.
+GAME = [dict(vbus=268.0, f=f * 1e3) for f in (50, 56, 60, 63, 67, 75)] + [
+    dict(vbus=300.0, cr=cr * 1e-9, f=f * 1e3) for cr, f in ((68, 85), (82, 78), (90, 75), (120, 75))
+]
+# Dead-time swings. The switch stays on for exactly half a resonant period.
 SWINGS = [(125, 150), (125, 500), (125, 1100), (350, 350), (350, 800), (600, 500), (600, 800)]
 
 
@@ -168,7 +172,7 @@ def try_measure(point):
 if __name__ == "__main__":
     half = np.pi * np.sqrt(BASE["lr"] * BASE["cr"])
     with ThreadPoolExecutor(os.cpu_count()) as ex:
-        points = [r for r in ex.map(try_measure, GRID + EDGE + DESIGNS) if r]
+        points = [r for r in ex.map(try_measure, GRID + EDGE + DESIGNS + GAME) if r]
         swings = list(ex.map(
             lambda s: swing(f"{s[0]} uH, {s[1]} ns", lm=s[0] * 1e-6, td=s[1] * 1e-9, f=0.5 / (half + s[1] * 1e-9)),
             SWINGS,
