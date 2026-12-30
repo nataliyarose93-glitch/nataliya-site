@@ -81,6 +81,12 @@
   stroke-linejoin: round;
 }
 
+/* The voltage is back to normal, so it is not red. */
+.coil-after {
+  stroke: var(--g-off);
+  stroke-width: 3;
+}
+
 .s-text.is-danger {
   fill: #c0261b;
 }

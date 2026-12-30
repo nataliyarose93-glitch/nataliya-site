@@ -198,7 +198,8 @@ function waves(t: number, result: Result, blown: boolean): Lane[] {
         <>
           {spark ? (
             <>
-              <path className="coil-spike" d={`M${px(OPENS)} ${py(0)}V${py(40)}h7V${py(SUPPLY)}H${px(until)}`} />
+              <path className="coil-spike" d={`M${px(OPENS)} ${py(0)}V${py(40)}h7V${py(SUPPLY)}`} />
+              <path className="coil-after" d={`M${px(OPENS) + 7} ${py(SUPPLY)}H${Math.max(px(OPENS) + 7, px(until))}`} />
               <text className="s-text is-danger" x={px(OPENS) + 14} y={py(24)}>几百伏，画不下了</text>
             </>
           ) : <text className="s-text" x={px(0) + 2} y={py(SUPPLY) - 6}>12 V</text>}
