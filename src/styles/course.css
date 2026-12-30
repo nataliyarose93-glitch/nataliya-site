@@ -1153,7 +1153,7 @@
 @keyframes supply-changed {
   0%,
   35% {
-    background: var(--star);
+    background: var(--accent-glow);
   }
 }
 
