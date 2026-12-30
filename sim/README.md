@@ -41,18 +41,24 @@ What the game leaves out:
 
 ## inductor
 
-12 V, a switch, a coil with 4 Ω, and one diode in any of six positions.
+12 V, a switch, a coil, a 4 Ω lamp in series, and one diode in any of six positions.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Coil current while the switch opens and closes | 0.06 A of 3 A |
+| Coil current in rounds 2 and 3, 0.2 to 1.5 mH, 25 to 100 µs | 0.05 A |
 | What happens with the diode in each position, and with none | all seven the same |
+| Voltage across the open switch, with a path | 0.15 V |
+
+`board.test.ts` joins up the drawn wires for every place of the diode, compares them with the netlist, and checks which way each current path goes through which parts.
 
 What the game leaves out:
 
 - Saturation. The inductance stays the same at any current.
 - The breakdown of the switch. ngspice has none either, so the voltage spike is only shown as "several hundred volts", without a number to rely on.
-- Slow motion: 1 s in the game is 50 µs in the flying rounds and 140 µs in the last one.
+- The lamp has the same resistance hot and cold, and includes the wire of the coil.
+- The time and the heat of switching.
+- Slow motion: the page says how many times slower each round runs. The band of 1 to 1.9 A and the time limits are game values.
 
 ## mosfet-pwm
 

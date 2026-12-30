@@ -134,13 +134,14 @@ export const COURSE: CoursePart[] = [
         stages: ['circuit-design', 'component-selection'],
         block: 'pfc',
         game: {
-          mission: '换一只电感，把电流的尖峰削平',
+          mission: '给线圈里的电流留条路，再选一只又稳又赶得上的线圈',
           teaches: ['inductance'],
           rounds: [
-            { param: 'inductance', task: '让电流留在绿色区间里' },
+            { param: 'inductance', task: '给电流留条路，再看着电路和波形选线圈' },
+            { param: 'inductance', task: '每次接通的时间变了，先想好线圈再通电' },
           ],
-          win: '电流起伏在范围内，峰值不碰红线',
-          fail: '电感太小，电流冲过红线；太大，体积超标，电流也跟不上变化',
+          win: '电流按时爬上来，起伏也留在绿带里',
+          fail: '电感太小，电流冲出绿带；太大，电流赶不上变化',
         },
         outline: {
           found: '电流不能突变，断开时一定要给它留一条路',

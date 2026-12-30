@@ -33,6 +33,8 @@ type Props = {
   summary: string
   /** Without a playhead the screen is a still picture. */
   playhead?: Playhead
+  /** The moment to show when the round itself moves it, such as while the player works the switch. */
+  at?: number
   flag?: { text: string; tone: Tone }
   /** A dot on a lane at the playhead, and where the stretch it is on began: so long, so high. */
   dot?: { lane: string; value: number; since?: { at: number; value: number } }
@@ -108,12 +110,12 @@ const Still = memo(function Still({ span, lanes, columns, width, height }: Still
  * Waveforms under each other on one time axis, with a playhead the drawing beside them follows. Hold the
  * screen to stop at a moment, or focus it and use the arrow keys and Space.
  */
-export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit, pulse, foot, faded }: Props) {
+export function Scope({ span, lanes, columns, summary, playhead, at = playhead?.at, flag, dot, lit, pulse, foot, faded }: Props) {
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const rows = layout(lanes, height)
   const inner = width - 2 * SIDE
   const px = (t: number) => SIDE + (t / span) * inner
-  const x = playhead ? px(playhead.at) : 0
+  const x = at === undefined ? 0 : px(at)
   const dotRow = rows.find((r) => r.lane.id === dot?.lane)
   /** Past the end of its lane the dot waits at the edge, so it never lands on another waveform. */
   const dotY = (v: number) => (dotRow ? Math.max(dotRow.from + 4, Math.min(dotRow.to - 4, scale(dotRow)(v))) : 0)
@@ -163,19 +165,19 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
         <>
           <svg width={width} height={height} aria-hidden="true">
             <Still span={span} lanes={lanes} columns={columns} width={width} height={height} />
-            {playhead && lit ? (
+            {at !== undefined && lit ? (
               <rect className={`s-column is-lit is-${flag?.tone}`} x={px(lit.from)} width={px(lit.to) - px(lit.from)} y={FLAG} height={height - FLAG - FOOT} />
             ) : null}
-            {playhead && pulse && pulseRow ? (
+            {at !== undefined && pulse && pulseRow ? (
               <circle className="s-pulse" cx={px(pulse.at)} cy={(pulseRow.from + pulseRow.to) / 2} r={8 + 12 * pulse.age} opacity={1 - pulse.age} />
             ) : null}
-            {playhead && dot?.since && dotRow ? (
+            {at !== undefined && dot?.since && dotRow ? (
               <path
                 className={`s-steps is-${flag?.tone}`}
                 d={`M${px(dot.since.at)} ${dotY(dot.since.value)}H${x}V${dotY(dot.value)}`}
               />
             ) : null}
-            {playhead && flag ? (
+            {at !== undefined && flag ? (
               <g className={`s-head is-${flag.tone}`} transform={`translate(${x.toFixed(1)} 0)`}>
                 <path d={`M0 ${FLAG - 4}V${height - FOOT}`} />
                 {dot && dotRow ? <circle cy={dotY(dot.value)} r="6.5" /> : null}
