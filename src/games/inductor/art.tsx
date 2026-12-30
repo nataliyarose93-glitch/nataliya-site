@@ -5,7 +5,7 @@ export function Balloon({ x, y, flame, mood }: { x: number; y: number; flame: bo
   const dead = mood === 'dead'
   return (
     <g transform={`translate(${x} ${y}) scale(0.62)`}>
-      <path d="M-13 -14L-26 -50M13 -14L26 -50" stroke="#13233c" strokeWidth="3" />
+      <path d="M-13 -14L-26 -50M13 -14L26 -50" stroke="var(--g-ink)" strokeWidth="3" />
       {flame ? <path d="M0 -24c-13 -8 -7 -20 0 -30c7 10 13 22 0 30z" fill="#ffc62e" stroke="#f97316" strokeWidth="3" /> : null}
       <path
         d="M-27 -48c-30 -26 -27 -72 27 -76c54 4 57 50 27 76z"

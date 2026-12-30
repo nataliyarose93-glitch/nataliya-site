@@ -14,6 +14,9 @@
   --g-ok-tint: var(--ok-bg);
   --g-guide: var(--scope-dim);
 
+  /* Drawings keep their own colours in the dark theme, so what is drawn on them stays dark. */
+  --g-on-art: #13233c;
+
   /* Fills only, never text. */
   --g-yellow: #ffc62e;
   --g-yellow-deep: #d99a00;
@@ -584,7 +587,7 @@
   box-shadow: 0 4px 0 var(--g-yellow-deep);
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--g-ink);
+  color: var(--g-on-art);
   touch-action: manipulation;
 }
 
@@ -734,6 +737,10 @@
   stroke-linecap: round;
 }
 
+.g-crack {
+  stroke: var(--g-on-art);
+}
+
 .g-base,
 .g-sink,
 .g-pin {
@@ -760,13 +767,13 @@
 
 .g-face {
   fill: none;
-  stroke: var(--g-ink);
+  stroke: var(--g-on-art);
   stroke-width: 3.5;
   stroke-linecap: round;
 }
 
 .g-face .g-face-dot {
-  fill: var(--g-ink);
+  fill: var(--g-on-art);
   stroke: none;
 }
 
@@ -781,7 +788,7 @@
 .g-art-label {
   font-size: 19px;
   font-weight: 700;
-  fill: var(--g-ink);
+  fill: var(--g-on-art);
 }
 
 .g-smoke {

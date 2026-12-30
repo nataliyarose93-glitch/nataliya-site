@@ -256,7 +256,7 @@ const ROUNDS: Round[] = [
   {
     id: 'coil',
     name: '换线圈',
-    goals: ['电流跳得太快。换只线圈，再穿过窄道', '前面有一段急升，太稳的线圈跟不上'],
+    goals: ['电流跳得太快，换只线圈再飞', '前面有一段急升，太稳的线圈跟不上'],
     View: PickTheCoil,
     won: {
       title: '大线圈稳，小线圈快',
@@ -266,7 +266,7 @@ const ROUNDS: Round[] = [
   {
     id: 'path',
     name: '留条路',
-    goals: ['按一下，看看断开时会怎样', '换了新开关。放一个单向阀，给电流留条路'],
+    goals: ['按一下，看看断开时会怎样', '放一个单向阀，给电流留条路'],
     View: FindThePath,
     won: {
       title: '断开时，要给电流留条路',

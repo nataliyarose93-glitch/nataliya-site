@@ -7,6 +7,7 @@ import {
   type ComponentType,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react'
 import type { GameProps } from '../../levels/types'
@@ -83,6 +84,14 @@ export function Game({ title, rounds, onComplete }: Props) {
   const refocus = useRef(false)
   /** A round ends once, even if its clock ticks again before React renders. */
   const settled = useRef(false)
+  /**
+   * A card can slide in under a finger that still holds a control. Letting go there clicks the
+   * card's button in Chrome, so a card only listens to presses that began on it.
+   */
+  const pressed = useRef(false)
+  const ifFresh = (e: MouseEvent, act: () => void) => {
+    if (e.detail === 0 || pressed.current) act()
+  }
 
   const round = rounds[index]
   const last = index === rounds.length - 1
@@ -92,6 +101,7 @@ export function Game({ title, rounds, onComplete }: Props) {
     setAttempt((n) => n + 1)
     setOverlay(null)
     settled.current = false
+    pressed.current = false
     refocus.current = true
   }
   const nextRound = () => {
@@ -111,6 +121,10 @@ export function Game({ title, rounds, onComplete }: Props) {
     settled.current = true
     setOverlay({ kind: 'win', note })
     if (last) onComplete({ stars: starsFor(misses) })
+  }
+
+  const pressCard = () => {
+    pressed.current = true
   }
 
   // Keyboard players go from the card's button back to the control without hunting for it.
@@ -196,17 +210,17 @@ export function Game({ title, rounds, onComplete }: Props) {
         </div>
 
         {overlay?.kind === 'fail' ? (
-          <div className="g-card is-fail" role="group" aria-label="失败了">
+          <div className="g-card is-fail" onPointerDown={pressCard} role="group" aria-label="失败了">
             <h3>{overlay.failure.title}</h3>
             <p>{overlay.failure.hint}</p>
-            <button type="button" className="g-btn" data-primary onClick={restart}>
+            <button type="button" className="g-btn" data-primary onClick={(e) => ifFresh(e, restart)}>
               再试一次
             </button>
           </div>
         ) : null}
 
         {overlay?.kind === 'win' ? (
-          <div className="g-card is-win" role="group" aria-label="这一轮过了">
+          <div className="g-card is-win" onPointerDown={pressCard} role="group" aria-label="这一轮过了">
             <Confetti />
             <svg className="g-badge" viewBox="0 0 72 72" aria-hidden="true">
               <circle cx="36" cy="36" r="34" />
@@ -217,7 +231,7 @@ export function Game({ title, rounds, onComplete }: Props) {
             {overlay.note ? <p className="g-note">{overlay.note}</p> : null}
             {round.won.terms ? <p className="g-terms">{round.won.terms}</p> : null}
             {last ? null : (
-              <button type="button" className="g-btn" data-primary onClick={nextRound}>
+              <button type="button" className="g-btn" data-primary onClick={(e) => ifFresh(e, nextRound)}>
                 下一轮
               </button>
             )}

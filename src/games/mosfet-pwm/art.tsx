@@ -85,7 +85,7 @@ export function Drone({ lift, shake, spin, flying, celsius, coil, mood, smoke, d
       <rect x="112" y="200" width="116" height="9" rx="4" fill="#7f93ab" stroke="#13233c" strokeWidth="2.5" />
       <ellipse cx="170" cy="40" rx="92" ry="25" fill="none" stroke={done ? '#22b45f' : 'var(--g-tint-border)'} strokeWidth={done ? 9 : 6} strokeDasharray={done ? undefined : '10 9'} />
       <g transform={`translate(${170 + shake} ${y}) rotate(${shake * 1.6 + (mood === 'dead' ? 11 : 0)})`}>
-        <path d={`M36 8H${92 - r}`} stroke="#13233c" strokeWidth="4" />
+        <path d={`M36 8H${92 - r}`} stroke="var(--g-ink)" strokeWidth="4" />
         <g transform="translate(90 8)">
           <circle r={r} fill="#d98a3a" stroke="#13233c" strokeWidth="3" />
           <circle r={r * 0.42} fill="var(--g-tint)" stroke="#13233c" strokeWidth="2.5" />
@@ -93,10 +93,10 @@ export function Drone({ lift, shake, spin, flying, celsius, coil, mood, smoke, d
             <path key={i} d={`M0 ${-r * 0.45}V${-r * 0.97}`} stroke="#13233c" strokeWidth="1.6" transform={`rotate(${i * 36})`} />
           ))}
         </g>
-        <path d="M-34 -8L-70 -26M34 -8L70 -26" stroke="#13233c" strokeWidth="6" strokeLinecap="round" />
+        <path d="M-34 -8L-70 -26M34 -8L70 -26" stroke="var(--g-ink)" strokeWidth="6" strokeLinecap="round" />
         {[-70, 70].map((x) => (
           <g key={x}>
-            <path d={`M${x} -26v-12`} stroke="#13233c" strokeWidth="5" />
+            <path d={`M${x} -26v-12`} stroke="var(--g-ink)" strokeWidth="5" />
             <ellipse cx={x} cy="-40" rx={blade} ry="4.5" fill="#cbd6e2" stroke="#13233c" strokeWidth="2.5" />
           </g>
         ))}
@@ -106,7 +106,7 @@ export function Drone({ lift, shake, spin, flying, celsius, coil, mood, smoke, d
         <g className="g-heat" opacity={Math.max(0, Math.min(1, heat))} transform="translate(-40 34) scale(0.5)">
           <path d="M50 26q-7 -7 0 -13t0 -12M80 26q-7 -7 0 -13t0 -12M110 26q-7 -7 0 -13t0 -12" />
         </g>
-        <path d="M-26 24v12M26 24v12" stroke="#13233c" strokeWidth="4" strokeLinecap="round" />
+        <path d="M-26 24v12M26 24v12" stroke="var(--g-ink)" strokeWidth="4" strokeLinecap="round" />
         {smoke ? <Smoke x={0} y={-34} /> : null}
       </g>
     </svg>
