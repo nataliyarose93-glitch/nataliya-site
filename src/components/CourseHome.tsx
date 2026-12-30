@@ -1,13 +1,19 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BADGES } from '../data/badges'
 import { COURSE, lessonCode, MAIN_LESSONS, OPTIONAL_LESSONS, type Lesson } from '../data/course'
 import { EXAMPLE } from '../data/example'
+import { planAt, powerText } from '../data/power'
 import { hasGame } from '../levels'
 import type { Stars } from '../levels/types'
+import { usePower } from '../lib/power'
 import { useProgress } from '../lib/progress'
 import { href } from '../lib/route'
+import { Fold } from './Fold'
 import { LessonArt } from './lessonArt'
 import { Difficulty, NewParams, StarRow } from './LevelMarks'
-import { SupplyMap } from './SupplyMap'
+import { PowerPicker } from './PowerPicker'
+import { PowerSources } from './PowerSources'
+import { SupplyExtras, SupplyMap } from './SupplyMap'
 
 function LevelCard({
   lesson,
@@ -49,84 +55,136 @@ function LevelCard({
   )
 }
 
-export function CourseHome() {
+/** What was open when the visitor left for a level, so that going back finds the same page. */
+const leftOpen = new Set<string>()
+
+type MoreProps = {
+  title: string
+  note: string
+  id: string
+  /** Changes to true when an address points here. */
+  wanted?: boolean
+  children: ReactNode
+}
+
+function More({ title, note, id, wanted = false, children }: MoreProps) {
+  const [open, setOpen] = useState(wanted || leftOpen.has(id))
+  const [seen, setSeen] = useState(wanted)
+  if (seen !== wanted) {
+    setSeen(wanted)
+    if (wanted) setOpen(true)
+  }
+  return (
+    <details
+      id={`section-${id}`}
+      className="home-more card-anchor"
+      open={open}
+      onToggle={(e) => {
+        const now = e.currentTarget.open
+        setOpen(now)
+        if (now) leftOpen.add(id)
+        else leftOpen.delete(id)
+      }}
+    >
+      <summary>
+        <h2>{title}</h2>
+        <span>{note}</span>
+      </summary>
+      <div>{children}</div>
+    </details>
+  )
+}
+
+export function CourseHome({ section }: { section?: string }) {
   const { stars, read } = useProgress()
   const open = MAIN_LESSONS.filter((l) => !stars.has(l.id))
   const next = open.find((l) => hasGame(l.id)) ?? open[0] ?? MAIN_LESSONS[0]
   const passed = MAIN_LESSONS.length - open.length
   const total = MAIN_LESSONS.reduce((sum, l) => sum + (stars.get(l.id) ?? 0), 0)
 
-  return (
-    <main className="gallery-wrap flow-home">
-      <header className="sheet-hero quest-hero">
-        <div>
-          <p className="gallery-kicker">大功率开关电源闯关</p>
-          <h1 className="flow-title" data-page-title tabIndex={-1}>
-            一关一关，造出一台 {EXAMPLE.name}
-          </h1>
-          <p className="sheet-subtitle">
-            从只转一个旋钮开始，每关多学一点，最后让整台电源通过验收。不用买器件，也不用接线。
-          </p>
-          <div className="flow-ctas">
-            <a className="btn-outline btn-solid" href={href.lesson(next.id)}>
-              {passed > 0 ? '继续' : '开始'}：{lessonCode(next)} {next.title} →
-            </a>
-            {OPTIONAL_LESSONS[0] ? (
-              <a className="btn-outline" href={href.lesson(OPTIONAL_LESSONS[0].id)}>
-                零基础？先热身
-              </a>
-            ) : null}
-            <a className="btn-outline" href={href.workflow}>
-              有基础？看设计流程
-            </a>
-          </div>
-        </div>
-        <div className="quest-score">
-          <p className="quest-totals">
-            <span>
-              <strong>
-                {passed}
-                <small> / {MAIN_LESSONS.length}</small>
-              </strong>
-              过关
-            </span>
-            <span>
-              <strong>
-                {total}
-                <small> / {MAIN_LESSONS.length * 3}</small>
-              </strong>
-              星星
-            </span>
-          </p>
-          <ul className="badges" aria-label="徽章">
-            {BADGES.map((badge) => {
-              const earned = badge.earned(stars)
-              return (
-                <li key={badge.id} className={earned ? 'is-earned' : undefined}>
-                  <i aria-hidden="true">{earned ? '★' : ''}</i>
-                  <span>
-                    <strong>{badge.name}</strong>
-                    {earned ? '已获得' : badge.how}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-          <p className="fine-print">进度只保存在本机浏览器中。</p>
-        </div>
-        <SupplyMap stars={stars} />
-      </header>
+  const watts = usePower()
+  const plan = watts === null ? null : planAt(watts)
+  const [picking, setPicking] = useState(watts === null)
+  /** Two states, one focus each: picking a power, or looking at what it takes. */
+  const picked = plan !== null && !picking
 
-      <section id="section-course" className="card-anchor flow-board" aria-labelledby="course-title">
-        <div className="course-head">
-          <h2 id="course-title" className="result-title">
-            关卡地图 <span>主线 {MAIN_LESSONS.length} 关</span>
-          </h2>
-          <p>
-            每一关都开着，可以跳着玩。第一次来，先看<a className="text-link" href={href.start}>开始前</a>
-            。不懂的词，查<a className="text-link" href={href.glossary()}>术语表</a>。
+  const stage = useRef<HTMLElement>(null)
+  const was = useRef(picked)
+  useEffect(() => {
+    const box = stage.current
+    if (!box || was.current === picked) return
+    was.current = picked
+    // The control that was just used may have folded away with the focus in it.
+    const at = document.activeElement
+    if (!at || at === document.body || at.closest('[inert]')) {
+      const find = (what: string) => box.querySelector<HTMLElement>(what)
+      const to = picked ? find('[data-page-title]') : (find('[aria-pressed=true]') ?? find('input[type=range]'))
+      to?.focus({ preventScroll: true })
+    }
+    if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' })
+  }, [picked])
+
+  const Question = picked ? 'p' : 'h1'
+  return (
+    <main className="gallery-wrap home">
+      <section ref={stage} className={`home-stage card-anchor${picked ? ' is-picked' : ''}`}>
+        <Fold open={!picked}>
+          <Question className="home-question" data-page-title={picked ? undefined : true} tabIndex={-1}>
+            你想造多大的开关电源？
+          </Question>
+          <p className="home-hint">拖一拖，或者点一个，看看里面。</p>
+        </Fold>
+        <PowerPicker open={!picked} onDone={() => setPicking(false)} onReopen={() => setPicking(true)} />
+        <SupplyMap plan={plan} shown={picked} stars={stars}>
+          <p className="power-danger">
+            只看原理，别照着造。功率再小，里面也有市电和约 400&nbsp;V，碰到可能致命，断电后也可能还有电。48&nbsp;V
+            也不能短路：电流越大，电弧和烫伤越厉害，还可能起火。
           </p>
-        </div>
+        </SupplyMap>
+        {plan && !picked ? (
+          <button type="button" className="btn-outline btn-solid home-next" onClick={() => setPicking(false)}>
+            看 {powerText(plan.watts)} 里面
+          </button>
+        ) : (
+          <a className="btn-outline btn-solid home-next" href={href.lesson(next.id)}>
+            {passed > 0 ? '继续' : '开始'}：{lessonCode(next)} {next.title} →
+          </a>
+        )}
+      </section>
+
+      {picked && plan ? (
+        <>
+          <More id="parts" title="其他部分" note="规格、辅助电源、控制、保护……">
+            <SupplyExtras plan={plan} stars={stars} />
+          </More>
+          <More id="why" title="为什么这样造" note="理由和来源">
+            <PowerSources plan={plan} />
+          </More>
+        </>
+      ) : null}
+      <More
+        id="course"
+        title="全部关卡"
+        note={`过关 ${passed} / ${MAIN_LESSONS.length}，星星 ${total} / ${MAIN_LESSONS.length * 3}`}
+        wanted={section === 'course'}
+      >
+        <p>
+          关卡里的数字都用 {EXAMPLE.power} 这个例子，不跟着上面选的功率变。每一关都开着，可以跳着玩。进度只保存在本机浏览器中。
+        </p>
+        <ul className="badges" aria-label="徽章">
+          {BADGES.map((badge) => {
+            const earned = badge.earned(stars)
+            return (
+              <li key={badge.id} className={earned ? 'is-earned' : undefined}>
+                <i aria-hidden="true">{earned ? '★' : ''}</i>
+                <span>
+                  <strong>{badge.name}</strong>
+                  {earned ? '已获得' : badge.how}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
         {COURSE.map((part) => (
           <section key={part.id} className="course-part" data-tone={part.tone} aria-label={part.name}>
             <header className="phase-head">
@@ -147,7 +205,12 @@ export function CourseHome() {
             </ol>
           </section>
         ))}
-      </section>
+      </More>
+      <p className="home-links">
+        {OPTIONAL_LESSONS[0] ? <a href={href.lesson(OPTIONAL_LESSONS[0].id)}>零基础？先热身</a> : null}
+        <a href={href.start}>开始前</a>
+        <a href={href.glossary()}>术语表</a>
+      </p>
     </main>
   )
 }
