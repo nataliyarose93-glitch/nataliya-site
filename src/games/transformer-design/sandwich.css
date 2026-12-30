@@ -1,0 +1,213 @@
+.sand-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+}
+
+.sand-title i {
+  font-style: normal;
+}
+
+.sand-title .is-ok {
+  color: var(--g-ok);
+}
+
+.sand-title .is-bad {
+  color: var(--g-second);
+}
+
+/* The drawing keeps its colours in both themes. */
+.sand-core {
+  stroke: #13233c;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+}
+
+.sand-gap {
+  fill: var(--g-tint);
+}
+
+.sand-read {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-on-art);
+}
+
+.sand-read.is-bad {
+  fill: #7a2e00;
+  stroke: #ffd98a;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.sand-slice {
+  transition: transform 0.22s var(--ease);
+}
+
+.sand-metal {
+  stroke: #13233c;
+  stroke-width: 1.5;
+}
+
+.sand-metal.is-p {
+  fill: #d92d20;
+}
+
+.sand-metal.is-s {
+  fill: #8b5cf6;
+}
+
+.sand-turns {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+.sand-hot {
+  fill: #ffc62e;
+}
+
+.sand-burn {
+  fill: #ff8a00;
+}
+
+.sand-fringe {
+  fill: none;
+  stroke: #b45309;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.sand-fringe.is-bad {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
+.sand-over {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.sand-name {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #ffffff;
+  stroke: #13233c;
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.sand-paper {
+  fill: #fff3c4;
+  stroke: #b98a1d;
+  stroke-width: 1;
+}
+
+.sand-paper.is-thin {
+  fill: #ffb84d;
+}
+
+.sand-bolt {
+  fill: #d92d20;
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.sand-hill {
+  fill: color-mix(in srgb, var(--g-second) 30%, transparent);
+  stroke: var(--g-second);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.sand-ground {
+  stroke: var(--g-border-2);
+  stroke-width: 2;
+}
+
+.sand-note {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--g-ink-2);
+}
+
+.sand-meters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.sand-meters > .g-meter {
+  flex: 1;
+  min-width: 0;
+}
+
+.sand-row {
+  display: flex;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sand-tile {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  margin: 0 2px;
+  border: 2px solid var(--g-on-art);
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.sand-tile.is-p {
+  background: #c9281c;
+}
+
+.sand-tile.is-s {
+  background: #7444dd;
+}
+
+.sand-tile.is-picked {
+  box-shadow: 0 0 0 4px var(--g-yellow);
+  transform: translateY(-5px);
+}
+
+.sand-order.is-off {
+  opacity: 0.55;
+}
+
+.sand-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.35rem 0.2rem 0;
+  font-size: 0.8rem;
+  color: var(--g-ink-2);
+}
+
+@media (max-width: 720px) {
+  .sand-scene {
+    height: 262px;
+  }
+
+  .sand-meters {
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sand-slice {
+    transition: none;
+  }
+}
