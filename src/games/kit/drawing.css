@@ -95,13 +95,13 @@
 }
 
 .d-no circle {
-  fill: #13233c;
+  fill: var(--g-ink);
 }
 
 .d-no text {
   font-size: 12px;
   font-weight: 700;
-  fill: #ffffff;
+  fill: var(--g-surface);
 }
 
 .d-switch {

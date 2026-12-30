@@ -71,7 +71,7 @@ export function Circuit({ closed, loop, amps, moved, henries, mood, valve, bang,
       </g>
       {children}
       {valve ? <ValveMark valve={valve} /> : null}
-      {bang === 'switch' ? <Bang x={X.switch} y={AT.switch[1] - 8} /> : null}
+      {bang === 'switch' ? <Bang x={X.switch} y={AT.switch[1] - 24} /> : null}
       {bang === 'battery' ? <Bang x={X.battery} y={AT.battery[1] - 34} /> : null}
     </svg>
   )
