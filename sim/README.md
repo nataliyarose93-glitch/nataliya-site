@@ -2,6 +2,8 @@
 
 Each folder has `run.py` (builds the netlist, runs ngspice, writes `reference.json`) and a test that compares the game's `physics.ts` with it. Needs ngspice and numpy; `npm test` needs only the saved JSON. All part values are generic.
 
+`kit/` is different: `slow-device.test.ts` runs the shared game clock in jsdom, with up to 900 frames between two redraws.
+
 ## how-smps-works
 
 Synchronous buck, 22 µH, 22 µF, 5 Ω lamp, 8 to 18 V in, two made-up logic-level MOSFETs.

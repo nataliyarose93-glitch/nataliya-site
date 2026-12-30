@@ -20,10 +20,10 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Slider.tsx` | One parameter: drag, − and +, arrow keys, linear or log. `compact` when a round has more than one, `disabled` while a run plays |
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
-| `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/hooks.ts` | `useSim` is the clock of a round. It ticks at most once per redraw, so a slow device never runs a tick with the last step or old settings. `useKept` is a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
 
-A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
+A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. All timing goes through `useSim`: a round has no timer of its own. `misses` lets it go easier on somebody who is struggling.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

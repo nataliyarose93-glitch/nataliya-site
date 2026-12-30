@@ -82,7 +82,7 @@ export function Game({ title, rounds, onComplete }: Props) {
   const [kept, setKept] = useState(() => new Map<string, number>())
   const root = useRef<HTMLElement>(null)
   const refocus = useRef(false)
-  /** A round ends once, even if its clock ticks again before React renders. */
+  /** A round ends once, even if it says so twice before React renders. */
   const settled = useRef(false)
   /**
    * A card can slide in under a finger that still holds a control. Letting go there clicks the
@@ -202,7 +202,7 @@ export function Game({ title, rounds, onComplete }: Props) {
           <round.View
             key={`${round.id}-${attempt}`}
             step={step}
-            // Counted from the step on screen: a slow device can run another tick, and call this again, before React redraws.
+            // Counted from the step on screen, so two calls before a redraw move on by one.
             nextStep={() => setStep(step + 1)}
             win={win}
             fail={fail}
