@@ -71,7 +71,8 @@
   cursor: grabbing;
 }
 
-.g .ss-part:focus-visible {
+/* The browser's own outline would grow with the scale of the board. */
+.g .ss-part:focus {
   outline: none;
 }
 
