@@ -34,7 +34,8 @@ export function PowerTheMast({ step, nextStep, win, fail, live, kept }: RoundPro
   const still = useReducedMotion()
   const { kHz } = JOBS[step]
   const target = outputVolts(ratio, dead * 1e-9, kHz * 1e3)
-  const shorts = conductsTogether(dead, WORST)
+  /** No short, but too close to one to count as a design. */
+  const shorts = conductsTogether(dead, WORST + 20)
 
   const s = useSim(live, () => ({ t: 0, time: 0, volts: 0, slow: 0, end: '' as '' | 'flood' | 'burnt' }), (s, dt) => {
     if (!going) {
@@ -50,11 +51,12 @@ export function PowerTheMast({ step, nextStep, win, fail, live, kept }: RoundPro
     if (s.end === '' && s.volts > BURNT) Object.assign(s, { end: 'burnt', t: RUN - 1 })
     if (s.t < RUN) return
     if (s.end === 'flood')
-      return fail({ title: '空档不够，母线短路了', hint: `浅色是最慢的时候。最慢的一扇要 ${WORST} ns 才关严，空档得比它长。真的直通，管子会当场炸裂伤人。` })
+      return fail({ title: '空档不够，母线短路了', hint: `浅色是最慢的时候。最慢的一扇要 ${WORST} ns 才关严，空档得比它长，还要留余量。真的直通，管子会当场炸裂伤人。` })
     if (s.end === 'burnt')
       return fail({ title: '电压太高，基站烧了', hint: `它只要 ${RATED} V。匝比大一点，输出就低一点。` })
     s.t = 0
     setGoing(false)
+    if (shorts) return setLast('这次没短路，但空档没留余量')
     if (target < BAND[0]) return setLast(`只有 ${target.toFixed(1)} V，还不够`)
     if (target > BAND[1]) return setLast(`${target.toFixed(1)} V，高了一点`)
     setLast(undefined)
@@ -66,7 +68,7 @@ export function PowerTheMast({ step, nextStep, win, fail, live, kept }: RoundPro
   const flood = s.end === 'flood'
   const share = 2 * dead * 1e-9 * kHz * 1e3
   const c = cycleAt(s.time, 0.12 + share * 0.7)
-  const good = going && s.t > 1.6 && s.end === '' && target >= BAND[0] && target <= BAND[1]
+  const good = going && !shorts && s.t > 1.6 && s.end === '' && target >= BAND[0] && target <= BAND[1]
   const start = () => {
     setLast(undefined)
     setGoing(true)
@@ -84,7 +86,7 @@ export function PowerTheMast({ step, nextStep, win, fail, live, kept }: RoundPro
               </Scene>
               <Bars L={L} dead={dead} max={MAX} share={share} note={`${(share * 100).toFixed(0)}%`}
                 gates={GATES.map((g) => ({ ...g, shut: going ? g.shut + (g.worst - g.shut) * s.slow : g.shut }))} />
-              {shorts && !going ? <text className="lock-note is-warn" x={L.strip.right} y={L.small ? L.strip.top - 12 : 24} textAnchor="end">空档可能不够</text> : null}
+              {shorts && !going ? <text className="lock-note is-warn" x={L.strip.right} y={L.small ? L.strip.top - 12 : 24} textAnchor="end">空档没留够余量</text> : null}
             </svg>
           ) : null}
           <span className="g-plot-title">{flood ? '短路了！' : s.end === 'burnt' ? '电压太高了！' : good ? '基站开机了！' : going ? '通电了…' : last ?? `基站要 ${RATED} V，每秒来回 ${kHz / 10} 万次`}</span>

@@ -6,8 +6,9 @@ import { CoreTrace, Gadget, Gate, Scene, Strip, type Sample } from './art'
 import { layout, type Layout } from './layout'
 import { BUS, FULL_AMPS, steady, type Steady } from './physics'
 
-/** The switch breaks down above this. */
-const BREAKS = 650
+/** The switch is rated for this, and the red line keeps a fifth of it in reserve. */
+const RATING = 800
+const BREAKS = 0.8 * RATING
 const RATED = 12
 const SLACK = 1.3
 const BURNT = 15.5
@@ -28,7 +29,7 @@ function busAt(t: number) {
 }
 
 const WHY = {
-  pierced: { title: '开关管被击穿了', hint: '右边圈数越少，输出顶回来的电压越高，加上母线就超过 650 V。多绕几圈。真的击穿时，管子会炸，碎片会伤人。' },
+  pierced: { title: '余量用光，开关管击穿了', hint: '右边圈数越少，输出顶回来的电压越高，加上母线就越过 640 V 的红线。管子额定 800 V，余量用掉以后，再遇上雷击或更高的尖峰，就会击穿。多绕几圈。真的击穿时，管子会炸，碎片会伤人。' },
   full: { title: '电流太大，磁芯存满了', hint: '右边圈数太多，每次只能接通一小会儿，电流就得冲得很高。少绕几圈。真的管子会当场炸裂。' },
   burnt: { title: '小控烧了', hint: '输出太高。母线升高，或者圈数变多，接通时间都要缩短。' },
   asleep: { title: '小控断电了', hint: '输出太低。母线往下掉的时候，接通时间要加长。' },
@@ -48,7 +49,7 @@ export function RideTheStorm({ step, nextStep, win, fail, live, kept }: RoundPro
 
   const s = useSim(
     live,
-    () => ({ bus: BUS, now: at(BUS), volts: at(BUS).volts, t: -1, held: 0, high: 0, low: 0, phase: 0, time: 0, party: 0, end: '' as '' | keyof typeof WHY, after: 0 }),
+    () => ({ bus: BUS, now: at(BUS), volts: at(BUS).volts, t: -1, held: 0, high: 0, low: 0, phase: 0, time: 0, party: 0, top: 0, end: '' as '' | keyof typeof WHY, after: 0 }),
     (s, dt) => {
       if (!still) {
         s.time += dt
@@ -62,8 +63,8 @@ export function RideTheStorm({ step, nextStep, win, fail, live, kept }: RoundPro
       if (s.party > 0) {
         s.party -= dt
         if (s.party > 0) return
-        if (stormy) return win(`你的方案：右边 ${turns} 圈，开关最多扛 ${at(420).stress.toFixed(0)} V，没碰到 ${BREAKS} V。`)
-        Object.assign(s, { t: -1, held: 0 })
+        if (stormy) return win(`你的方案：右边 ${turns} 圈，开关最多扛过 ${s.top.toFixed(0)} V。管子额定 ${RATING} V，还留着 ${Math.floor(100 * (1 - s.top / RATING))}% 的余量。`)
+        Object.assign(s, { t: -1, held: 0, top: 0 })
         setGoing(false)
         return nextStep()
       }
@@ -75,6 +76,7 @@ export function RideTheStorm({ step, nextStep, win, fail, live, kept }: RoundPro
       s.now = at(s.bus)
       s.volts = ease(s.volts, s.now.volts, dt, going ? 0.16 : 0.06)
       if (!going) return
+      s.top = Math.max(s.top, s.now.stress)
       if (s.now.stress > BREAKS) s.end = 'pierced'
       else if (s.now.peak > FULL_AMPS) s.end = 'full'
       s.high = s.volts > BURNT ? s.high + dt : 0

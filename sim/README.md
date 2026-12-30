@@ -83,7 +83,7 @@ What the game leaves out:
 
 - Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually.
 - Losses in the windings, the core and the switch.
-- The voltage rating of 650 V is a hard line in the game. A real design keeps well below its rating.
+- The switch is rated 800 V, and the game treats 80 % of that, 640 V, as a hard line. A real switch does not fail exactly there.
 - Nothing regulates the output except the player.
 - Slow motion: 1 s in the first round is 7.4 µs. In the later rounds only the picture is slowed down.
 
@@ -101,6 +101,7 @@ With no dead time, the current from the bus reaches 233 to 661 A in ngspice. The
 What the game leaves out:
 
 - How long a switch needs to shut depends on the load: 72 ns at 1 A, about 140 ns from 3 to 16 A. In the game the times are made up, differ from switch to switch, and in round 2 drift much more than real ones would.
+- Round 3 asks for 20 ns above the slowest gate before it accepts a design. That is a game value, not a rule for a real bridge.
 - Leakage inductance, which takes away more of each push, and ringing at the diodes.
 - Drift of the core to one side when the two pushes are not equal. The page names it as a common mistake, the game does not show it.
 - Resonance that could charge the switches during the dead time, so that they close without loss. Level 9 is about that.

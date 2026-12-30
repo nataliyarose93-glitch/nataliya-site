@@ -63,7 +63,7 @@ export function RideTheEdge({ step, nextStep, win, fail, live, kept }: RoundProp
       if (s.party > 0) {
         s.party -= dt
         if (s.party > 0) return
-        if (step === JOBS.length - 1) return win(`最险的时候，离短路只差 ${s.closest.toFixed(0)} ns。`)
+        if (step === JOBS.length - 1) return win(`最险的时候，还剩 ${s.closest.toFixed(0)} ns 余量。真机的空档通常一次定好，按最慢的情况再加余量，不会贴着边调。`)
         Object.assign(s, { t: -1, held: 0, low: 0, closest: 1e3, slowest: JOBS[step + 1].slowest[0][1] })
         return nextStep()
       }
@@ -75,7 +75,7 @@ export function RideTheEdge({ step, nextStep, win, fail, live, kept }: RoundProp
         s.end = 'flood'
         return
       }
-      if (s.volts >= ENOUGH) {
+      if (s.volts >= ENOUGH - 0.05) {
         if (s.t < 0) s.t = 0
         s.held += dt
         s.closest = Math.min(s.closest, dead - s.slowest)
@@ -91,7 +91,7 @@ export function RideTheEdge({ step, nextStep, win, fail, live, kept }: RoundProp
   const joy = s.party > 0
   const share = 2 * dead * 1e-9 * job.kHz * 1e3
   const c = cycleAt(s.time, 0.12 + share * 0.9)
-  const good = s.volts >= ENOUGH && s.end === ''
+  const good = s.volts >= ENOUGH - 0.05 && s.end === ''
   const near = dead - s.slowest < 22
   return (
     <>
@@ -109,7 +109,7 @@ export function RideTheEdge({ step, nextStep, win, fail, live, kept }: RoundProp
             </svg>
           ) : null}
           <span className="g-plot-title">
-            {flood ? '短路了！' : s.end === 'dark' ? '灯灭了' : joy ? '稳住了！' : !good ? `灯不够亮，至少要 ${ENOUGH} V` : near ? '快撞上了，往右让一让' : '闸的快慢在变，跟住它'}
+            {flood ? '短路了！' : s.end === 'dark' ? '灯灭了' : joy ? '稳住了！' : !good ? `灯不够亮，至少要 ${ENOUGH} V` : near ? '快撞上了，往右让一让' : '闸的快慢在变，留够余量'}
           </span>
         </div>
       </Stage>

@@ -25,7 +25,7 @@ type Phase = 'idle' | 'push' | 'closing' | 'gap'
 
 const WHY = {
   flood: { title: '上下同时打开，母线短路了', hint: '一边还没关严，另一边就开了，400 V 直接冲到底。真的管子几微秒就会炸裂，碎片和电弧会伤人。看准全关上再按。' },
-  dark: { title: '等太久，灯灭了', hint: '两边都关着，就没有能量过去。一关严，就马上开另一边。' },
+  dark: { title: '等太久，灯灭了', hint: '两边都关着，就没有能量过去。确认关严以后，别等太久就开另一边。' },
 }
 
 /** Round 1: the player is the dead time. The gates shut by themselves; when to open the others is one press. */
@@ -56,7 +56,7 @@ export function OpenByHand({ step, nextStep, win, fail, live, misses }: RoundPro
       if (s.party > 0) {
         s.party -= dt
         if (s.party > 0) return
-        if (step === JOBS.length - 1) return win(`关严以后，你平均只多等了 ${Math.round(s.waits.reduce((a, b) => a + b, 0) / s.waits.length)} ns。`)
+        if (step === JOBS.length - 1) return win(`关严以后，你平均多等了 ${Math.round(s.waits.reduce((a, b) => a + b, 0) / s.waits.length)} ns。真机上看不见闸关没关严，所以要多留余量。`)
         Object.assign(s, { phase: 'idle', flips: 0, waits: [], since: 0, spans: [], t: 0, pair: 'b' })
         release()
         return nextStep()
@@ -111,7 +111,7 @@ export function OpenByHand({ step, nextStep, win, fail, live, misses }: RoundPro
     : s.phase === 'idle' ? '水从 400 V 往下流，推着轮子转'
     : s.phase === 'gap' ? '两边都关严了'
     : s.phase === 'closing' ? '正在关…'
-    : wait === undefined ? '等这边自己关上' : wait < 45 ? `只多等了 ${wait.toFixed(0)} ns，漂亮！` : wait < 110 ? `多等了 ${wait.toFixed(0)} ns，不错` : `多等了 ${wait.toFixed(0)} ns，灯暗了一下`
+    : wait === undefined ? '等这边自己关上' : wait < 45 ? `多等了 ${wait.toFixed(0)} ns，灯很亮` : wait < 110 ? `多等了 ${wait.toFixed(0)} ns，不错` : `多等了 ${wait.toFixed(0)} ns，灯暗了一下`
   return (
     <>
       <Stage wide>
