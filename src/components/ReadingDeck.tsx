@@ -3,6 +3,7 @@ import { lessonCode, lessonsForTest } from '../data/course'
 import { EXAMPLE } from '../data/example'
 import { safetyOf } from '../data/safety'
 import {
+  HIGH_VOLTAGE_NOTICE,
   SECTION_LABELS,
   SECTION_ORDER,
   type TestCard,
@@ -10,7 +11,7 @@ import {
 import { TEST_TONES } from '../data/tone'
 import { stageCode, stagesForTest } from '../data/workflow'
 import { href } from '../lib/route'
-import { IconFlow } from './icons'
+import { IconFlow, IconWarn } from './icons'
 import { testCode } from './IndexBench'
 import { ScopeScreen } from './ScopeScreen'
 import { SectionStrip } from './SectionStrip'
@@ -57,6 +58,18 @@ export function ReadingDeck({
 
   return (
     <main className="sheet" data-tone={TEST_TONES[test.tag]} aria-labelledby={titleId}>
+      <aside className="hv-notice" aria-label={HIGH_VOLTAGE_NOTICE.title}>
+        <p className="hv-notice-title">
+          <IconWarn />
+          {HIGH_VOLTAGE_NOTICE.title}
+        </p>
+        <ul className="hv-notice-points">
+          {HIGH_VOLTAGE_NOTICE.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </aside>
+
       <header className="sheet-hero">
         <div className="sheet-hero-main">
           <div>
