@@ -103,18 +103,15 @@ type Props = {
   /** Volts on the two voltage lanes, and amps on the one between them. */
   range: [number, number]
   amps: [number, number]
-  /** Says in numbers what follows from what. */
-  notes?: boolean
   /** An earlier picture. Dashed behind this one, or in its place while there is no power. */
   ghost?: Setting & { name: string }
-  mood?: Mood
   bang?: 'battery' | 'capacitor' | Spot
   locked?: Spot[]
   onSwap?: (a: Spot, b: Spot) => void
 }
 
 /** The circuit and its waveforms at the same moment. */
-export function Scene({ setting, live, powered, shown = SPAN, target, range, amps, notes = true, ghost, mood, bang, locked, onSwap }: Props) {
+export function Scene({ setting, live, powered, shown = SPAN, target, range, amps, ghost, bang, locked, onSwap }: Props) {
   const { parts, turned, vin, duty } = setting
   const drawing = shown < SPAN
   const head = usePlayhead(live && powered && !drawing, SPAN, SWEEP)
@@ -159,7 +156,7 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
   const floats = Math.round(boat * 10) / 10
   const swim = still || !powered ? 0 : Math.round(time * 12) / 12
   const rig = powered && kind ? RIGS[kind] : 'dive'
-  const face: Mood = bang ? 'dead' : mood ?? (powered && kind && inside(out, target) ? 'happy' : powered && kind ? 'worried' : 'sleepy')
+  const face: Mood = bang ? 'dead' : !powered || !kind ? 'sleepy' : inside(out, target) ? 'happy' : 'worried'
 
   // Closer in for ordinary settings. The dashed picture shrinks along, so the two stay comparable.
   const roof = powered && kind === 'boost' ? Math.max(range[1], 1.08 * nodeVolts(kind, vin, duty, false)) : range[1]
@@ -170,7 +167,7 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
     [fresh, waves, old, vin, target, range, roof, amps, crest],
   )
   const text = noteOf(setting, kind)
-  const label: Record<string, ReactNode> = powered && notes && kind && !drawing ? text : !powered && ghost ? { node: ghost.name } : {}
+  const label: Record<string, ReactNode> = powered && kind && !drawing ? text : !powered && ghost ? { node: ghost.name } : {}
   const start = now && kind ? (on ? Math.floor(at / PERIOD) * PERIOD : (Math.floor(at / PERIOD) + duty) * PERIOD) : 0
   const state = powered ? STATES[result][on ? 0 : 1] : '还没通电'
 
@@ -246,7 +243,13 @@ function noteOf({ vin, duty }: Setting, kind?: Kind): Record<string, ReactNode> 
 type LaneProps = {
   /** The waves are those of another input. */
   fresh: boolean
-  waves?: Waves; old?: Waves; vin: number; target: Target; range: [number, number]; amps: [number, number] }
+  waves?: Waves
+  old?: Waves
+  vin: number
+  target: Target
+  range: [number, number]
+  amps: [number, number]
+}
 
 function lanesOf({ fresh, waves, old, vin, target, range, amps }: LaneProps): Lane[] {
   const traces = (key: 'node' | 'coil'): Lane['traces'] => [

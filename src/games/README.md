@@ -47,7 +47,7 @@ What a copy also has to do:
 - Say on the loss card what the mistake does to a real supply.
 - Say on the page what the drawing leaves out, not only in `sim/README.md`.
 - Check that the takeaway holds for the circuit it is carried over to.
-- Size the dots for the currents of that level, with one rule for all branches, so that more current never looks like less. `dotSize` in `buck/board.ts` covers 0 to 19 A.
+- Dot size shows more or less current, not a measured value. In level 4 the capacitor's dots and the main dots use different formulas, chosen for a 1 A lamp. With other currents, choose the numbers again and check that a larger current never gets clearly smaller dots. `dotSize` in `buck/board.ts` is one formula for every branch, tested from 0 to 19 A.
 - Check that the setting that solved the last round does not solve the new conditions as well.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

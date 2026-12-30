@@ -1,6 +1,6 @@
-# Nataliya · 大功率开关电源闯关
+# Nataliya · 开关电源闯关
 
-Chinese SPA for **nataliya.lol** — anonymous learning game about designing a 3 kW switching supply (PFC + full-bridge LLC), linked to a design workflow and a bench-test catalogue.
+Chinese SPA for **nataliya.lol** — anonymous learning game about designing switching supplies. Visitors pick 100 W to 10 kW on the home page; the levels use one 3 kW example (PFC + full-bridge LLC). Linked to a design workflow and a bench-test catalogue.
 
 ## Stack
 
@@ -31,7 +31,8 @@ npm run preview
 - `src/data/course.ts`: course parts and levels. Level numbers, counts and previous/next follow the order of `COURSE`; ids are the addresses, so keep them stable
 - `src/data/params.ts`: everything a player can set, with its visible effect, name and unit. A level lists what it `teaches` and one `rounds` entry per round: round one has one control, each later round adds one. `npm run dev` throws when a level uses a parameter no earlier level teaches
 - `src/data/example.ts`: the example design. Values not designed yet stay empty and show as 待定. Use generic values and public sources only
-- `src/data/supply.ts`: the block diagram on the home page. A level lights up its `block`
+- `src/data/power.ts`: how a supply is usually built at the power picked on the home page. Every limit has a reason and a public source, and `sim/power` tests them. At 3 kW it must agree with the levels
+- `src/data/supply.ts`: the block diagram on the home page. A level lights up its `block`; `supplyAt` renames or moves blocks with the power but never drops one
 - Moved lesson addresses go in `MOVED_LESSONS` in `course.ts`
 - Any level about the primary side, the bus or bench tests sets `hazard`, which puts a warning next to the game. Main levels need no hardware: simulate how engineers test, never give steps for the reader to follow
 - The page shows 小游戏制作中 and the plan from `course.ts` until a level has a game, and 待写 for text not written yet. A level without a game cannot be passed and shows no stars
