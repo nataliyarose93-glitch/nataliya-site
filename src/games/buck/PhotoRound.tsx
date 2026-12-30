@@ -45,6 +45,7 @@ export function PhotoHunt({ step, nextStep, win, fail, live, misses, kept }: Rou
     s.over = s.volts > RATED ? s.over + dt : 0
     if (s.over > 0.2) {
       setPopped(true)
+      drive.restartAtZero()
       return fail({
         title: '冲得太高，电容烧了',
         hint: '起飞接法越往上越猛：接通 50% 是 2 倍，75% 就是 4 倍。靠上的地方，一点一点推。',

@@ -16,6 +16,8 @@ export function useDrive(kept: Map<string, number>) {
     kind: boost ? ('boost' as const) : ('buck' as const),
     duty,
     setDuty,
+    /** The next try starts at 0. Otherwise a setting that broke the capacitor breaks it again at once. */
+    restartAtZero: () => kept.set('duty', 0),
     volts: (vin: number) => outputVolts(boost ? 'boost' : 'buck', vin, duty / 100),
     wire: (to: 'buck' | 'boost') => {
       if ((to === 'boost') === (boost === 1)) return
