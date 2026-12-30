@@ -2,7 +2,7 @@ import { lazy } from 'react'
 import type { LevelContent } from './types'
 
 export const BRIDGE: LevelContent = {
-  Game: lazy(() => import('../games/bridge/LockGame')),
+  Game: lazy(() => import('../games/bridge/BridgeGame')),
   found: (
     <div className="prose">
       <ol>

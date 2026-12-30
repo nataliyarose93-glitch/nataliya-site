@@ -101,16 +101,30 @@ export function board(room = 0) {
     half === 'upper'
       ? [[secondary, TAP], [secondary, HIGH], [node, HIGH]]
       : [[secondary, TAP], [secondary, DEEP], [node, DEEP], [node, HIGH]]
-  /** From the diodes through coil and load back to the centre tap. */
-  const outputPath: Place[] = [[node, HIGH], [load, HIGH], [load, LOW], [back, LOW], [back, TAP], [secondary, TAP]]
+  /**
+   * The output side in the pieces that carry different currents: the coil's as far as the capacitor and back
+   * to the centre tap, what the capacitor takes or gives, and the steady rest through the load.
+   */
+  const outputFlows: Record<'coil' | 'back' | 'capacitor' | 'load', Place[]> = {
+    coil: [[node, HIGH], [capacitor, HIGH]],
+    back: [[capacitor, LOW], [back, LOW], [back, TAP], [secondary, TAP]],
+    capacitor: [[capacitor, HIGH], [capacitor, LOW]],
+    load: [[capacitor, HIGH], [load, HIGH], [load, LOW], [capacitor, LOW]],
+  }
 
   return {
     width: x(424),
     height: 212,
     core: primary + 16,
-    pins, wires, link, joints, hops, primaryLoop, shortLoop, halfPath, outputPath,
+    pins, wires, link, joints, hops, primaryLoop, shortLoop, halfPath, outputFlows,
   }
 }
 
 export const lengthOf = (path: Place[]) =>
   path.slice(1).reduce((sum, [x, y], i) => sum + Math.abs(x - path[i][0]) + Math.abs(y - path[i][1]), 0)
+
+/**
+ * Width of the dots for a current. One rising formula for the whole drawing, so a larger current never gets
+ * smaller dots: 1 A is 3 wide, 8 A is 5 and 62 A is 8. It is not to scale.
+ */
+export const dotWidth = (amps: number) => 3.1 * Math.abs(amps) ** 0.23

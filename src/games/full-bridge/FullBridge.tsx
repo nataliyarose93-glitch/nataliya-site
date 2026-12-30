@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Face, type Mood } from '../how-smps-works/art'
-import { board, lengthOf, type Arm, type Half, type Place, type SwitchName } from './board'
+import { board, dotWidth, lengthOf, type Arm, type Half, type Place, type SwitchName } from './board'
 import './full-bridge.css'
 
 /** `opening` still conducts although it has been told to open. */
@@ -15,6 +15,11 @@ type Props = {
   primary?: { left: Arm; right: Arm; reverse?: boolean }
   /** The halves of the secondary that carry the coil current. */
   secondary?: Half[]
+  /**
+   * In the primary, in the load, and what the coil has above (+) or below (−) the load's. The capacitor takes
+   * what is too much and returns it, so the load's current stays the same.
+   */
+  amps: { primary: number; load: number; spare: number }
   /** Legs that connect bus to bus. */
   short?: ('left' | 'right')[]
   /** Moves the dots along, in dot spacings. */
@@ -59,14 +64,15 @@ const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
  * at this moment. It has no timing of its own. Left out: body diodes, leakage, snubbers and gate drives.
  */
 export function FullBridge({
-  switches, push, primary, secondary = [], short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, children, label,
+  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, children, label,
 }: Props) {
   const b = board(room)
   const { pins } = b
+  const moved = (charge % 1) * GAP
   const flow = (path: Place[], width: number, end = 0) => (
     <>
       <path className="fb-lit" d={line(path)} />
-      <path className="fb-flow" d={line(path)} strokeWidth={width} strokeDashoffset={end - (charge % 1) * GAP} />
+      <path className="fb-flow" d={line(path)} strokeWidth={width} strokeDashoffset={end - moved} />
     </>
   )
   const [px, top] = pins.primary[0]
@@ -81,11 +87,18 @@ export function FullBridge({
       {short.map((leg) => (
         <g key={leg} className="fb-short">{flow(b.shortLoop(leg), 9)}</g>
       ))}
-      {primary ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse), 5.5) : null}
+      {primary ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse), dotWidth(amps.primary)) : null}
       {secondary.map((half) => (
-        <g key={half}>{flow(b.halfPath(half), secondary.length > 1 ? 5.5 : 7.5, lengthOf(b.halfPath(half)) % GAP)}</g>
+        <g key={half}>{flow(b.halfPath(half), dotWidth((amps.load + amps.spare) / secondary.length), lengthOf(b.halfPath(half)) % GAP)}</g>
       ))}
-      {secondary.length ? flow(b.outputPath, 7.5) : null}
+      {secondary.length ? (
+        <>
+          {flow(b.outputFlows.coil, dotWidth(amps.load + amps.spare))}
+          {flow(b.outputFlows.back, dotWidth(amps.load + amps.spare), lengthOf(b.outputFlows.back) % GAP)}
+          {flow(b.outputFlows.load, dotWidth(amps.load))}
+          <path className="fb-flow" d={line(b.outputFlows.capacitor)} strokeWidth={dotWidth(amps.spare)} strokeDashoffset={-Math.sign(amps.spare) * moved} />
+        </>
+      ) : null}
 
       {b.hops.map(([x, y]) => (
         <g key={`${x} ${y}`}>

@@ -23,8 +23,8 @@ export const SPAN = 5e-6
 
 /** Limits of this example only. */
 export const MARGIN = 50e-9
-export const LOW = 46.5
-export const HIGH = 50
+export const LOW = 46
+export const HIGH = 52
 
 /** One nanosecond is far below anything the screen or the slider shows. */
 const TINY = 1e-12
@@ -51,6 +51,13 @@ export function troubleOf(s: Setting): Trouble | undefined {
   return outputVolts({ ...s, dead: s.slow + MARGIN }) >= LOW ? 'gap' : 'turns'
 }
 
+/** From the netlist: a load of 3 kW at 48 V, and the output coil. */
+const LOAD_OHMS = 0.768
+const COIL = 10e-6
+export const loadAmps = (s: Setting) => outputVolts(s) / LOAD_OHMS
+/** How far the coil current goes above and below the load's. */
+export const swing = (s: Setting) => ((outputVolts(s) + DROP) * Math.max(0, gap(s))) / COIL / 2
+
 export type Stretch = { from: number; to: number; push: 'a' | 'b' | 'idle' }
 
 /** Pushes and gaps over the screen. A setting that shorts the bus ends where the second pair closes. */
@@ -65,6 +72,12 @@ export function stretches(s: Setting, span = SPAN): Stretch[] {
     if (open < span - TINY) out.push({ from: open, to: Math.min(span, start + half), push: 'idle' })
   }
   return out.filter((p) => p.to - p.from > TINY)
+}
+
+/** What the coil has above or below the load's current: rising during a push, falling in a gap. */
+export const spareAt = (t: number, { from, to, push }: Stretch, s: Setting) => {
+  const k = Math.max(0, Math.min(1, (t - from) / (to - from)))
+  return swing(s) * (push === 'idle' ? 1 - 2 * k : 2 * k - 1)
 }
 
 /** From each command to open until the slowest switch really is. */
@@ -86,11 +99,11 @@ export const LONGEST_PLAIN = 600e-9
 
 export const SHORTEST = 40e-9
 export const LONGEST = 400e-9
-export const FEWEST = 20
-export const MOST = 48
+export const FEWEST = 24
+export const MOST = 44
 
 /** What round 2 ends with, and round 3 starts from. */
-export const KNOWN: Setting = { bus: 400, f: 200e3, slow: 120e-9, dead: 200e-9, turns: 32 }
+export const KNOWN: Setting = { bus: 400, f: 200e3, slow: 120e-9, dead: 220e-9, turns: 32 }
 
 /** Per step of round 3, and another set for another try. */
 export const NEW_JOBS: Pick<Setting, 'bus' | 'f' | 'slow'>[][] = [
