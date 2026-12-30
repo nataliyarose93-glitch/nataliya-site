@@ -1,0 +1,92 @@
+.winch-stage {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.winch-scene {
+  padding: 0.6rem 0.8rem;
+}
+
+.winch-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  height: 330px;
+}
+
+.winch-side .g-plot {
+  height: auto;
+  min-height: 0;
+}
+
+.winch-meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 1rem;
+  padding: 0.6rem 0.9rem;
+}
+
+.winch-flux {
+  fill: none;
+  stroke: #0f766e;
+  stroke-width: 2.5;
+  stroke-dasharray: 9 5;
+}
+
+.winch-wire {
+  fill: none;
+  stroke: #d97706;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+
+.winch-spread {
+  fill: #fff6d6;
+  stroke: #d99a00;
+  stroke-width: 2;
+}
+
+.winch-rope {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.winch-label {
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--g-ink-2);
+}
+
+@media (max-width: 720px) {
+  .winch-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .g-scene.winch-scene {
+    height: 164px;
+    padding: 0.35rem 0.5rem;
+  }
+
+  .winch-side {
+    grid-template-rows: 116px auto;
+    gap: 0.5rem;
+    height: auto;
+  }
+
+  /* Two sliders have to fit above a phone browser's toolbars. */
+  .is-tight .g-scene.winch-scene {
+    height: 138px;
+  }
+
+  .is-tight .winch-side {
+    grid-template-rows: 94px auto;
+  }
+
+  .winch-meters {
+    padding: 0.4rem 0.7rem;
+  }
+
+  .winch-meters small {
+    font-size: 0.72rem;
+  }
+}
