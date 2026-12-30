@@ -21,6 +21,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
 | `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.

@@ -47,7 +47,8 @@ export function PumpByHand({ step, nextStep, win, fail, live, misses }: RoundPro
         s.party -= dt
         if (s.party > 0) return
         if (step === JOBS.length - 1) return win(`这一轮你按了 ${s.pushes} 下。真的反激电源，每秒要按几万下。`)
-        Object.assign(s, { begun: false, held: 0, was: false })
+        // A step starts from a fair level, or one more helping could already be too much.
+        Object.assign(s, { begun: false, held: 0, was: false, amps: 0, volts: Math.min(12, s.volts) })
         release()
         return nextStep()
       }

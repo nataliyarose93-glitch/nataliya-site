@@ -67,3 +67,41 @@ What the game leaves out:
 - Loss in the coil itself, which grows with ripple current and frequency.
 - Coil weight is a rule of thumb: for the same current it grows with the inductance, 0.4 g per µH. The number is made up.
 - Temperatures assume 200 °C/W for the chip, and settle in under a second.
+
+## flyback
+
+A flyback from a 320 to 420 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage, a clamp of 15 kΩ, a diode at the output, and 2 to 15 secondary turns. The first round is compared press by press, the later ones once the converter has settled.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage and core current, pumped by hand | 0.35 V and 0.03 A |
+| Output voltage, settled | 7.4 %, mostly below 5 % |
+| Peak current | 5.4 % |
+| Voltage on the switch | 1.2 % |
+
+What the game leaves out:
+
+- Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually.
+- Losses in the windings, the core and the switch.
+- The voltage rating of 650 V is a hard line in the game. A real design keeps well below its rating.
+- Nothing regulates the output except the player.
+- Slow motion: 1 s in the first round is 7.4 µs. In the later rounds only the picture is slowed down.
+
+## bridge
+
+A full bridge on 400 V with a centre-tapped transformer, two diodes and an output filter, with ratios from 6:1 to 16:1, dead times from 50 to 300 ns, at 100 to 400 kHz. A second netlist is one leg with two MOSFETs carrying 8 A, with different gate resistors and dead times.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 0.4 V |
+| Whether both switches of a leg conduct at once | every case the same |
+
+With no dead time, the current from the bus reaches 233 to 661 A in ngspice. The game shows a failure and gives no number.
+
+What the game leaves out:
+
+- How long a switch needs to shut depends on the load: 72 ns at 1 A, about 140 ns from 3 to 16 A. In the game the times are made up, differ from switch to switch, and in round 2 drift much more than real ones would.
+- Leakage inductance, which takes away more of each push, and ringing at the diodes.
+- Drift of the core to one side when the two pushes are not equal. The page names it as a common mistake, the game does not show it.
+- Resonance that could charge the switches during the dead time, so that they close without loss. Level 9 is about that.
+- Water, wheels and belt are a picture. Water in the locks does not follow the voltage of the leg exactly, and the pushes in round 1 are much shorter than real ones compared with the dead time.

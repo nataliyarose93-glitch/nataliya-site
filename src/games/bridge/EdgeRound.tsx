@@ -11,6 +11,7 @@ const RATIO = 8
 const ENOUGH = 46
 const DARK = 43
 const MAX = 400
+const WIDE = 360
 /** Four gates, never quite alike. */
 const GATES = [
   { name: '左上', slow: 0.72 },
@@ -38,7 +39,7 @@ const WHY = {
 
 /** Round 2: the dead time is a number now. It has to clear the slowest gate and stay short. */
 export function RideTheEdge({ step, nextStep, win, fail, live, kept }: RoundProps) {
-  const [dead, setDead] = useKept(kept, 'dead', 360)
+  const [dead, setDead] = useKept(kept, 'dead', WIDE)
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const still = useReducedMotion()
   const job = JOBS[step]
@@ -51,7 +52,11 @@ export function RideTheEdge({ step, nextStep, win, fail, live, kept }: RoundProp
       if (s.end !== '') {
         s.after += dt
         s.volts = ease(s.volts, 0, dt, 0.2)
-        if (s.after > 0.95) fail(WHY[s.end])
+        if (s.after > 0.95) {
+          // The gap that just failed would fail again before anyone could move it.
+          setDead(WIDE)
+          fail(WHY[s.end])
+        }
         return
       }
       if (!still) s.time += dt
