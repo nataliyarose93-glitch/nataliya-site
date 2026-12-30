@@ -13,7 +13,7 @@ const MIDDLE = 168
 const FLOOR = 262
 
 /** The inductor cut open from top to bottom: ferrite, gap, and every turn on both sides of the leg. */
-export function CutOpen({ core, turns, gap, wire, fill, celsius, vac, air, mood, burnt, scorched }: {
+export function CutOpen({ core, turns, gap, wire, fill, celsius, vac, air, mood, burnt }: {
   core: Core
   turns: number
   /** mm */
@@ -27,8 +27,6 @@ export function CutOpen({ core, turns, gap, wire, fill, celsius, vac, air, mood,
   mood: Mood
   /** The switch is gone. */
   burnt: boolean
-  /** The winding is gone. */
-  scorched: boolean
 }) {
   const depth = core.window.depth * 1e3 * SCALE
   const tall = core.window.height * 1e3 * SCALE + 2 * FORMER
@@ -36,7 +34,7 @@ export function CutOpen({ core, turns, gap, wire, fill, celsius, vac, air, mood,
   const top = FLOOR - tall - 2 * YOKE
   const mid = top + YOKE + tall / 2
   const cut = Math.max(0, gap * SCALE)
-  const full = Math.max(0, Math.min(1, (fill - 0.9) / 0.2))
+  const full = Math.max(0, Math.min(1, (fill - 0.85) / 0.2))
   const heat = (celsius - 45) / 60
   const { perLayer, room } = packing(core, turns, wire / 1e3)
   const pitch = wire * SCALE
@@ -73,7 +71,7 @@ export function CutOpen({ core, turns, gap, wire, fill, celsius, vac, air, mood,
         )}
       </g>
       {cut > 0 ? <rect x={MIDDLE - LEG} y={mid - cut / 2} width={2 * LEG} height={cut} fill="#ffe08a" stroke="#d99a00" strokeWidth="1.5" /> : null}
-      <g fill={scorched ? '#7b8798' : mixHex([217, 150, 84], [249, 100, 12], heat)} stroke={INK} strokeWidth="1.2">
+      <g fill={mixHex([217, 150, 84], [249, 100, 12], heat)} stroke={INK} strokeWidth="1.2">
         {[-1, 1].map((side) =>
           Array.from({ length: turns }, (_, n) => {
             const layer = Math.floor(n / perLayer)
@@ -84,10 +82,9 @@ export function CutOpen({ core, turns, gap, wire, fill, celsius, vac, air, mood,
         )}
       </g>
       <g className="choke-note is-part" textAnchor="middle">
-        <text x={MIDDLE} y={FLOOR - YOKE - 34}>磁芯</text>
+        <text x={MIDDLE} y={FLOOR - YOKE - 34}>磁芯{burnt ? '' : ` ${Math.round(fill * 100)}%`}</text>
         <text x={MIDDLE} y={mid - cut / 2 - 7}>气隙</text>
       </g>
-      {scorched ? <Smoke x={MIDDLE} y={top - 2} /> : null}
 
       <g className="choke-note">
         <text x="341" y="26">电网 {vac} V</text>

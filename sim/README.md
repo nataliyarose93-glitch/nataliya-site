@@ -80,9 +80,10 @@ Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1
 
 What the games leave out:
 
-- The gap uses one simple fringing formula, good to roughly 10 %. The stray field beside the gap also heats nearby wire in a real part. The page says so; the game does not count it.
+- The gap uses one simple fringing formula, good to roughly 10 %. The stray field beside the gap also heats nearby wire in a real part: at this size the closest turns lose an estimated 2 to 3.5 times the average. The page says so; the game does not count it.
 - The knee stands for a generic power ferrite: half the inductance is gone near 0.4 T at 100 °C, later when cold. Real curves differ by material.
+- Core loss comes from curves without direct current. With it, a real ferrite loses more.
 - Temperature is one number for the whole part, from a rule of thumb for its volume, and settles in seconds instead of many minutes.
-- The limits of 0.6 A, 6 A, 20 A and 100 °C are made up. So are the core sizes.
+- The limits of 0.6 A, 6 A and 20 A and the core sizes are made up, and so is the rule that the core stays at or below 85 % of full. The 100 °C is the average winding limit for the lowest insulation class.
 - The wire of `inductor-design` is a bundle of 0.1 mm strands. A solid wire of the same width would run far hotter.
 - `magnetics-basics` leaves out winding resistance and loss, and draws its gap wider than it is.

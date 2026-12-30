@@ -12,14 +12,16 @@ import { AIR, heading, look, LOW, TALL } from './physics'
 
 /** What the switch survives, A. */
 const LIMIT = 20
-/** What the insulation of the wire survives, °C. */
+/** Fullest hot core that still counts. The rest is margin for start-up, overload and a hotter day. */
+const SAFE_FILL = 0.85
+/** Highest average temperature, °C: the limit for the lowest insulation class, 105. The hottest spot is above it. */
 const HOT = 100
 const MORNING = 25
 /** Mains voltage: normal, and as low as it may get. */
 const NORMAL = 220
 const SAG = 176
 
-type Trouble = 'ripple' | 'full' | 'warm' | 'hot'
+type Trouble = 'ripple' | 'full' | 'warm' | 'hot' | 'edge'
 type Task = {
   core: Core
   /** Mains voltage of each step. */
@@ -33,16 +35,20 @@ type Task = {
 const BLAST = '真机上，管子可能当场炸裂。'
 /** The hints name only what the round lets the player change. */
 const why = (free: 1 | 2 | 3): Task['why'] => ({
+  edge: {
+    title: '撑住了，可磁芯没留余量',
+    hint: `热的时候，磁芯超过了 85%。启动、过载，或者再热一点，它就会饱和。${free > 2 ? '气隙开宽一点，或者少绕几匝' : '少绕几匝'}。${BLAST}`,
+  },
   ripple: { title: '电流起伏太大，管子烧了', hint: `电感量太小。多绕几匝${free > 2 ? '，或者把气隙开窄一点' : ''}。${BLAST}` },
   full: { title: '磁芯饱和，电流猛冲', hint: `磁芯满了。${free > 2 ? '气隙开宽一点，或者少绕几匝' : '少绕几匝'}。${BLAST}` },
-  warm: { title: '越来越热，磁芯饱和了', hint: `刚开机没事，热了才饱和：铁氧体越热越容易满。${free > 2 ? '气隙开宽一点，或者少绕几匝' : '少绕几匝'}。` },
+  warm: { title: '越来越热，磁芯饱和了', hint: `刚开机没事，热了才饱和：铁氧体越热越容易满。${free > 2 ? '气隙开宽一点，或者少绕几匝' : '少绕几匝'}。${BLAST}` },
   hot: {
-    title: '线圈过热，绝缘烧坏了',
-    hint: free > 1 ? '铜损太高。线粗一点；绕不下，就少绕几匝。' : '线太细，电阻大，铜损高。换粗一点的线。',
+    title: '线圈过热，绝缘撑不久',
+    hint: free > 1 ? '铜损太高。线粗一点；绕不下，就少绕几匝。绝缘长期过热会变脆，一旦短路，真机可能起火。' : '线太细，电阻大，铜损高。换粗一点的线。绝缘长期过热会变脆，一旦短路，真机可能起火。',
   },
 })
-const WIRE: Task = { core: TALL, mains: [NORMAL, SAG], start: { turns: 26, gap: 2, wire: 0.8 }, free: 1, why: why(1) }
-const TURNS: Task = { core: TALL, mains: [SAG], start: { turns: 38, gap: 2, wire: 1.3 }, free: 2, why: why(2) }
+const WIRE: Task = { core: TALL, mains: [NORMAL, SAG], start: { turns: 26, gap: 2.5, wire: 0.8 }, free: 1, why: why(1) }
+const TURNS: Task = { core: TALL, mains: [SAG], start: { turns: 38, gap: 2.2, wire: 1.3 }, free: 2, why: why(2) }
 const GAP: Task = { core: LOW, mains: [SAG], start: { turns: 26, gap: 0.5, wire: 1.4 }, free: 3, why: why(3) }
 
 function Heat({ copper, iron }: { copper: number; iron: number }) {
@@ -87,9 +93,9 @@ function Choke({ step, nextStep, win, fail, live, kept, task }: RoundProps & { t
       s.party -= dt
       if (s.party > 0) return
       if (step === task.mains.length - 1) {
-        const { copper, iron } = look(part, vac, s.temp)
+        const { copper, iron, fill } = look(part, vac, s.temp)
         const what = [`线 ${wire.toFixed(1)} mm`, `${turns} 匝`, `缝 ${gap.toFixed(1)} mm`].slice(0, free).join('，')
-        return win(`你的方案：${what}。最热 ${s.temp.toFixed(0)} °C，铜损 ${copper.toFixed(1)} W，铁损 ${iron.toFixed(1)} W。`)
+        return win(`你的方案：${what}。最热 ${s.temp.toFixed(0)} °C，磁芯装到 ${Math.round(fill * 100)}%，铜损 ${copper.toFixed(1)} W，铁损 ${iron.toFixed(1)} W。`)
       }
       Object.assign(s, { t: 0, temp: MORNING, air: MORNING })
       setGoing(false)
@@ -109,12 +115,14 @@ function Choke({ step, nextStep, win, fail, live, kept, task }: RoundProps & { t
     // Shown in whole degrees, so 100.4 still reads as 100.
     s.hot = s.temp > HOT + 0.5 ? s.hot + dt : 0
     if (s.hot > 0.3) s.end = 'hot'
-    else if (s.t > 4 && Math.abs(aim - s.temp) < 0.4 && s.hot === 0) s.party = 0.7
+    else if (s.t > 4 && Math.abs(aim - s.temp) < 0.4 && s.hot === 0) {
+      if (now.fill > SAFE_FILL) s.end = 'edge'
+      else s.party = 0.7
+    }
   })
 
   const p = look(part, vac, s.temp)
-  const burnt = s.end !== '' && s.end !== 'hot'
-  const scorched = s.end === 'hot'
+  const burnt = s.end !== '' && s.end !== 'hot' && s.end !== 'edge'
   const risky = p.peak > LIMIT
   const start = () => fits && setGoing(true)
   const edge = (high: boolean) => p.band.map(([x, low, top]): [number, number] => [x, high ? top : low])
@@ -131,9 +139,8 @@ function Choke({ step, nextStep, win, fail, live, kept, task }: RoundProps & { t
             celsius={s.temp}
             vac={vac}
             air={s.air}
-            mood={burnt ? 'dead' : risky || s.temp > HOT - 5 ? 'worried' : 'happy'}
+            mood={burnt ? 'dead' : risky || s.temp > HOT - 5 || p.fill > SAFE_FILL ? 'worried' : 'happy'}
             burnt={burnt}
-            scorched={scorched}
           />
         </div>
         <div className="choke-side">
@@ -152,7 +159,8 @@ function Choke({ step, nextStep, win, fail, live, kept, task }: RoundProps & { t
           </Plot>
           <div className="g-panel choke-meters">
             <Meter label="温度" value={s.temp - 20} max={110} text={`${s.temp > 199 ? '>200' : s.temp.toFixed(0)} °C`} goal={[0, HOT - 20]} goalText={going ? `不超过 ${HOT} °C` : '通电以后才知道'} />
-            <Meter label="最高电流" value={p.peak} max={LIMIT * 1.5} text={`${p.peak > 99 ? '>99' : p.peak.toFixed(1)} A`} goal={[0, LIMIT]} goalText={`不超过 ${LIMIT} A`} />
+            <Meter label={free > 1 ? '电流' : '最高电流'} value={p.peak} max={LIMIT * 1.5} text={`${p.peak > 99 ? '>99' : p.peak.toFixed(1)} A`} goal={[0, LIMIT]} goalText={free > 1 ? `最高 ${LIMIT} A` : `不超过 ${LIMIT} A`} />
+            {free > 1 ? <Meter label="磁芯" value={p.fill} max={1.4} text={burnt ? '—' : `${Math.round(p.fill * 100)}%`} goal={[0, SAFE_FILL]} goalText="热时不超过 85%" /> : null}
             <Meter label="窗口" value={layers} max={room * 1.6} text={fits ? '绕得下' : '绕不下'} goal={[0, room]} goalText={`要 ${layers} 层，放得下 ${room} 层`} />
             <Heat copper={p.copper} iron={p.iron} />
           </div>
@@ -195,7 +203,7 @@ const ROUNDS: Round[] = [
   {
     id: 'turns',
     name: '匝数',
-    goals: ['匝数也归你选，配一只不过热、不饱和的'],
+    goals: ['匝数归你选：不过热，磁芯不超过 85%'],
     View: PickTurns,
     won: {
       title: '匝数刚刚好',
@@ -210,7 +218,7 @@ const ROUNDS: Round[] = [
     View: PickGap,
     won: {
       title: '矮机箱也装下了',
-      text: '气隙太窄，磁芯会饱和；太宽，电感量变小，电流起伏变大。磁芯换小以后，窗口也小了，能选的组合更少。',
+      text: '气隙太窄，磁芯会饱和；太宽，电感量变小，电流起伏变大。真机上，气隙旁边的线还会额外发热，要离远一点，这一项游戏没有算。磁芯换小以后，窗口也小了，能选的组合更少。',
       terms: '体积、发热、饱和，三样互相牵制。设计电感，就是在中间找一个都过得去的点。',
     },
   },

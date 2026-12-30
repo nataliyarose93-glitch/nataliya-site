@@ -26,6 +26,15 @@
   padding: 0.6rem 0.9rem;
 }
 
+/* With the core's own meter there are five; heat takes the space of two. */
+.is-tight .choke-meters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.is-tight .choke-meters > :last-child {
+  grid-column: span 2;
+}
+
 .choke-heat {
   display: flex;
 }
@@ -124,6 +133,7 @@
 
   .choke-meters .g-meter-head {
     font-size: 0.78rem;
+    white-space: nowrap;
   }
 
   .choke-meters .g-meter-head strong {

@@ -454,13 +454,13 @@ export const COURSE: CoursePart[] = [
         stages: ['component-selection'],
         block: 'transformer',
         game: {
-          mission: '开一台电磁铁吊机，把货吊起来，磁芯不能饱和',
+          mission: '开一台电动吊机，把货吊起来，磁芯不能饱和',
           teaches: ['turns', 'airGap'],
           rounds: [
             { param: 'turns', task: '调匝数，让电流又平又不冲顶' },
             { param: 'airGap', task: '货更重了，磁芯开一条缝再吊' },
           ],
-          win: '货吊上去了，最高电流没有碰到上限',
+          win: '货吊上去了，最高电流没有碰到上限，磁芯也留有余量',
           fail: '磁芯饱和，电感量骤降，电流猛冲，管子烧毁',
         },
         outline: {
@@ -493,8 +493,8 @@ export const COURSE: CoursePart[] = [
               effect: '气隙宽了更难饱和，电感量也更小',
             },
           ],
-          win: '电网电压最低时，温度和最高电流都不超',
-          fail: '气隙太窄，磁芯饱和，管子烧毁；线太细，线圈过热，绝缘烧坏',
+          win: '电网电压最低时，温度和最高电流都不超，热的时候磁芯还留有余量',
+          fail: '气隙太窄，磁芯饱和，管子烧毁；线太细，线圈过热，绝缘很快老化',
         },
         outline: {
           found: 'PFC 电感先看大电流下会不会饱和；LLC 谐振电感的电流是高频交流，先看损耗',

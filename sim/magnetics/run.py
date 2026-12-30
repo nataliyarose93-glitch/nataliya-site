@@ -71,13 +71,13 @@ jobs = ThreadPoolExecutor(8)
 winch = []
 for gap in (0, 0.2e-3, 0.4e-3, 0.6e-3, 1e-3):
     for turns in (4, 7, 10, 12, 16, 20, 25, 30, 40):
-        for amps in (0.2, 0.35) if gap == 0 else (4, 5):
+        for amps in (0.2, 0.3, 0.35) if gap == 0 else (4, 5):
             winch.append((dict(turns=turns, gap=gap, amps=amps), jobs.submit(spice, SMALL, turns, gap, 7, 5, 5 / 12, 10e-6, amps, 100)))
 
 # Level 17: one point of the mains half-wave at a time
 boost = []
 for name, core in (("TALL", TALL), ("LOW", LOW)):
-    for turns, gap in ((18, 1.5e-3), (24, 1e-3), (24, 2e-3), (28, 1.5e-3), (28, 2.5e-3), (36, 2e-3)):
+    for turns, gap in ((18, 1.5e-3), (24, 1e-3), (24, 2e-3), (27, 2.8e-3), (28, 1.5e-3), (28, 2.5e-3), (36, 2e-3)):
         for vac in (176, 220):
             for share in (0.3, 0.6, 1):
                 for celsius in (45, 100):
@@ -121,7 +121,7 @@ def strand_factor(core, turns, wire, f, celsius):
 
 losses = []
 for name, core in (("TALL", TALL), ("LOW", LOW)):
-    for turns, gap, wire in ((18, 1.5e-3, 2.0e-3), (24, 2e-3, 1.2e-3), (24, 2e-3, 2.0e-3), (28, 2.5e-3, 1.7e-3), (12, 2.5e-3, 2.0e-3)):
+    for turns, gap, wire in ((18, 1.5e-3, 2.0e-3), (24, 2e-3, 1.2e-3), (24, 2e-3, 2.0e-3), (27, 2.8e-3, 2.0e-3), (28, 2.5e-3, 1.7e-3), (12, 2.5e-3, 2.0e-3)):
         for vac in (176, 220):
             for celsius in (60, 100):
                 crest = math.sqrt(2) * 1500 / (0.97 * vac)

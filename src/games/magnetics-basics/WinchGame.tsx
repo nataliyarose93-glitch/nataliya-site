@@ -20,7 +20,7 @@ type Setup = {
 const BY_TURNS: Setup = {
   jobs: [
     { cargo: 'apple', amps: 0.2 },
-    { cargo: 'melon', amps: 0.35 },
+    { cargo: 'melon', amps: 0.3 },
   ],
   idle: 0.05,
   limit: 0.6,
@@ -36,6 +36,8 @@ const BY_GAP: Setup = {
 /** While the player learns the gap, the turns stay at this. */
 const FIXED_TURNS = 12
 const FEWEST = 5
+/** Fullest core that still counts. The rest is margin for a heavier load or a hotter core. */
+const SAFE_FILL = 0.85
 
 /** Seconds: the rope tightens, then the load rises. */
 const TIGHTEN = 1.5
@@ -60,6 +62,8 @@ const WHY: Record<'turns' | 'gap' | 'both', Record<'ripple' | 'full', Failure>> 
   },
 }
 
+const MAKE_ROOM = { turns: '少绕几匝', gap: '缝再开宽一点', both: '缝再开宽一点，或者少绕几匝' }
+
 function Lift({ step, nextStep, win, fail, live, kept, setup, withGap }: RoundProps & { setup: Setup; withGap: boolean }) {
   const [wound, setTurns] = useKept(kept, 'turns', withGap ? FIXED_TURNS : FEWEST)
   const [gap, setGap] = useKept(kept, 'gap', 0)
@@ -79,8 +83,7 @@ function Lift({ step, nextStep, win, fail, live, kept, setup, withGap }: RoundPr
       if (step === setup.jobs.length - 1) {
         const p = pull(coil, amps)
         const how = withGap ? `${turns} 匝，缝 ${gap.toFixed(2)} mm` : `${turns} 匝`
-        const room = p.fill < 1 ? '还没满' : '已经满了，只是电流还没过上限'
-        return win(`你的线圈：${how}。磁芯装到 ${Math.round(p.fill * 100)}%，${room}。`)
+        return win(`你的线圈：${how}。磁芯装到 ${Math.round(p.fill * 100)}%，还留着余量。`)
       }
       Object.assign(s, { t: 0, load: setup.idle })
       setGoing(false)
@@ -97,7 +100,16 @@ function Lift({ step, nextStep, win, fail, live, kept, setup, withGap }: RoundPr
     if (pull(coil, s.load).peak > setup.limit) s.over += dt
     // Long enough to see the current turn into a spike.
     if (s.over > 0.55) Object.assign(s, { burnt: true, over: 0 })
-    else if (s.over === 0 && s.t > TIGHTEN + RISE) s.party = 0.7
+    else if (s.over === 0 && s.t > TIGHTEN + RISE) {
+      const { fill } = pull(coil, amps)
+      if (fill > SAFE_FILL) {
+        return fail({
+          title: '吊起来了，可磁芯没留余量',
+          hint: `磁芯装到 ${Math.round(fill * 100)}%。东西再重一点，磁芯再热一点，电流就会猛冲。${MAKE_ROOM[!withGap ? 'turns' : both ? 'both' : 'gap']}。`,
+        })
+      }
+      s.party = 0.7
+    }
   })
 
   const p = pull(coil, s.load)
@@ -117,7 +129,7 @@ function Lift({ step, nextStep, win, fail, live, kept, setup, withGap }: RoundPr
             lift={lift}
             drop={Math.min(76 * lift, s.drop)}
             cargo={cargo}
-            mood={s.burnt ? 'dead' : risky ? 'worried' : 'happy'}
+            mood={s.burnt ? 'dead' : risky || p.fill > SAFE_FILL ? 'worried' : 'happy'}
             burnt={s.burnt}
           />
         </div>
@@ -132,7 +144,7 @@ function Lift({ step, nextStep, win, fail, live, kept, setup, withGap }: RoundPr
             marks={[{ at: setup.limit, text: `管子的上限 ${setup.limit} A`, tone: 'second' }]}
           />
           <div className="g-panel winch-meters">
-            <Meter label="磁芯多满" value={p.fill} max={1.4} text={`${Math.round(p.fill * 100)}%`} goal={[0, 1]} goalText="满了，电感量就骤降" />
+            <Meter label="磁芯多满" value={p.fill} max={1.4} text={`${Math.round(p.fill * 100)}%`} goal={[0, SAFE_FILL]} goalText="别超过 85%，留余量" />
             <Meter label="最高电流" value={p.peak} max={setup.limit * 1.5} text={p.peak > 99 ? '>99 A' : show(p.peak)} goal={[0, setup.limit]} goalText={`不超过 ${setup.limit} A`} />
           </div>
         </div>
@@ -190,7 +202,7 @@ const ROUNDS: Round[] = [
     View: ByGap,
     won: {
       title: '同一颗磁芯，吊起了小汽车',
-      text: '开了缝，磁芯没那么容易满，电感量也小了，再多绕几匝补回来。代价是线更长、更热，下一关再算。',
+      text: '开了缝，磁芯没那么容易满，电感量也小了，再多绕几匝补回来。代价是线更长、更热，下一关再算。真的吊机还要有断电就自动抱紧的刹车，吊着东西时，下面绝不能站人。',
       terms: '这条缝叫“气隙”。线圈存的能量，大部分就在缝里。',
     },
   },
