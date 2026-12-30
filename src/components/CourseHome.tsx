@@ -7,6 +7,8 @@ import { useProgress } from '../lib/progress'
 import { href } from '../lib/route'
 import { LessonArt } from './lessonArt'
 import { Difficulty, NewParams, StarRow } from './LevelMarks'
+import { PowerPicker } from './PowerPicker'
+import { PowerView } from './PowerView'
 import { SupplyMap } from './SupplyMap'
 
 function LevelCard({
@@ -59,14 +61,16 @@ export function CourseHome() {
   return (
     <main className="gallery-wrap flow-home">
       <header className="sheet-hero quest-hero">
-        <div>
-          <p className="gallery-kicker">大功率开关电源闯关</p>
+        <div className="quest-intro">
+          <p className="gallery-kicker">开关电源闯关</p>
           <h1 className="flow-title" data-page-title tabIndex={-1}>
-            一关一关，造出一台 {EXAMPLE.name}
+            你想造多大的开关电源？
           </h1>
-          <p className="sheet-subtitle">
-            从只转一个旋钮开始，每关多学一点，最后让整台电源通过验收。不用买器件，也不用接线。
-          </p>
+          <p className="sheet-subtitle">选一个功率，看看它为什么要这样造。再一关一关，弄懂里面的每一块。</p>
+        </div>
+        <PowerPicker />
+        <PowerView />
+        <div className="quest-go">
           <div className="flow-ctas">
             <a className="btn-outline btn-solid" href={href.lesson(next.id)}>
               {passed > 0 ? '继续' : '开始'}：{lessonCode(next)} {next.title} →
@@ -80,7 +84,9 @@ export function CourseHome() {
               有基础？看设计流程
             </a>
           </div>
+          <p className="fine-print">不用买器件，也不用接线。</p>
         </div>
+        <SupplyMap stars={stars} />
         <div className="quest-score">
           <p className="quest-totals">
             <span>
@@ -114,7 +120,6 @@ export function CourseHome() {
           </ul>
           <p className="fine-print">进度只保存在本机浏览器中。</p>
         </div>
-        <SupplyMap stars={stars} />
       </header>
 
       <section id="section-course" className="card-anchor flow-board" aria-labelledby="course-title">
@@ -123,7 +128,7 @@ export function CourseHome() {
             关卡地图 <span>主线 {MAIN_LESSONS.length} 关</span>
           </h2>
           <p>
-            每一关都开着，可以跳着玩。第一次来，先看<a className="text-link" href={href.start}>开始前</a>
+            关卡里的数字都用 {EXAMPLE.power} 这个例子，不跟着上面选的功率变。每一关都开着，可以跳着玩。第一次来，先看<a className="text-link" href={href.start}>开始前</a>
             。不懂的词，查<a className="text-link" href={href.glossary()}>术语表</a>。
           </p>
         </div>
