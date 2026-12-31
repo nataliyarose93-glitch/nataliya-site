@@ -310,7 +310,7 @@ function Board({ task, step, last, asks, hidden, kept, live, win, nextStep, fail
               ) : asking ? (
                 <Verdicts items={[{ no: 2, right: picked === 2, what: '只有走表面的变长', why: '火花从槽上面直接飞过去，蚂蚁得绕过槽的一头。拖动白色的槽，让它绕得够远。' }]} />
               ) : (
-                <p className="pfc-tip">芯片离市电太近，火花跳得过来。拖动芯片和白色的槽，也可以用方向键。</p>
+                <p className="pfc-tip">槽拦不住火花，要把芯片挪远。芯片和白色的槽都能拖动，也可以用方向键。</p>
               )}
               <div className="g-dock-row">
                 {task.slot.choose ? (
