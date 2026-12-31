@@ -102,7 +102,7 @@ export function lanesOf({ film }: Result, { view, limits, ghost, until = Infinit
   ]
   const last = pieces[0]
   const end = film.samples.filter((s) => s.t <= last.t1).at(-1)!
-  const names = (kind: 'gate' | 'volts' | 'amps', shift: { upper: number; lower: number }) =>
+  const names = (kind: 'gate' | 'volts', shift: { upper: number; lower: number }) =>
     (px: (x: number) => number, py: (v: number) => number) =>
       until === Infinity ? (['upper', 'lower'] as const).map((arm) => (
         <text key={arm} className={`gd-name is-${arm}`} x={px(last.x1) - (arm === 'upper' ? 3 : 36)} y={py(end[kind][arm]) + shift[arm]} textAnchor="end">{NAMES[arm]}</text>
@@ -155,12 +155,7 @@ export function lanesOf({ film }: Result, { view, limits, ghost, until = Infinit
       share: 0.8,
       y: [-24, 42],
       traces: both('amps'),
-      draw: (px, py) => (
-        <>
-          <path className="gd-zero" d={line(px, py(0))} />
-          {names('amps', { upper: 14, lower: -5 })(px, py)}
-        </>
-      ),
+      draw: (px, py) => <path className="gd-zero" d={line(px, py(0))} />,
     },
   ]
 }

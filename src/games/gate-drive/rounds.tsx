@@ -106,7 +106,7 @@ const reasons: Record<Trouble, (r: Result) => Failure> = {
   }),
   narrow: (r) => ({
     title: '空档太短',
-    hint: `空档只剩 ${gapOf(r)} ns，本例至少 ${GAP[0]} ns。反过来换手时还要更短。驱动慢一点点，两只就会一起通，短路炸裂。等久一点。`,
+    hint: `空档只有 ${gapOf(r)} ns，本例至少 ${GAP[0]} ns。上管的栅极还没放完，中点一掉，就被顶到 ${volts(r.film.bump)}，离门槛 ${r.film.setting.wake} V 太近。驱动慢一点点，就会短路炸裂。等久一点。`,
   }),
   wide: (r) => ({
     title: '空档太长',
@@ -226,7 +226,7 @@ function HoldStep(p: RoundProps) {
       round={p}
       judge={() => judge(result, 'gate')}
       button="启动"
-      seconds={secondsFor(result, 'gate', 3.6)}
+      seconds={secondsFor(result, 'gate', 5)}
       last={step === NEW_JOBS.length - 1}
       note={`${ohms} Ω，关着时 −${below} V：上管顶到 ${volts(result.film.bump)}，最高 ${result.film.peak.toFixed(0)} V，发热 ${watts(result.watts)}。`}
       scene={(running) => (

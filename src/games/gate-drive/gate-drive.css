@@ -115,4 +115,9 @@
   .gd-stage .br-state {
     left: 0.6rem;
   }
+
+  /* The last step has two sliders and still has to fit on a phone. */
+  .gd-stage .s-scope {
+    height: 222px;
+  }
 }

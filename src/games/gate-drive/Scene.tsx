@@ -29,6 +29,10 @@ const WORDS: Record<Now, Words> = {
 const SECONDS: Record<Phase, number> = {
   upperOn: 1.2, upperOff: 1.4, gap: 1.6, both: 1.6, take: 1.1, fall: 2.8, lowerOn: 2.4, lowerOff: 1.2, rise: 2.4,
 }
+/** Both ways in one go, for a run the player waits for. */
+const BRIEFLY: Record<Phase, number> = {
+  upperOn: 0.5, upperOff: 0.5, gap: 0.5, both: 1, take: 0.5, fall: 1.7, lowerOn: 0.7, lowerOff: 0.5, rise: 1.6,
+}
 const END = 1.7
 
 type Props = {
@@ -58,7 +62,7 @@ export function Scene({ result, live, view, watched, ghost, powered = true, tria
 
   const beats: (Beat & { now: Now })[] = phasesOf(film, pieces).flatMap(({ phase, from, to }) => {
     const last = Math.min(to, until ?? Infinity)
-    return last > from ? [{ from, to: last, seconds: Math.max(0.3, (SECONDS[phase] * (last - from)) / (to - from)), now: phase }] : []
+    return last > from ? [{ from, to: last, seconds: Math.max(0.3, ((view === 'twice' ? BRIEFLY : SECONDS)[phase] * (last - from)) / (to - from)), now: phase }] : []
   })
   const climb = beats.reduce((sum, b) => sum + b.seconds, 0)
   const end = beats[beats.length - 1]

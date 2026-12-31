@@ -19,10 +19,10 @@ export const PEAK = 0.8 * RATED
 /** Heat of both switches together that the heat sink takes away, in W. */
 export const HEAT = 20
 /**
- * Time that both are shut, in ns, when the lower switch takes over. The other way round the lower one shuts
- * more slowly, and the gap is up to 20 ns shorter. The lower limit leaves room for that.
+ * Time that both are shut, in ns, when the lower switch takes over. Below about 45 ns the upper gate has not
+ * emptied and is lifted over the threshold. The other way round the gap is about 15 ns shorter.
  */
-export const GAP: [number, number] = [40, 100]
+export const GAP: [number, number] = [60, 100]
 /** The lifted gate stays this far below the threshold, in V. */
 export const QUIET = 1
 /** The lowest gate voltage, undershoot included, in V. */
