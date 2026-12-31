@@ -119,7 +119,7 @@ export function Scene({ result, live, view, watched, ghost, powered = true, tria
           bus={setting.bus}
           ohms={setting.ohms}
           below={setting.below}
-          shoves={powered && !broken && (now.now === 'fall' || now.now === 'rise')}
+          shoves={!powered || broken ? undefined : now.now === 'fall' ? 'up' : now.now === 'rise' ? 'down' : undefined}
           short={powered && short}
           bang={broken}
           charge={charge}

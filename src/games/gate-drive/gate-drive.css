@@ -92,7 +92,7 @@
 }
 
 .gd-name.is-rest {
-  fill: #9a3412;
+  fill: var(--warn-ink);
 }
 
 .gd-rest {

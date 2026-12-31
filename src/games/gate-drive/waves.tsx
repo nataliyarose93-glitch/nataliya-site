@@ -95,7 +95,7 @@ export function lanesOf({ film }: Result, { view, limits, ghost, until = Infinit
     })
   const both = (kind: 'gate' | 'volts' | 'amps') => [
     ...(ghost && kind !== 'amps'
-      ? [{ tone: 'guide' as const, dashed: true, lines: (['upper', 'lower'] as const).flatMap((arm) => trace(ghost.result.film, (s) => s[kind][arm])) }]
+      ? [{ tone: 'guide' as const, dashed: true, lines: (kind === 'gate' && view === 'twice' ? ['upper' as const] : ['upper' as const, 'lower' as const]).flatMap((arm) => trace(ghost.result.film, (s) => s[kind][arm])) }]
       : []),
     { tone: 'off' as const, lines: trace(film, (s) => s[kind].upper, until) },
     { tone: 'on' as const, lines: trace(film, (s) => s[kind].lower, until) },
@@ -113,7 +113,7 @@ export function lanesOf({ film }: Result, { view, limits, ghost, until = Infinit
       id: 'gate',
       no: 1,
       title: '栅极电压',
-      share: view === 'near' ? 1.8 : 1.35,
+      share: view === 'near' || view === 'twice' ? 1.9 : 1.35,
       y: view === 'twice' ? [-8.5, 16] : [-2.5, 16],
       traces: hidden ? [] : both('gate'),
       draw: (px, py) =>

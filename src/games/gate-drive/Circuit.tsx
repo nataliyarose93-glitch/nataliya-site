@@ -17,7 +17,7 @@ type Props = {
   ohms: number
   below: number
   /** The middle moves so fast that charge crosses inside the switches. */
-  shoves?: boolean
+  shoves?: 'up' | 'down'
   /** Both switches connect bus to bus. */
   short?: boolean
   bang?: boolean
@@ -125,7 +125,7 @@ export function Circuit({ now, wake, bus, ohms, below, shoves, short, bang, char
               <circle cy="10" r="3.2" />
             </g>
             <path className={`gd-gate is-${TONE[arm]}${lifted ? ' is-lifted' : ''}`} d={`M${gx + 1} ${gy - 11}v22`} />
-            {lifted ? <path className="gd-shove" d={`M${gx - 22} ${gy + 20}v-13m-5 5l5 -6 5 6`} /> : null}
+            {lifted ? <path className="gd-shove" d={shoves === 'up' ? `M${gx - 22} ${gy + 20}v-13m-5 5l5 -6 5 6` : `M${gx - 22} ${gy + 7}v13m-5 -5l5 6 5 -6`} /> : null}
             <path className="fb-diode" d={`M${dx - 8} ${low - 2}L${dx} ${high + 4}L${dx + 8} ${low - 2}zM${dx - 9} ${high + 3}h18`} />
             <text className={`fb-text is-${TONE[arm]}`} x={dx + 15} y={(low + high) / 2 + 5}>{NAMES[arm]}</text>
             <g className="fb-part">
