@@ -8,7 +8,7 @@ const ROUNDS: Round[] = [
   {
     id: 'watch',
     name: '看懂',
-    goals: ['停电了，灯不够亮。降频率试试'],
+    goals: ['停电了，母线从 400 V 掉到 250 V，灯不够亮。降频率试试'],
     View: Watch,
     won: {
       title: '剩下的电流，帮开关省力',

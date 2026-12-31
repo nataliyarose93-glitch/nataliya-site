@@ -345,6 +345,7 @@ export function tryCondition(t: Tank, c: Condition, curve: Curve, limits: Limits
 
 /** Lowest frequency that still keeps soft switching at this load and bus voltage. */
 export function softEdge(t: Tank, curve: Curve, vbus: number, limit = SOFT_VOLTS) {
-  for (let i = 0; i < curve.f.length; i++) if (voltsAtTurnOn(t, curve.at[i], vbus) <= limit) return curve.f[i]
-  return curve.f[curve.f.length - 1]
+  // Down from the top: far below the summit there can be stray points where the voltage reaches zero again.
+  for (let i = curve.f.length - 1; i >= 0; i--) if (voltsAtTurnOn(t, curve.at[i], vbus) > limit) return curve.f[Math.min(i + 1, curve.f.length - 1)]
+  return curve.f[0]
 }

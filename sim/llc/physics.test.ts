@@ -16,7 +16,7 @@ import {
   voltsAtTurnOn,
   type Steady,
 } from '../../src/games/llc/physics.ts'
-import { cycleOf, loadAmps, rectified, switching } from '../../src/games/llc/cycle.ts'
+import { cycleOf, loadAmps, rectified, shorts, switching } from '../../src/games/llc/cycle.ts'
 import {
   CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, LOW, NEW_JOBS, outcomeOf, slipOf, voltsAt,
 } from '../../src/games/llc/tasks.ts'
@@ -143,6 +143,15 @@ test('round 2: the right voltage on the wrong side of the summit is no win', () 
   for (const s of wrong) assert.equal(slipOf(s), 'hard')
 })
 
+test('a voltage that is only partly down is heat, and a short needs all of it', () => {
+  const at = (f: number) => cycleOf({ ...CALLS[0].world, f, cr: FALLEN.cr })
+  const edge = edgeOf({ ...CALLS[0].world, cr: FALLEN.cr })
+  const near = at(edge - 700)
+  assert.ok(near.left > 20 && !shorts(near, 300), `${near.left} V`)
+  assert.ok(shorts(at(edge - 6e3), 300))
+  assert.ok(!shorts(at(edge + 100), 300))
+})
+
 test('round 3: every step can be solved, and what solved the one before never does', () => {
   const wins = (job: typeof FIRST_JOB) => steps(FARADS).filter((cr) => !outcomeOf(cr, job).trouble)
   const rounds = [[FIRST_JOB], ...NEW_JOBS]
@@ -159,6 +168,10 @@ test('round 3: every step can be solved, and what solved the one before never do
   })
 })
 
+test('round 3: the smallest capacitor ends past the summit, not merely short of power', () => {
+  for (const job of NEW_JOBS[1]) assert.equal(outcomeOf(FARADS[0], job).trouble, 'over')
+})
+
 test('the worked examples on the page', () => {
   const s = { vbus: 400, load: 1, f: 110e3, cr: 100e-9 }
   const cycle = cycleOf(s)
@@ -169,6 +182,9 @@ test('the worked examples on the page', () => {
   while (cycle.at(cycle.on + zero).low > 1) zero += 1e-9
   assert.ok(Math.abs(zero - needed) < 6e-9, `reaches zero after ${zero}`)
   assert.equal(((NODE_CAP * s.vbus) / DEAD_TIME).toFixed(1), '2.6')
+  // Close to the summit the current falls during the gap, so it takes more than that.
+  const least = cycleOf({ ...s, f: edgeOf(s) }).amps
+  assert.ok(least > 4.5 && least < 5.5, `${least} A`)
   assert.equal((resonance(TANK) / 1e3).toFixed(0), '101')
   assert.equal((resonance({ ...TANK, cr: 82e-9 }) / 1e3).toFixed(0), '111')
   // Parts 5 % small move the dangerous side up by about as much as the resonance.
