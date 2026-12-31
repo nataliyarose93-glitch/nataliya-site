@@ -19,7 +19,8 @@ export const PHASES: { phase: Phase; from: number; to: number }[] = [
 ]
 const [, CLOSING, ON, OPENING, OFF] = PHASES
 
-export type Moment = { volts: number; amps: number; heat: number }
+/** `coil` is what the coil carries. It hardly changes during a change-over. */
+export type Moment = { volts: number; amps: number; heat: number; coil: number }
 export type Ghost = { period: Period; name: string }
 
 const inWindow = (samples: Sample[]) => samples.filter((s, i) => s.t <= EDGE && i % 4 === 0)
@@ -34,21 +35,21 @@ function edge(samples: Sample[], x: number, { from, to }: (typeof PHASES)[number
 export function momentAt(p: Period, x: number): Moment {
   const { f, ohm, bus } = p.setting
   const { closing, on } = p.heat
-  if (x < CLOSING.from) return { volts: bus, amps: 0, heat: 0 }
+  if (x < CLOSING.from) return { volts: bus, amps: 0, heat: 0, coil: p.amps[0] }
   if (x < ON.from) {
     const s = edge(p.closing, x, CLOSING)
-    return { volts: s.volts, amps: s.amps, heat: s.joules * f }
+    return { volts: s.volts, amps: s.amps, heat: s.joules * f, coil: p.amps[0] }
   }
   if (x < OPENING.from) {
     const share = (x - ON.from) / (ON.to - ON.from)
     const amps = p.amps[0] + share * (p.amps[1] - p.amps[0])
-    return { volts: amps * ohm, amps, heat: closing + share * on }
+    return { volts: amps * ohm, amps, heat: closing + share * on, coil: amps }
   }
   if (x < OFF.from) {
     const s = edge(p.opening, x, OPENING)
-    return { volts: s.volts, amps: s.amps, heat: closing + on + s.joules * f }
+    return { volts: s.volts, amps: s.amps, heat: closing + on + s.joules * f, coil: p.amps[1] }
   }
-  return { volts: bus, amps: 0, heat: p.heat.total }
+  return { volts: bus, amps: 0, heat: p.heat.total, coil: p.amps[1] }
 }
 
 /** The same phases, with each change-over ending where voltage and current are no longer there together. */

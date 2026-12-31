@@ -107,7 +107,7 @@ export function Circuit({ phase, coilAmps, amps, volts, loadAmps, from, bus, chi
 
       <g className={`fb-switch is-a is-${closed ? 'on' : 'off'}`} transform={`translate(${sx} ${sy})`}>
         <rect className="fb-back" x="-7" y="-23" width="14" height="46" />
-        <path d={closed ? 'M0 -23V23' : 'M0 -23V-10M0 23V11L-15 -8'} />
+        <path d={closed ? 'M0 -23V23' : phase === 'opening' ? 'M0 -23V-10M0 23V11L-4 -9' : 'M0 -23V-10M0 23V11L-15 -8'} />
         <circle cy="-10" r="3.5" />
         <circle cy="11" r="3.5" />
       </g>
