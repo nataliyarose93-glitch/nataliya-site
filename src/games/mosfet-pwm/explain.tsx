@@ -93,7 +93,9 @@ function climbMarks(step: number, { known, now }: Shown): Marks {
   }
 }
 
-export function WhyClimb({ live, onDone }: { live: boolean; onDone: () => void }) {
+type WhyProps = { live: boolean; onDone: () => void; again?: boolean }
+
+export function WhyClimb({ live, onDone, again }: WhyProps) {
   return (
     <Explain
       steps={CLIMB_STEPS}
@@ -103,6 +105,7 @@ export function WhyClimb({ live, onDone }: { live: boolean; onDone: () => void }
       }}
       done="我来算"
       onDone={onDone}
+      again={again}
     >
       {(step, shown) => {
         const f = step === 3 ? HALVED.f : SLOWEST
@@ -134,7 +137,7 @@ export const heatTerms = (values?: { heat: string; cycle: string; speed: string 
 ]
 
 /** `f` is the speed the player has just chosen. */
-export function WhyHot({ f, live, onDone }: { f: number; live: boolean; onDone: () => void }) {
+export function WhyHot({ f, live, onDone, again }: WhyProps & { f: number }) {
   const speed = (f / 1e3).toFixed(0)
   const { part, hold } = heatParts(f)
   const total = part + hold
@@ -160,6 +163,7 @@ export function WhyHot({ f, live, onDone }: { f: number; live: boolean; onDone: 
       formula={() => heatTerms({ heat: `${part} mW`, cycle: `${CYCLE} µJ`, speed: `${speed} kHz` })}
       done="我来算"
       onDone={onDone}
+      again={again}
     >
       {(step, { known, now }) =>
         step < 2 ? (

@@ -62,6 +62,7 @@ Level 4 is the sample. After a won round come `Explain` and `Solve`, as further 
 1. `Explain`: one principle and one formula in at most four steps of two or three short sentences. Each symbol sits on the circuit or the waveform. Say where the formula comes from, its unit, and when it holds.
 2. `Solve`: new numbers, entered before anything moves. The formula is on screen at first and behind a button (`recall`) in the last round.
 3. A wrong answer stays on the picture, and `judge` names the slip. Then come other numbers and one more line of `help`. The last line is a worked example with the numbers of the explanation, never with those of the task, so nobody is stuck and nobody gets through by copying.
+   Give `Solve` the explanation as `explain`: the player can open it again before, during and after an answer, and finds the task, the digits and the help as they were.
 4. A round without `won` goes on without a card. The last one has `won.laws`.
 5. Give each round a `path`, one or two words per step. The player then sees which round it is and what comes next, and the controls stay in sight on a low screen.
 6. After the first try the formula appears by itself, with the values on the screen, as soon as the change is clear and the player lets go. Until then a line says what is still missing. The button says what comes next.
@@ -78,6 +79,8 @@ What the theory also has to do:
 - Text and picture show the same numbers. Where the picture stops, the text says so.
 - An answer exactly on a limit is right, and the text says that a real design leaves a margin.
 - A wrong answer says what the mistake does to a real supply.
+- The way to the theory is on screen when it appears, also at 390 x 664, and its button says what comes. The explanation can be opened again during the calculation.
+- Every symbol in the picture has a name beside it. An effect that is normal must not look like a fault.
 - Check made-up parts with ngspice: they have to be possible, and the simulation has to give the same answer.
 - A safety sentence stays in the game when the calculation could make somebody do something dangerous. Others may move to the page, but none is dropped.
 

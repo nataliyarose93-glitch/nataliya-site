@@ -135,6 +135,15 @@
   visibility: hidden;
 }
 
+/* One button more, so all of them need less room. */
+.t-steps.is-again {
+  gap: 0.6rem;
+}
+
+.is-again .t-back {
+  min-width: 3.6rem;
+}
+
 /* —— Solve —— */
 .t-solve {
   max-width: 50rem;
@@ -149,6 +158,7 @@
 }
 
 .t-ask p {
+  flex: 1;
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
@@ -330,8 +340,11 @@
   line-height: 1.6;
 }
 
-.t-result .g-btn {
+.t-next {
+  display: flex;
   flex: none;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 /* —— Laws —— */
@@ -404,6 +417,15 @@
     align-items: stretch;
     gap: 0.6rem;
     padding: 0.6rem 0.8rem 0.8rem;
+  }
+
+  .t-next .g-btn {
+    flex: 1;
+  }
+
+  .t-laws {
+    gap: 0.45rem;
+    margin-top: 0.6rem;
   }
 
   /* The button stands beside the keys. */
@@ -491,7 +513,22 @@
   }
 
   .t-ask {
+    gap: 0.4rem;
     min-height: 0;
+  }
+
+  /* Low, but the finger still gets 44 px. */
+  .t-ask .t-recall {
+    position: relative;
+    min-height: 30px;
+    padding: 0 0.6rem;
+    font-size: 0.86rem;
+  }
+
+  .t-ask .t-recall::after {
+    content: '';
+    position: absolute;
+    inset: -9px 0;
   }
 
   .t-formula > p:not(.t-terms) {

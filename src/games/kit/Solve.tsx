@@ -18,11 +18,13 @@ type Props<T> = {
   /** The button after a right answer. */
   done: string
   onDone: (task: T, values: Record<string, number>) => void
+  /** The explanation behind this calculation, to open again at any time. Task, digits and help wait for the player. */
+  explain?: (back: () => void) => ReactNode
   children: (task: T, values: Record<string, number>, phase: SolvePhase) => ReactNode
 }
 
 /** Work out a value, see what it does, and go on only when it is right. A miss brings new numbers and more help. */
-export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, children }: Props<T>) {
+export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, explain, children }: Props<T>) {
   const { tasks, asks } = problem
   const [start] = useState(() => Math.floor(Math.random() * tasks.length))
   const [turn, setTurn] = useState(0)
@@ -32,6 +34,7 @@ export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, c
   const [nears, setNears] = useState(0)
   const [judged, setJudged] = useState<Judgement>()
   const [open, setOpen] = useState(!problem.recall)
+  const [reading, setReading] = useState(false)
   const dock = useRef<HTMLDivElement>(null)
 
   const task = tasks[(start + turn) % tasks.length]
@@ -75,10 +78,16 @@ export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, c
   const view = phase === 'near' ? 'ask' : phase
   useEffect(() => {
     dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
-  }, [turn, view])
+  }, [turn, view, reading])
 
   // Two numbers need the room for each other.
   const hints = asks.flatMap((a) => a.help.slice(0, help[a.id] ?? 0).slice(asks.length > 1 ? -1 : -2).map((line) => line(task)))
+  if (reading && explain) return explain(() => setReading(false))
+  const reread = explain ? (
+    <button type="button" className="t-recall" onClick={() => setReading(true)}>
+      看讲解
+    </button>
+  ) : null
   return (
     <>
       {children(task, values, phase)}
@@ -99,9 +108,12 @@ export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, c
                 <h3>{judged.kind === 'wrong' ? judged.title : '算对了！'}</h3>
                 <p>{judged.text}</p>
               </div>
-              <button type="button" className="g-btn" data-main-control onClick={() => (judged.kind === 'right' ? onDone(task, values) : again())}>
-                {judged.kind === 'right' ? done : '换一组数，再算'}
-              </button>
+              <div className="t-next">
+                {reread}
+                <button type="button" className="g-btn" data-main-control onClick={() => (judged.kind === 'right' ? onDone(task, values) : again())}>
+                  {judged.kind === 'right' ? done : '换一组数，再算'}
+                </button>
+              </div>
             </div>
           ) : (
             <form className="s-dock" onSubmit={go}>
@@ -112,6 +124,7 @@ export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, c
                     {open ? '收起公式' : '看公式'}
                   </button>
                 ) : null}
+                {reread}
               </div>
               <dl className="s-brief">
                 {problem.given(task).map((g) => (

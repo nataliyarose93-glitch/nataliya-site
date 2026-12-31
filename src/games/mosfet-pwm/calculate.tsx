@@ -1,7 +1,7 @@
 import { digits, type Problem } from '../kit/problem'
 import { Solve } from '../kit/Solve'
 import { Terms } from '../kit/Terms'
-import { climbTerms, heatTerms } from './explain'
+import { climbTerms, heatTerms, WhyClimb, WhyHot } from './explain'
 import { FIRST, HOT, KNOWN, SLOWEST } from './physics'
 import { Scene } from './Scene'
 import { CLIMB, climbSpeed, DESIGN, designSite, DRAWN, HEAT, heatSite, type Climb, type Design, type Heat } from './tasks'
@@ -34,7 +34,14 @@ const drawable = (kilohertz: number) => Math.max(DRAWN.slow, Math.min(DRAWN.fast
 const ran = (phase: string) => phase !== 'ask' && phase !== 'near'
 
 export const SolveClimb = ({ live, onMiss, onDone }: Props) => (
-  <Solve problem={climb} live={live} onMiss={onMiss} done="下一轮" onDone={onDone}>
+  <Solve
+    problem={climb}
+    live={live}
+    onMiss={onMiss}
+    done="下一轮"
+    onDone={onDone}
+    explain={(back) => <WhyClimb live={live} onDone={back} again />}
+  >
     {(task, { climb: claim }, phase) => (
       <Scene
         f={climbSpeed(task)}
@@ -49,7 +56,14 @@ export const SolveClimb = ({ live, onMiss, onDone }: Props) => (
 )
 
 export const SolveHeat = ({ live, onMiss, onDone, f }: Props & { f: number }) => (
-  <Solve problem={heat} live={live} onMiss={onMiss} done="下一轮" onDone={onDone}>
+  <Solve
+    problem={heat}
+    live={live}
+    onMiss={onMiss}
+    done="下一轮"
+    onDone={onDone}
+    explain={(back) => <WhyHot f={f} live={live} onDone={back} again />}
+  >
     {(task, { speed }, phase) => (
       <Scene
         f={drawable(speed ?? KNOWN.f / 1e3)}
@@ -69,6 +83,7 @@ export const SolveDesign = ({ live, onMiss, onDone }: Omit<Props, 'onDone'> & { 
     live={live}
     onMiss={onMiss}
     done="我会了什么？"
+    explain={(back) => <WhyClimb live={live} onDone={back} again />}
     onDone={(task, { speed }) => onDone(`${task.coil} µH 的线圈，你算出了 ${digits(speed)} kHz：不超 ${task.limit} A，也不超 ${HOT} °C。`)}
   >
     {(task, { speed }, phase) => (
