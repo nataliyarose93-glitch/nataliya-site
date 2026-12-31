@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Face, type Mood } from '../how-smps-works/art'
-import { board, dotWidth, lengthOf, type Arm, type Half, type Place, type SwitchName } from './board'
+import { board, dotWidth, lengthOf, type Arm, type BodyName, type Half, type Leg, type Options, type Place, type SwitchName } from './board'
 import './full-bridge.css'
 
 /** `opening` still conducts although it has been told to open. */
@@ -8,11 +8,11 @@ export type SwitchState = 'on' | 'opening' | 'off'
 /** `a` and `b` are the two directions of push, `idle` is neither. */
 export type Push = 'a' | 'b' | 'idle'
 
-type Props = {
+type Props = Options & {
   switches: Record<SwitchName, SwitchState>
   push: Push
-  /** The arms the primary current takes, if there is any. */
-  primary?: { left: Arm; right: Arm; reverse?: boolean }
+  /** The arms the primary current takes, if there is any, and the legs in which it takes the diode. */
+  primary?: { left: Arm; right: Arm; reverse?: boolean; diodes?: Leg[] }
   /** The halves of the secondary that carry the coil current. */
   secondary?: Half[]
   /**
@@ -21,7 +21,7 @@ type Props = {
    */
   amps: { primary: number; load: number; spare: number }
   /** Legs that connect bus to bus. */
-  short?: ('left' | 'right')[]
+  short?: Leg[]
   /** Moves the dots along, in dot spacings. */
   charge: number
   bus: number
@@ -63,7 +63,7 @@ export const winding = ([[x, from], [, to]]: [Place, Place], turns: number, side
   return `M${x} ${from}${`a${Math.min(11, Math.max(r, 7))} ${r} 0 0 ${side > 0 ? 1 : 0} 0 ${2 * r}`.repeat(n)}`
 }
 
-const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
+export const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
   <g className="fb-no" transform={`translate(${x} ${y})`}>
     <circle r="9" />
     <text y="4.6" textAnchor="middle">{n}</text>
@@ -72,12 +72,13 @@ const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
 
 /**
  * A full bridge with a transformer, a centre-tapped rectifier and its filter, showing where the current is
- * at this moment. It has no timing of its own. Left out: body diodes, leakage, snubbers and gate drives.
+ * at this moment. It has no timing of its own. Left out: body diodes, leakage, snubbers, gate drives, and the diodes inside the switches
+ * unless `bodies` is set.
  */
 export function FullBridge({
-  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, children, label,
+  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, bodies, outputCoil = true, children, label,
 }: Props) {
-  const b = board(room)
+  const b = board(room, { bodies, outputCoil })
   const { pins } = b
   const line = lineOver(b.hops)
   const moved = (charge % 1) * GAP
@@ -87,6 +88,10 @@ export function FullBridge({
       <path className="fb-flow" d={line(path)} strokeWidth={width} strokeDashoffset={end - moved} />
     </>
   )
+  const openArm = (leg: Leg): Arm | undefined => {
+    const [upper, lower] = leg === 'left' ? [switches.s1, switches.s2] : [switches.s3, switches.s4]
+    return !bodies ? undefined : upper === 'off' ? 'upper' : lower === 'off' ? 'lower' : undefined
+  }
   const [px, top] = pins.primary[0]
   const low = pins.primary[1][1]
   const [sx, tap] = pins.upperHalf[1]
@@ -97,16 +102,16 @@ export function FullBridge({
     <svg className={`fb is-${push}`} viewBox={`0 0 ${b.width} ${b.height}`} role="img" aria-label={label}>
       <path className="fb-wire" d={b.wires.map(line).join('')} />
       {short.map((leg) => (
-        <g key={leg} className="fb-short">{flow(b.shortLoop(leg), 9)}</g>
+        <g key={leg} className="fb-short">{flow(b.shortLoop(leg, openArm(leg)), 9)}</g>
       ))}
-      {primary ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse), dotWidth(amps.primary)) : null}
+      {primary ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse, primary.diodes), dotWidth(amps.primary)) : null}
       {secondary.map((half) => (
         <g key={half}>{flow(b.halfPath(half), dotWidth((amps.load + amps.spare) / secondary.length), lengthOf(b.halfPath(half)) % GAP)}</g>
       ))}
-      {secondary.length ? (
+      {secondary.length || (!outputCoil && amps.load) ? (
         <>
-          {flow(b.outputFlows.coil, dotWidth(amps.load + amps.spare))}
-          {flow(b.outputFlows.back, dotWidth(amps.load + amps.spare), lengthOf(b.outputFlows.back) % GAP)}
+          {secondary.length ? flow(b.outputFlows.coil, dotWidth(amps.load + amps.spare)) : null}
+          {secondary.length ? flow(b.outputFlows.back, dotWidth(amps.load + amps.spare), lengthOf(b.outputFlows.back) % GAP) : null}
           {flow(b.outputFlows.load, dotWidth(amps.load))}
           <path className="fb-flow" d={line(b.outputFlows.capacitor)} strokeWidth={dotWidth(amps.spare)} strokeDashoffset={-Math.sign(amps.spare) * moved} />
         </>
@@ -169,9 +174,19 @@ export function FullBridge({
       {[pins.upperDiode, pins.lowerDiode].map(([[x, y], [end]]) => (
         <path key={y} className="fb-diode" d={`M${x + 2} ${y - 9}L${end - 3} ${y}L${x + 2} ${y + 9}zM${end - 2} ${y - 10}v20`} />
       ))}
-      <path className="fb-back is-coil" d={line(pins.coil)} />
-      <path className="fb-coil" d={`M${pins.coil[0].join(' ')}${'a4.5 9 0 0 1 9 0'.repeat(4)}`} />
-      <text className="fb-text" x={pins.coil[0][0] + 22} y="50" textAnchor="middle">线圈</text>
+      {(['d1', 'd2', 'd3', 'd4'] satisfies BodyName[]).map((name) => {
+        const pin = pins[name]
+        if (!pin) return null
+        const [[dx, low], [, high]] = pin
+        return <path key={name} className="fb-diode is-body" d={`M${dx - 7} ${low - 2}L${dx} ${high + 3}L${dx + 7} ${low - 2}zM${dx - 8} ${high + 2}h16`} />
+      })}
+      {pins.coil ? (
+        <>
+          <path className="fb-back is-coil" d={line(pins.coil)} />
+          <path className="fb-coil" d={`M${pins.coil[0].join(' ')}${'a4.5 9 0 0 1 9 0'.repeat(4)}`} />
+          <text className="fb-text" x={pins.coil[0][0] + 22} y="50" textAnchor="middle">线圈</text>
+        </>
+      ) : null}
       <text className="fb-text" x={pins.capacitor[0][0] - 4} y={pins.capacitor[0][1] + 34} textAnchor="end">电容</text>
 
       <g className={`fb-load${volts ? ' is-lit' : ''}`} transform={`translate(${lx} ${ly})`}>
@@ -191,7 +206,7 @@ export function FullBridge({
         <>
           <No x={122} y={62} n={1} />
           <No x={b.core - 25} y={45} n={2} />
-          <No x={pins.coil[0][0] - 3} y={86} n={3} />
+          <No x={pins.upperDiode[1][0] + 19} y={86} n={3} />
         </>
       ) : null}
       {children}

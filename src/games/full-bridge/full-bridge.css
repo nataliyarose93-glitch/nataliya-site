@@ -210,3 +210,13 @@
   font-weight: 700;
   fill: var(--g-surface);
 }
+
+.fb-plates {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 5;
+}
+
+.fb-diode.is-body {
+  stroke-width: 2;
+}
