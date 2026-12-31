@@ -161,23 +161,30 @@ What the game leaves out:
 
 ## bridge
 
-A full bridge on 400 V with a centre-tapped transformer, two diodes and an output filter, with ratios from 6:1 to 16:1, dead times from 50 to 300 ns, at 100 to 400 kHz. A second netlist is one leg with two MOSFETs carrying 8 A, with different gate resistors and dead times.
+A full bridge on 360 to 430 V with a centre-tapped transformer, two diodes and an output filter, with ratios from 6.5:1 to 10:1, both pairs open for 60 to 600 ns, at 100 to 500 kHz. Its switches are ideal. A second netlist is one leg with two MOSFETs carrying 8 A, with different gate resistors and dead times. A third is the whole bridge with four MOSFETs. `run.py` also writes the list of connections that `sim/full-bridge/board.test.ts` compares with the drawing, after checking it against its own deck.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Output voltage | 0.4 V |
+| Output voltage, ideal switches | 0.4 V |
+| Transformer voltage during a push | 0.5 V |
+| Voltage after the diodes during a push | 0.3 V |
+| Primary current | 1.2 A of 8 A, which is the magnetising current |
 | Whether both switches of a leg conduct at once | every case the same |
+| Output voltage, MOSFETs | the game is 0.5 to 1.9 V high |
 
 With no dead time, the current from the bus reaches 233 to 661 A in ngspice. The game shows a failure and gives no number.
 
 What the game leaves out:
 
-- How long a switch needs to shut depends on the load: 72 ns at 1 A, about 140 ns from 3 to 16 A. In the game the times are made up, differ from switch to switch, and in round 2 drift much more than real ones would.
-- Round 3 asks for 20 ns above the slowest gate before it accepts a design. That is a game value, not a rule for a real bridge.
-- Leakage inductance, which takes away more of each push, and ringing at the diodes.
-- Drift of the core to one side when the two pushes are not equal. The page names it as a common mistake, the game does not show it.
+- Real switches take 35 to 60 ns more to change over than the slowest one takes to open, so the real push is shorter and the output lower than drawn. Counting the whole dead time as lost gives too low a voltage. The page gives both estimates and says that the truth lies between them.
+- How long a switch needs to shut depends on the load: 72 ns at 1 A, about 140 ns from 3 to 16 A. In the game each task has one fixed time for the slowest switch.
+- The game accepts a dead time from 50 ns above the slowest switch, and 46 to 52 V. Both are values of this example, not rules for a real bridge.
+- Ringing in the gap. Leakage inductance and the capacitance of the switches swing the transformer voltage around 0, and the drawing shows a flat 0.
+- Body diodes, snubbers, gate drives and protection.
+- The magnetising current, and drift of the core to one side when the two pushes are not equal. The page names the drift as a common mistake.
+- The voltage in the gap after the diodes is −0.6 V in ngspice and 0 in the drawing.
 - Resonance that could charge the switches during the dead time, so that they close without loss. Level 9 is about that.
-- Water, wheels and belt are a picture. Water in the locks does not follow the voltage of the leg exactly, and the pushes in round 1 are much shorter than real ones compared with the dead time.
+- The playhead runs slower in the gaps, and dot sizes are not to scale. One rising formula sets them all, so a larger current never gets smaller dots.
 
 ## llc
 
