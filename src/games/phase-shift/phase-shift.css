@@ -246,10 +246,6 @@
   gap: 0.5rem;
 }
 
-.ps-dock > .g-btn {
-  justify-self: center;
-}
-
 .ps-fact {
   margin: 0;
 }
@@ -288,10 +284,6 @@
 
   .ps-stage .s-scope {
     height: 262px;
-  }
-
-  .ps-dock > .g-btn {
-    justify-self: stretch;
   }
 
   .ps-fact {
