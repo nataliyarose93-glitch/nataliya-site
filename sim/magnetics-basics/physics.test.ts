@@ -5,8 +5,8 @@ import { BOARD, CORE_BOX, FLOWS, JOINTS, LOOPS, PINS, WIRES } from '../../src/ga
 import {
   curve, DUTY, GAP, KNOWN, MELON, NEW_JOBS, PIANO, PIANO_TURNS, SAFE_FILL, SPAN, SPIKY_TURNS, STRETCHES, troubleOf, TURNS, view, type Rig,
 } from '../../src/games/magnetics-basics/level.ts'
-import { fullAt } from '../../src/games/magnetics/physics.ts'
-import { CORE } from '../../src/games/magnetics-basics/physics.ts'
+import { fullAt, inductance } from '../../src/games/magnetics/physics.ts'
+import { CORE, pull } from '../../src/games/magnetics-basics/physics.ts'
 import { dotted, passes, sameConnections, type Netlist } from '../drawing.ts'
 
 type Run = Rig & { volts: number; mean: number; low: number; peak: number; flux: number; motor_ripple: number }
@@ -116,6 +116,26 @@ test('the last round follows from the one before: scale the gap with current tim
     const nearest = Math.round(scaled / GAP.step) * GAP.step
     assert.ok([scaled, nearest, nearest - GAP.step].every(passes), `${cargo}: ${scaled}`)
   }
+})
+
+test('the worked example on the page', () => {
+  const { turns: n, gap, amps } = KNOWN
+  assert.deepEqual([n, gap, amps, CORE.area], [12, 0.35, 4, 20e-6])
+  const henries = inductance(CORE, n, gap / 1e3)
+  assert.equal((henries * 1e6).toFixed(1), '11.3')
+  assert.equal(((5 * 5.8) / (12 * 20)).toFixed(2), '0.12')
+  assert.equal(((5 * 5.8) / 11.3).toFixed(1), '2.6')
+  assert.equal((amps + 2.6 / 2).toFixed(1), view(KNOWN).peak.toFixed(1))
+  assert.equal(((11.3 * 5.3) / (12 * 20)).toFixed(2), '0.25')
+  assert.equal(pull({ turns: n, gap: gap / 1e3 }, amps).flux.toFixed(2), '0.25')
+  assert.equal(fullAt(CORE, gap / 1e3).toFixed(2), '0.36')
+  assert.equal((view(KNOWN).fill * 100).toFixed(0), '70')
+  const heavier = view({ ...KNOWN, amps: 4.4 })
+  assert.deepEqual([heavier.peak.toFixed(1), (heavier.fill * 100).toFixed(0)], ['5.7', '75'])
+  const shut = view({ ...KNOWN, gap: 0 }).peak
+  assert.ok(shut > 20 && shut < 30)
+  // Twice the turns: four times the inductance, so about twice the flux at the same current.
+  near(inductance(CORE, 2 * n, gap / 1e3), 4 * henries, 1e-9, 'inductance')
 })
 
 /* —— The drawing —— */

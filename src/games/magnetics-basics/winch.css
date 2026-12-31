@@ -143,4 +143,9 @@
   .winch-curve {
     height: 212px;
   }
+
+  /* The drawing is wider than those of other levels, so its letters shrink more. */
+  .winch-stage .c-text {
+    font-size: 15px;
+  }
 }

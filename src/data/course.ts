@@ -460,15 +460,16 @@ export const COURSE: CoursePart[] = [
           mission: '开一台电动吊机，把货吊起来，磁芯不能饱和',
           teaches: ['turns', 'airGap'],
           rounds: [
-            { param: 'turns', task: '调匝数，让电流又平又不冲顶' },
+            { param: 'turns', task: '看着电流的尖峰，选一个不多不少的匝数' },
             { param: 'airGap', task: '货更重了，磁芯开一条缝再吊' },
+            { param: 'airGap', task: '换一台吊机，先想好缝开多宽再起吊' },
           ],
           win: '货吊上去了，最高电流没有碰到上限，磁芯也留有余量',
           fail: '磁芯饱和，电感量骤降，电流猛冲，管子烧毁',
         },
         outline: {
           found: '磁芯能装的磁通有限，开了气隙才能承受更大的电流',
-          example: '由电压、时间、匝数和磁芯截面积，算磁密的摆幅',
+          example: '由电压、时间、匝数和磁芯截面积，算磁密的摆幅和最高点',
           mistakes: '只用小电流测电感量，看不出磁芯会饱和',
         },
       },

@@ -66,7 +66,12 @@ export function Curve({ rig, view, lane, now, ghost, limit, title, faded }: Prop
             ) : null}
             <text className="s-text" x={px(0)} y={height - FOOT + 13} textAnchor="middle">空</text>
             <text className="s-text" x={(px(1) + width) / 2} y={height - FOOT + 13} textAnchor="middle">满</text>
-            {limit === undefined ? null : <text className="s-text is-limit" x={safe} y={height - FOOT + 13} textAnchor="middle">{SAFE_FILL * 100}%</text>}
+            {limit === undefined ? null : (
+              <>
+                <text className="s-text is-limit" x={safe - 5} y={row.to - 6} textAnchor="end">本例最多</text>
+                <text className="s-text is-limit" x={safe} y={height - FOOT + 13} textAnchor="middle">{SAFE_FILL * 100}%</text>
+              </>
+            )}
           </svg>
           <p className="s-title winch-title">
             <b className="s-no">3</b>

@@ -97,7 +97,7 @@ export function Scene({ job, turns, gap, live, limits, ghost, before, burnt = fa
           dot={{ lane: 'current', value: moment.amps, toLeft: true }}
           lit={now}
           summary={powered ? `${state}，${showAmps(moment.amps, limit)}。${text}` : text}
-          foot={burnt ? '电流冲过上限的那一刻，管子就坏了' : before ? '新的要起吊才看得到' : preview ? '还没吊，这是吊起来的样子 · 慢放 25 万倍' : '慢放 25 万倍 · 按住波形，停在那一刻'}
+          foot={burnt ? '冲过上限，管子就坏了' : before ? '新的要起吊才看得到' : preview ? '预演，还没吊 · 慢放 25 万倍' : '慢放 25 万倍 · 按住能停'}
           faded={before !== undefined}
         />
       </div>
@@ -135,7 +135,7 @@ function wave(seen: View, limit: number, limits?: boolean, ghost?: Ghost): Lane 
         <path className="winch-axis" d={`M0 ${py(0)}H${px(SPAN) + 12}`} />
         <text className="s-text" x={px(0) + 2} y={py(0) + 14}>0 A</text>
         {ghost ? <text className="s-text" x={px(SPAN) - 2} y={py(y[0]) - 5} textAnchor="end">虚线：{ghost.name}</text> : null}
-        {limits ? <text className="s-text is-limit" x={px(SPAN) - 2} y={py(limit) + 15} textAnchor="end">本例的管子最多 {limit} A</text> : null}
+        {limits ? <text className="s-text is-limit" x={px(SPAN) - 2} y={py(limit) - 6} textAnchor="end">本例的管子最多 {limit} A</text> : null}
       </>
     ),
   }

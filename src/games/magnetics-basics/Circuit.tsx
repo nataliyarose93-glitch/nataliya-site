@@ -140,7 +140,7 @@ export function Circuit({ on, turns, gap, amps, fill, motor, limit, most, charge
       <Battery at={AT.battery} />
       <text className="c-text" x="4" y={uy - 12}>12 V</text>
       <Capacitor at={AT.capacitor} />
-      <text className="c-text is-small" x={AT.capacitor[0] + 6} y={AT.capacitor[1] + 26}>电容</text>
+      <text className="c-text is-small" x={AT.capacitor[0] + 5} y={my + 36}>电容</text>
       <Switch at={AT.upper} closed={on === true} tone="on" />
       <text className="c-text" x={ux - 2} y="38">上管</text>
       <No at={[ux - 14, 33.5]} n={1} />
@@ -157,7 +157,7 @@ export function Circuit({ on, turns, gap, amps, fill, motor, limit, most, charge
       <g transform={`translate(${CRANE.x} ${hook}) scale(${LOAD_SIZE})`}>
         <Load cargo={cargo} />
       </g>
-      <text className="c-text is-small" x={CRANE.x - 1} y={CRANE.floor + 17} textAnchor="middle">{CARGO_NAMES[cargo]} {motor} A</text>
+      <text className="c-text is-small" x={BOARD.width - 2} y={CRANE.floor + 17} textAnchor="end">{CARGO_NAMES[cargo]} {motor} A</text>
 
       <g className="winch-motor" transform={`translate(${mx} ${my})`}>
         <circle r="21" />
@@ -165,7 +165,7 @@ export function Circuit({ on, turns, gap, amps, fill, motor, limit, most, charge
           <Face mood={mood} x={0} y={-5} />
         </g>
       </g>
-      <text className="c-text is-small" x={mx + 6} y={my + 36}>电机</text>
+      <text className="c-text is-small" x={mx + 7} y={my + 36}>电机</text>
     </CircuitArt>
   )
 }
