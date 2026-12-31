@@ -169,6 +169,8 @@ const CapacitorSlider = (p: { value: number; onChange: (v: number) => void; disa
 
 /* —— Round 2: power in stripes, with the duty back —— */
 
+/** After a failure the tram waits until the sliders have been left alone this long. */
+const SETTLED = 0.8
 /** Seconds of tram life per second of play. */
 const SLOW = 0.055
 const HOLD = 2.6
@@ -180,9 +182,10 @@ const BANDS: [number, number][] = [
   [4.2, 4.8],
 ]
 
-function StripedTrack({ step, nextStep, win, fail, live }: RoundProps) {
-  const [farads, setFarads] = useState(330e-6)
-  const [duty, setDuty] = useState(33)
+function StripedTrack({ step, nextStep, win, fail, live, kept }: RoundProps) {
+  const [farads, setFarads] = useKept(kept, 'farads', 330e-6)
+  const [duty, setDuty] = useKept(kept, 'duty', 33)
+  const [again] = useState(() => kept.has('lost'))
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const still = useReducedMotion()
   const L = layout(width, height)
@@ -195,7 +198,11 @@ function StripedTrack({ step, nextStep, win, fail, live }: RoundProps) {
     () => ({
       t: 0.05,
       volts: 3.9,
-      amps: 0.05 * (step + 1),
+      amps: 0.05,
+      // With the settings that just failed, the next failure can come within half a second.
+      waits: again,
+      set: '',
+      idle: 0,
       trail: [] as [number, number][],
       swing: [3.9, 3.9] as [number, number],
       hold: 0,
@@ -205,9 +212,18 @@ function StripedTrack({ step, nextStep, win, fail, live }: RoundProps) {
       after: 0,
     }),
     (s, dt) => {
+      if (s.waits) {
+        const now = `${duty} ${farads}`
+        if (s.set === '') s.set = now
+        else if (s.set !== now) Object.assign(s, { set: now, idle: dt })
+        else if (s.idle > 0) s.idle += dt
+        s.waits = s.idle < SETTLED
+        return
+      }
       if (s.end !== '') {
         s.after += dt
         if (s.after < 0.7) return
+        kept.set('lost', 1)
         if (s.end === 'crash') return fail({ title: '哐！电容撞桥了', hint: '每隔一会儿就有一座桥。电容别超过虚线。' })
         if (s.end === 'burnt')
           return fail({ title: '小电脑烧了', hint: '平均电压太高。带电的轨道太长了，把接通时间占比调小一点。' })
@@ -248,13 +264,13 @@ function StripedTrack({ step, nextStep, win, fail, live }: RoundProps) {
   )
 
   const joy = s.party > 0
-  const good = s.swing[0] >= low && s.swing[1] <= high
+  const good = !s.waits && s.swing[0] >= low && s.swing[1] <= high
   const mood: TramMood = s.end === 'dead' ? 'asleep' : s.end === 'burnt' ? 'burnt' : joy || good ? 'happy' : 'nervous'
   const at = (t: number) => tramX + (t - s.t) * (period / STRIPE)
   const first = Math.floor((s.t - ((tramX + 20) / period) * STRIPE) / STRIPE)
   const stripes = Array.from({ length: Math.ceil(width / period) + 3 }, (_, i) => (first + i) * STRIPE)
   const under = L.roof - L.can(BRIDGE_LIMIT)
-  const boarding = step === 1 && s.amps < 0.0999
+  const boarding = step === 1 && !s.waits && s.amps < 0.0999
 
   return (
     <>
@@ -308,7 +324,7 @@ function StripedTrack({ step, nextStep, win, fail, live }: RoundProps) {
               </g>
               <circle cx={tramX} cy={L.py(s.volts)} r="7" fill="#ffffff" stroke="var(--g-second)" strokeWidth="4" />
               <text className={`tram-note ${good ? 'is-ok' : 'is-second'}`} x={width - 10} y={L.py(high) - 8} textAnchor="end">
-                {joy ? '稳了！' : boarding ? '乘客上车，耗电变多' : good ? '保持住' : '把波形收进绿带'}
+                {s.waits ? '先调滑块，松手就出发' : joy ? '稳了！' : boarding ? '乘客上车，耗电变多' : good ? '保持住' : '把波形收进绿带'}
               </text>
               <rect x={tramX + 16} y={L.py(low) + 7} width={Math.max(0, width - tramX - 26)} height="8" rx="4" fill="var(--g-surface)" />
               <rect

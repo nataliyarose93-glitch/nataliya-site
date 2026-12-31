@@ -19,8 +19,12 @@ const JOBS = [
 ]
 const WINDOW = 7
 
+/** A press that starts above this has a head start, and that is what fills the core. */
+const LEFT_OVER = FULL_AMPS * 0.15
+
 const WHY = {
   full: { title: '存满了，开关管炸了', hint: '按得太久，磁芯再也存不下，电流猛冲上去。真的 400 V 电路里，管子会当场炸裂。早点松手。' },
+  halfway: { title: '存满了，开关管炸了', hint: '上次还没放完，这次从半路开始爬，更快就满了。等电流回到 0 再按，或者这次按短一点。真的 400 V 电路里，管子会当场炸裂。' },
   burnt: { title: '小控烧了', hint: '一下子送得太多，电压太高。绿色还满的时候，先等一等，或者按短一点。' },
   asleep: { title: '小控断电了', hint: '用得比送得快。按得勤一点，或者每次多存一点再松手。' },
 }
@@ -35,7 +39,7 @@ export function PumpByHand({ step, nextStep, win, fail, live, misses }: RoundPro
 
   const s = useSim(
     live,
-    () => ({ t: 0, amps: 0, volts: step === 0 ? 0 : 12, samples: [] as Sample[], begun: false, held: 0, party: 0, pushes: 0, was: false, time: 0, end: '' as '' | keyof typeof WHY, after: 0 }),
+    () => ({ t: 0, amps: 0, volts: step === 0 ? 0 : 12, samples: [] as Sample[], begun: false, held: 0, party: 0, pushes: 0, from: 0, was: false, time: 0, end: '' as '' | keyof typeof WHY, after: 0 }),
     (s, dt) => {
       if (!still) s.time += dt
       if (s.end !== '') {
@@ -54,6 +58,7 @@ export function PumpByHand({ step, nextStep, win, fail, live, misses }: RoundPro
       }
       if (down && !s.was) {
         s.pushes += 1
+        s.from = s.amps
         s.begun = true
       }
       s.was = down
@@ -69,7 +74,7 @@ export function PumpByHand({ step, nextStep, win, fail, live, misses }: RoundPro
       s.held += d
       s.samples.push({ t: s.t, amps: s.amps, on: down })
       while (s.samples[0].t < s.t - WINDOW) s.samples.shift()
-      if (s.amps > FULL_AMPS) s.end = 'full'
+      if (s.amps > FULL_AMPS) s.end = s.from > LEFT_OVER ? 'halfway' : 'full'
       else if (s.volts > BURNT) s.end = 'burnt'
       else if (step > 0 && s.volts < ASLEEP) s.end = 'asleep'
       else if (step === 0 ? !down && s.amps === 0 && s.volts >= BAND[0] : s.held >= job.last) s.party = 1
@@ -94,7 +99,7 @@ export function PumpByHand({ step, nextStep, win, fail, live, misses }: RoundPro
         <div className="g-scope puff-scene is-hold" ref={ref} onPointerDown={press} onContextMenu={(e) => e.preventDefault()}>
           {width > 0 ? (
             <svg width={width} height={height} role="img" data-amps={s.amps.toFixed(3)} data-volts={s.volts.toFixed(2)} data-end={s.end} aria-label={`磁芯里的电流 ${s.amps.toFixed(2)} 安，对岸的电压 ${s.volts.toFixed(1)} 伏，要在 ${BAND[0]} 到 ${BAND[1]} 伏之间`}>
-              <Scene L={L} amps={s.amps} on={on} turns={TURNS} time={s.time} burst={s.end === 'full'} mood={near ? 'worried' : 'happy'}>
+              <Scene L={L} amps={s.amps} on={on} turns={TURNS} time={s.time} burst={s.end === 'full' || s.end === 'halfway'} mood={near ? 'worried' : 'happy'}>
                 <Gadget L={L} kind="driver" volts={s.volts} max={18} band={BAND}
                   mood={s.end === 'burnt' ? 'dead' : s.end === 'asleep' || s.volts < ASLEEP ? 'sleepy' : s.volts < BAND[0] || s.volts > BAND[1] ? 'worried' : 'happy'} />
               </Scene>

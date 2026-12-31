@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 const query = '(prefers-reduced-motion: reduce)'
 const subscribe = (notify: () => void) => {
@@ -13,22 +13,31 @@ export const useReducedMotion = () =>
  * The moving part of a round. `tick` runs once per frame with the elapsed seconds and changes
  * the state object in place; the component gets a copy to draw. A hidden tab pauses the game
  * instead of jumping ahead.
+ *
+ * A slow device can have several frames before React redraws. The clock then waits, so `tick` always
+ * sees the step, the settings and the buttons that are on screen, and never runs after a win or a loss.
  */
 export function useSim<S extends object>(running: boolean, initial: () => S, tick: (state: S, dt: number) => void): S {
   const [shown, show] = useState(initial)
   const state = useRef(shown)
   const latest = useRef(tick)
-  useEffect(() => {
+  const drawn = useRef(true)
+  // Layout effects run together with the redraw. A plain effect can come a frame later.
+  useLayoutEffect(() => {
     latest.current = tick
+    drawn.current = true
   })
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!running) return
     let last = performance.now()
     let id = requestAnimationFrame(function frame(now) {
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
-      last = now
-      latest.current(state.current, dt)
-      show({ ...state.current })
+      if (drawn.current) {
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
+        last = now
+        drawn.current = false
+        latest.current(state.current, dt)
+        show({ ...state.current })
+      }
       id = requestAnimationFrame(frame)
     })
     return () => cancelAnimationFrame(id)

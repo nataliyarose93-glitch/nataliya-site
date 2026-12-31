@@ -20,7 +20,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Slider.tsx` | One parameter: drag, − and +, arrow keys, linear or log. `compact` when a round has more than one, `disabled` while a run plays |
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
-| `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/hooks.ts` | `useSim` is the clock of a round. It ticks at most once per redraw, so a slow device never runs a tick with the last step or old settings. `useKept` is a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
 | `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
@@ -29,7 +29,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
-A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
+A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. All timing goes through `useSim`: a round has no timer of its own. `misses` lets it go easier on somebody who is struggling.
 
 ## See, guess, use
 
