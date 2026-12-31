@@ -137,7 +137,9 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
     const [at, level] = leg === 'left' ? [LEFT, A] : [RIGHT, B]
     const up = diode === 'upper' ? beside[leg] : at
     const down = diode === 'lower' ? beside[leg] : at
-    return [[BUS, TOP], [up, TOP], [up, level], [down, level], [down, LOW], [BUS, LOW], [BUS, TOP]]
+    // Without a diode there is no corner here. A doubled point would shift the dots after it.
+    const over: Place[] = up === down ? [] : [[up, level], [down, level]]
+    return [[BUS, TOP], [up, TOP], ...over, [down, LOW], [BUS, LOW], [BUS, TOP]]
   }
   /** From the centre tap through one half of the secondary and its diode. */
   const halfPath = (half: Half): Place[] =>
