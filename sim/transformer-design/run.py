@@ -246,7 +246,13 @@ quit
     rms = lambda c: float(np.sqrt((m[:, c] ** 2).mean()))
     volts = m[:, 7]
     flux = np.cumsum(volts) * (m[1, 0] - m[0, 0])
-    return dict(primary=rms(1), secondary=rms(3), volts=float(m[:, 5].mean()), swing=float(flux.max() - flux.min()) / 2)
+    # One period from where the winding voltage turns positive: the primary current, and the flux linked by the secondary.
+    at = m[:, 0] - m[0, 0]
+    linked = flux - (flux.max() + flux.min()) / 2
+    first = at[np.argmin(np.where((at > t) & (at < 2 * t), linked, np.inf))]
+    pick = lambda values, k: round(float(np.interp(first + k / 40 * t, at, values)), 9)
+    period = [dict(share=k / 40, amps=pick(m[:, 1], k), linked=pick(linked, k)) for k in range(40)]
+    return dict(primary=rms(1), secondary=rms(3), volts=float(m[:, 5].mean()), swing=float(flux.max() - flux.min()) / 2, period=period)
 
 
 if __name__ == "__main__":
@@ -260,6 +266,8 @@ if __name__ == "__main__":
     near_gap = [("psspps", 0.5, 1.41), ("pspssp", 0.5, 1.41), ("pspsps", 0.5, 1.41), ("psspsp", 0.5, 1.41),
                 *[(o, 0.5, 3.13) for o in ("pppssssp", "pppsssps", "pspppsss", "pssssppp")],
                 *[(o, 0.5, 3.13) for o in ("pssppssp", "ppsspssp", "ppssspps", "psppsssp", "pspssspp", "psspppss", "psspsspp", "psssppps", "psssppsp", "ppssspsp")],
+                *[(o, 0.5, 3.13) for o in ("ppsssspp", "ppssppss", "ppspsssp", "pssspspp")],
+                *[(o, 0.5, 1.41) for o in ("ppsssp", "pssspp", "ppssps", "psppss")],
                 ("pppsspss", 0.6, 3.13), ("ppsppsss", 0.6, 3.13)]
     other = lambda o: o.translate(str.maketrans("ps", "sp"))
     near_gap += [(other(o), p, g) for o, p, g in near_gap]

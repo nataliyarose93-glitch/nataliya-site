@@ -524,11 +524,11 @@ export const COURSE: CoursePart[] = [
           rounds: [
             {
               param: 'turns',
-              task: '选匝数，让铜损和铁损差不多',
+              task: '先猜少绕几圈磁芯会怎样，再选最凉的匝数，调气隙留够电流',
               effect: '匝数越多，铁损越小，铜损越大',
             },
-            { param: 'interleave', task: '改绕组排布，再压低铜损' },
-            { param: 'isolation', task: '把绝缘距离加回去，看还装不装得下' },
+            { param: 'interleave', task: '先猜哪种排法磁场的山更高，再压低铜损，留出要用的漏感' },
+            { param: 'isolation', task: '把层间绝缘垫够；换一台机器，想好排法再送检' },
           ],
           win: '铜损加铁损低于目标，绝缘距离足够，绕组装得进窗口',
           fail: '为了省损耗，把原副边贴得太近，绝缘不合格，直接出局',
