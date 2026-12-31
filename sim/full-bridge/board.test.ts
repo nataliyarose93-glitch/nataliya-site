@@ -129,6 +129,13 @@ for (const { name, netlist, b, coil } of drawings) {
     }
     assert.deepEqual(through(b.shortLoop('left')), { bus: false, s1: true, s2: true })
     assert.deepEqual(through(b.shortLoop('right')), { bus: false, s3: true, s4: true })
+    if (pins.d1) {
+      // Backwards through a diode that hasn't turned off yet.
+      assert.deepEqual(through(b.shortLoop('left', 'upper')), { bus: false, d1: false, s2: true })
+      assert.deepEqual(through(b.shortLoop('left', 'lower')), { bus: false, s1: true, d2: false })
+      assert.deepEqual(through(b.shortLoop('right', 'upper')), { bus: false, d3: false, s4: true })
+      assert.deepEqual(through(b.shortLoop('right', 'lower')), { bus: false, s3: true, d4: false })
+    }
   })
 
   test(`the secondary half that conducts is the one its dot and diode allow: ${name}`, () => {
@@ -163,6 +170,7 @@ for (const { name, netlist, b, coil } of drawings) {
     const paths = [
       ...arms.flatMap((l) => arms.map((r) => b.primaryLoop(l, r))),
       ...(pins.d1 ? arms.flatMap((l) => arms.map((r) => b.primaryLoop(l, r, false, ['left', 'right']))) : []),
+      ...(pins.d1 ? arms.flatMap((arm) => [b.shortLoop('left', arm), b.shortLoop('right', arm)]) : []),
       b.shortLoop('left'), b.shortLoop('right'), b.halfPath('upper'), b.halfPath('lower'), ...Object.values(b.outputFlows),
       ...(pins.magnet ? [...Object.values(b.branches), ...arms.flatMap((l) => arms.map((r) => b.outerPath(l, r, false, ['left', 'right'])))] : []),
     ]

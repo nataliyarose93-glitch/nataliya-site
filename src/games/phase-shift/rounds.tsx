@@ -84,9 +84,9 @@ export function Watch({ win, live }: RoundProps) {
 
 const SHOOT = '真机上，空档太短更危险：上管还没关严，下管就通了，母线直接短路，可能当场炸裂。'
 const misses: Record<Miss, (left: number) => Failure> = {
-  short: (v) => ({ title: '还没到 0 就接通了', hint: `左边还有 ${v.toFixed(0)} V 就接通，每次都白白发热，时间长了管子会烧坏。空档放长一点。${SHOOT}` }),
+  short: (v) => ({ title: '还没到 0 就接通了', hint: `左边还有 ${v.toFixed(0)} V 就接通，每次都白白发热，剩得越多越热。空档放长一点。${SHOOT}` }),
   long: (v) => ({ title: '到了 0，又弹回去了', hint: `空档太长，线圈里的电流用完，左边又升回 ${v.toFixed(0)} V 才接通，白白发热。空档缩短一点。但别短到上下同时通，真机上可能当场炸裂。` }),
-  through: () => ({ title: '弹回到底，上下直通', hint: '空档太长，电流倒过来，左下自带的二极管又通了。这时左上接通，母线直接短路。真机上可能当场炸裂伤人。空档缩短一点。' }),
+  through: () => ({ title: '弹回到底，上下直通', hint: '空档太长，电流倒过来，刚断开的那只管子，自带的二极管又通了。这时另一只接通，二极管来不及关断，母线就像短路一样。真机上可能当场炸裂伤人。空档缩短一点。' }),
   'edge-short': () => ({ title: '踩着线，没留余量', hint: `刚到 0 就接通了，本例前后各要留 ${SPARE} ns。空档再放长一点。真机还要按最慢的关断时间、温度和管子的差别来定，不然上下可能同时通，当场炸裂。` }),
   'edge-long': () => ({ title: '踩着线，没留余量', hint: `再晚一点就弹回去了，本例前后各要留 ${SPARE} ns。空档再缩短一点。真机还要按温度和管子的差别来定。` }),
 }
@@ -160,7 +160,7 @@ const troubles: Record<Trouble, (o: Outcome) => Failure> = {
   }),
   weak: ({ night }) => ({
     title: '深夜左边降不到 0',
-    hint: `用电最少时，左边还有 ${night.leftOver.toFixed(0)} V 就接通，每次都白白发热，时间长了管子会烧坏。换大一点的线圈。`,
+    hint: `用电最少时，左边还有 ${night.leftOver.toFixed(0)} V 就接通，每次都白白发热，剩得越多越热。换大一点的线圈。`,
   }),
   near: ({ plenty }) => ({
     title: '刚刚够，没留余量',
