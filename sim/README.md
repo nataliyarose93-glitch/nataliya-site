@@ -150,22 +150,29 @@ What the game leaves out:
 
 ## flyback
 
-A flyback from a 320 to 420 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage, a clamp of 15 kΩ, a diode at the output, and 2 to 15 secondary turns. The first round is compared press by press, the later ones once the converter has settled.
+A flyback from a 310 to 430 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage, a clamp of 15 kΩ, a diode at the output, and 2 to 16 secondary turns. The round played by hand is compared press by press, the later ones once the converter has settled, with the settings the rounds offer. `run.py` also writes the list of connections that `sim/flyback/board.test.ts` compares with the drawing, after checking it against its own deck.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Output voltage and core current, pumped by hand | 0.35 V and 0.03 A |
-| Output voltage, settled | 7.4 %, mostly below 5 % |
+| Output voltage, settled | 7.4 %, and 4.5 % for what the rounds show |
 | Peak current | 5.4 % |
-| Voltage on the switch | 1.2 % |
+| Voltage on the switch, spike included | 1.4 % |
+| Voltage on the switch while the core gives | 0.7 % |
+| Ripple at the output | 0.03 V |
+
+The game is nearly always the higher one, so a real output is a little lower than drawn. For the example on the page it is 11.8 V instead of 12.0 V. The voltage on the switch, spike included, is the other way round: for what the rounds show, the game is 0.3 to 1.4 % too low, 556 V instead of 561 V in the example.
 
 What the game leaves out:
 
-- Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually.
+- Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually, and a hot core sooner.
 - Losses in the windings, the core and the switch.
-- The switch is rated 800 V, and the game treats 80 % of that, 640 V, as a hard line. A real switch does not fail exactly there.
+- The clamp and the leakage are in the netlist and in the numbers, but not in the drawing. The page says so. The spike is drawn as a flat step for as long as the clamp conducts.
+- Ringing once the core is empty. The drawing shows the bus voltage across the switch.
+- The rounds that are played by hand or show the first pushes draw no spike, and say so.
+- The switch is rated 800 V, and the game treats 80 % of that, 640 V, as a hard line. A real switch does not fail exactly there. This and the 0.55 A are values of this example.
 - Nothing regulates the output except the player.
-- Slow motion: 1 s in the first round is 7.4 µs. In the later rounds only the picture is slowed down.
+- Current on the right is drawn as it would be on the left, so that the core has one current. The dots show the real one, not to scale: a larger current never gets smaller dots.
 
 ## bridge
 

@@ -28,10 +28,13 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
+| `kit/Trial.tsx` | A round of see, guess, use: scene, guess, controls, commit button. `useHandOn.ts` keeps the keyboard in the dock when a button is replaced |
+| `kit/Panel.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/Commit.tsx` | A control and the button that commits to it, conditions above and answers below. Enter does the same |
 | `kit/drawing.tsx` | Pieces of a circuit: `Wires`, `Flow`, `Lit`, `Switch`, `Battery`, `No`, and `Bench` around it. Positions come from the level's `board.ts`; `sim/wires.ts` checks those against the netlist |
 | `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. Body diodes are not drawn: a level where current goes on while the switches are open, such as the LLC, has to add them. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
+| `flyback/board.ts`, `flyback/Circuit.tsx` | The flyback with its core and air gap. `sim/flyback` checks the drawing. Clamp and leakage are not drawn |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. All timing goes through `useSim`: a round has no timer of its own. `misses` lets it go easier on somebody who is struggling.
