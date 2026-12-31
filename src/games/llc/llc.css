@@ -245,8 +245,8 @@
   }
 
   .llc-left {
-    grid-template-rows: auto 138px;
-    gap: 0.5rem;
+    grid-template-rows: auto 130px;
+    gap: 5px;
   }
 
   .llc-bench {
@@ -272,10 +272,11 @@
   }
 
   .llc-stage .s-scope {
-    height: 262px;
+    height: 214px;
   }
 
   .llc-fact {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.35;
   }
 }
