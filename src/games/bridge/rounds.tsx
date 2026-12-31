@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Brief } from '../kit/Brief'
-import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts, type Verdict } from '../kit/Guess'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
+import { Trial } from '../kit/Trial'
 import { useHandOn } from '../kit/useHandOn'
 import {
   FEWEST, gap, HIGH, KNOWN, LONGEST, LONGEST_PLAIN, MOST, NEW_JOBS, outputVolts, PLAIN, RIGHT_TURNS, SHORTEST, shorts,
@@ -123,7 +123,7 @@ function ChooseDead(p: RoundProps) {
   const [dead, setDead] = useKept(p.kept, 'dead', LONGEST - 40e-9)
   const setting = { ...KNOWN, dead }
   return (
-    <Commit
+    <Trial
       round={p}
       judge={() => judge(setting)}
       button="就用它"
@@ -137,7 +137,7 @@ function ChooseDead(p: RoundProps) {
           <DeadTime value={dead} onChange={setDead} disabled={locked} />
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }
 
@@ -147,7 +147,7 @@ function ChooseTurns(p: RoundProps) {
   const guess = LOWERS[picked]?.id
   const setting = { ...KNOWN, turns }
   return (
-    <Commit
+    <Trial
       round={p}
       judge={() => judge(setting)}
       button="就用它"
@@ -166,7 +166,7 @@ function ChooseTurns(p: RoundProps) {
           {turns !== START_TURNS && guess ? <Verdicts items={[verdictOf(guess)]} /> : null}
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }
 
@@ -184,7 +184,7 @@ export function Decide(p: RoundProps) {
     { what: '关断', from: nano(KNOWN.slow), to: `${nano(job.slow)} ns` },
   ].filter((c) => !c.to.startsWith(`${c.from} `))
   return (
-    <Commit
+    <Trial
       round={p}
       judge={() => judge(setting, true)}
       button="通电"
@@ -213,6 +213,6 @@ export function Decide(p: RoundProps) {
           </div>
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }

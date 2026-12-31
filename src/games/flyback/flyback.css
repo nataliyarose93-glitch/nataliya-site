@@ -21,28 +21,37 @@
   stroke: #d97706;
 }
 
-.fy-limit.is-full {
-  stroke: #d97706;
-  stroke-width: 3;
-  stroke-dasharray: none;
-}
-
-.fy-name.is-volts {
-  fill: #b42318;
-}
-
-.fy-name.is-amps,
-.fy-name.is-full {
-  fill: #9a4b00;
-}
-
-:root[data-theme='dark'] .fy-name.is-volts {
-  fill: #ff9a8f;
-}
-
-:root[data-theme='dark'] .fy-name.is-amps,
-:root[data-theme='dark'] .fy-name.is-full {
+.fy-full {
   fill: #ffb547;
+  opacity: 0.5;
+}
+
+.fy-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: #6b3a00;
+}
+
+:root[data-theme='dark'] .fy-name {
+  fill: #ffe2b0;
+}
+
+/* The value and the limit it is held against, in the colour of its line. */
+.s-title .fy-most {
+  margin-left: 0.5em;
+  color: #9a4b00;
+}
+
+.s-title .fy-most.is-volts {
+  color: #b42318;
+}
+
+:root[data-theme='dark'] .s-title .fy-most {
+  color: #ffb547;
+}
+
+:root[data-theme='dark'] .s-title .fy-most.is-volts {
+  color: #ff9a8f;
 }
 
 .fy-rush {

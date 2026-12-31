@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { Lane } from '../kit/Scope'
 import { MOST_AMPS, MOST_VOLTS, FULL_AMPS, type Film } from './physics'
 
@@ -55,24 +54,20 @@ type Options = {
   bursts?: boolean
 }
 
-const AMPS = 0.78
+/** Room for the zone where the core is full. */
+const AMPS = 0.95
 const VOLTS = 860
 
 export function lanesOf(l: Lines, { span, ceiling, limits, band, ghost, bursts }: Options): Lane[] {
   const old = ghost && linesOf(ghost.film)
   const dashed = (lines: Point[][] | undefined) => (lines ? [{ tone: 'guide' as const, lines, dashed: true }] : [])
-  const line = (px: (t: number) => number, y: number, name: string, text?: ReactNode, below?: boolean) => (
-    <>
-      <path className={`fy-limit is-${name}`} d={`M${px(0)} ${y}H${px(span)}`} />
-      {text ? <text className={`s-text fy-name is-${name}`} x={px(span) - 4} y={below ? y + 13 : y - 4} textAnchor="end">{text}</text> : null}
-    </>
-  )
+  const line = (px: (t: number) => number, y: number, name: string) => <path className={`fy-limit is-${name}`} d={`M${px(0)} ${y}H${px(span)}`} />
   return [
     {
       id: 'core',
       no: 1,
       title: '磁芯里的电流',
-      share: 1.35,
+      share: 1.6,
       y: [0, AMPS],
       traces: [
         { tone: 'on', lines: l.store, fill: 0 },
@@ -82,8 +77,9 @@ export function lanesOf(l: Lines, { span, ceiling, limits, band, ghost, bursts }
       ],
       draw: (px, py) => (
         <>
-          {limits ? line(px, py(MOST_AMPS), 'amps', `本例最高 ${MOST_AMPS} A，${FULL_AMPS} A 就存满`, true) : null}
-          {line(px, py(FULL_AMPS), 'full', limits ? null : `${FULL_AMPS} A 就存满`, true)}
+          <rect className="fy-full" x={px(0)} width={px(span) - px(0)} y={py(AMPS) - 4} height={py(FULL_AMPS) - py(AMPS) + 4} />
+          <text className="fy-name" x={px(span) - 4} y={(py(AMPS) + py(FULL_AMPS)) / 2 + 2.5} textAnchor="end">{FULL_AMPS} A 就存满</text>
+          {limits ? line(px, py(MOST_AMPS), 'amps') : null}
           {bursts ? <path className="fy-rush" d={`M${px(l.store.at(-1)!.at(-1)![0])} ${py(FULL_AMPS)}q5 -4 7 -40`} /> : null}
         </>
       ),
@@ -99,7 +95,7 @@ export function lanesOf(l: Lines, { span, ceiling, limits, band, ghost, bursts }
         { tone: 'off', lines: l.open, fill: 0 },
         ...dashed(old?.open),
       ],
-      draw: (px, py) => (limits ? line(px, py(MOST_VOLTS), 'volts', `本例 ${MOST_VOLTS} V`) : null),
+      draw: (px, py) => (limits ? line(px, py(MOST_VOLTS), 'volts') : null),
     },
     {
       id: 'output',

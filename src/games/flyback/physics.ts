@@ -25,10 +25,10 @@ export type Tank = { amps: number; volts: number }
  * primary: with the switch on it flows there, with the switch off it flows in the secondary, times the
  * turns ratio.
  */
-export function pump({ amps, volts }: Tank, on: boolean, ratio: number, load: number, dt: number): Tank {
+export function pump({ amps, volts }: Tank, on: boolean, ratio: number, load: number, dt: number, farads = TANK): Tank {
   const next = on ? amps + (BUS / HENRIES) * dt : Math.max(0, amps - ((ratio * (volts + DIODE)) / HENRIES) * dt)
   const charging = on ? 0 : ((amps + next) / 2) * ratio
-  return { amps: next, volts: Math.max(0, volts + ((charging - (volts > 0 ? load : 0)) / TANK) * dt) }
+  return { amps: next, volts: Math.max(0, volts + ((charging - (volts > 0 ? load : 0)) / farads) * dt) }
 }
 
 /* —— Switching all the time —— */
@@ -123,7 +123,7 @@ export const ampsAt = (t: number, s: Stretch) =>
 
 /** The output sinks while the core stores, and climbs while the core gives more than the load takes. */
 export function outputOver(parts: Stretch[], turns: number, load: number, farads: number, start: number): [number, number][][] {
-  const points = 8
+  const points = 6
   let volts = start
   return parts.map((s) => {
     const begin = volts
@@ -156,11 +156,14 @@ export function filmOf(d: Design): Film {
   const loadAmps = (volts * d.watts) / d.rated ** 2
   // The same capacitor as in the netlist.
   const farads = 10e-6 + (220e-6 * d.watts) / d.rated ** 2
-  const middle = (d.on * loadAmps) / farads / 2
+  // What comes over in a period also leaves in it, or the output would drift.
+  const given = parts.filter((p) => p.state === 'release').reduce((sum, p) => sum + ((p.amps[0] + p.amps[1]) / 2) * (p.to - p.from), 0)
+  const taken = (given * PRIMARY_TURNS) / d.turns / SPAN
+  const middle = (d.on * taken) / farads / 2
   return {
     bus: d.bus, turns: d.turns, parts, reflected, loadAmps, volts,
     spike: { volts: stress - d.bus - reflected, seconds: spike },
-    output: outputOver(parts, d.turns, loadAmps, farads, volts + middle),
+    output: outputOver(parts, d.turns, taken, farads, volts + middle),
   }
 }
 

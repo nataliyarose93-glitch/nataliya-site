@@ -106,7 +106,9 @@ export function Circuit({ state, amps, loadAmps, volts, bus, turns, charge, burs
       <circle className="fb-dot" cx={sx + 9} cy={low - 4} r="3" />
       <text className="fb-text" x={BOARD.core + 6} y="32" textAnchor="middle">磁芯</text>
       <text className="fb-text is-a" x={px - 13} y={middle + 5} textAnchor="end">左 {PRIMARY_TURNS} 圈</text>
+      {on ? <text className="fb-text is-a" x={px - 13} y={middle + 24} textAnchor="end">{amps.toFixed(2)} A</text> : null}
       <text className="fb-text is-b" x={sx + 14} y={middle + 5}>右 {turns} 圈</text>
+      {right > 0 ? <text className="fb-text is-b" x={sx + 14} y={middle + 24}>{right.toFixed(1)} A</text> : null}
       <text className="fb-text is-soft" x={BOARD.core} y="205" textAnchor="middle">隔离</text>
 
       <g className={`fb-switch is-a is-${on ? 'on' : 'off'}`} transform={`translate(${wx} ${wy})`}>

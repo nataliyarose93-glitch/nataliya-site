@@ -4,7 +4,7 @@ import { useReducedMotion } from '../kit/hooks'
 import { Scope } from '../kit/Scope'
 import { useBeats, type Beat } from '../kit/useBeats'
 import { Circuit } from './Circuit'
-import { ampsAt, MOST_AMPS, MOST_VOLTS, PRIMARY_TURNS, type Film, type State, type Stretch } from './physics'
+import { ampsAt, MOST_AMPS, MOST_VOLTS, type Film, type State, type Stretch } from './physics'
 import { lanesOf, linesOf, TINY, type Band, type Ghost } from './waves'
 
 const WORDS: Record<State | 'burst', { state: string; flag: string; tone: 'on' | 'off' | 'guide' | 'heat'; art: string }> = {
@@ -60,17 +60,24 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
   const lanes = useMemo(
     () =>
       powered || !ghost
-        ? lanesOf(linesOf(film, until), { span, ceiling, limits, band, ghost, bursts: film.bursts })
+        ? lanesOf(linesOf(film, until), { span, ceiling: Math.max(ceiling, (film.volts ?? 0) * 1.15), limits, band, ghost, bursts: film.bursts })
         : lanesOf(linesOf(ghost.film), { span, ceiling, limits, band }),
     [film, until, span, ceiling, limits, band, ghost, powered],
   )
   const bad = (yes: boolean) => (yes ? 'is-bad' : undefined)
-  const notes: Record<string, ReactNode> = !powered ? {} : {
-    core: film.bursts ? <em className="is-bad">存满了</em> : (
-      <>左 <em className={bad(over.amps)}>{peak.toFixed(2)} A</em> → 右 {((peak * PRIMARY_TURNS) / film.turns).toFixed(1)} A</>
+  const most = (text: string, name = '') => (limits ? <b className={`fy-most ${name}`}>{text}</b> : null)
+  const range = band && `要 ${+band.from.toFixed(1)}～${+band.to.toFixed(1)} V`
+  const notes: Record<string, ReactNode> = {
+    core: !powered ? most(`本例最高 ${MOST_AMPS} A`) : !limits ? '右边的按圈数折算' : (
+      <><em className={bad(film.bursts || over.amps)}>{film.bursts ? '存满了' : `${peak.toFixed(2)} A`}</em>{most(`本例最高 ${MOST_AMPS} A`)}</>
     ),
-    switch: film.bursts || until ? null : <>{film.spike ? '连尖峰 ' : ''}<em className={bad(over.volts)}>{stress.toFixed(0)} V</em></>,
-    output: film.volts && !until ? <em className={bad(wrong)}>{film.volts.toFixed(1)} V</em> : null,
+    switch: (
+      <>
+        {!powered || film.bursts || until ? null : <>{film.spike ? '连尖峰 ' : '尖峰先不画 '}<em className={bad(over.volts)}>{film.spike ? `${stress.toFixed(0)} V` : null}</em></>}
+        {most(`本例最高 ${MOST_VOLTS} V`, 'is-volts')}
+      </>
+    ),
+    output: !powered ? range : <><em className={bad(wrong)}>{film.volts && !until ? `${film.volts.toFixed(1)} V` : null}</em>{range ? `，${range}` : null}</>,
   }
 
   return (
@@ -92,13 +99,13 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
       <Scope
         span={span}
         lanes={lanes.map((l) => ({ ...l, note: notes[l.id] }))}
-        columns={(powered || !ghost ? beats.map((b) => b.part) : ghost.film.parts).filter((p) => p.state === 'store')}
+        columns={(powered || !ghost ? film : ghost.film).parts.filter((p) => p.state === 'store' && p.from < (until ?? Infinity) - TINY)}
         playhead={powered ? head : undefined}
         flag={{ text: words.flag, tone: words.tone }}
         dot={{ lane: 'core', value: amps }}
         lit={now}
         summary={powered ? words.state : `${ghost?.name}的波形`}
-        foot={!powered ? `这是${ghost?.name}的波形，新的要通电才看得到` : foot ?? (ghost ? `慢放 · 虚线是${ghost.name} · 按住波形可停住` : '慢放 · 按住波形，停在那一刻')}
+        foot={!powered ? `这是${ghost?.name}的波形，新的要通电才看得到` : foot ?? (ghost ? `慢放 · 虚线：${ghost.name} · 按住波形可停住` : '慢放 · 按住波形，停在那一刻')}
         faded={!powered}
       />
     </div>

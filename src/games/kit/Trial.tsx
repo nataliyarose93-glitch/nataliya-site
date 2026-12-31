@@ -21,7 +21,7 @@ type Props = {
 }
 
 /** The player sets something, commits, sees what it does, and only then is told. */
-export function Commit({ round: { win, fail, nextStep, live }, button, seconds, judge, last, note, scene, guess, children }: Props) {
+export function Trial({ round: { win, fail, nextStep, live }, button, seconds, judge, last, note, scene, guess, children }: Props) {
   const trial = useTrial(live, seconds, () => {
     const failure = judge()
     if (failure) return fail(failure)

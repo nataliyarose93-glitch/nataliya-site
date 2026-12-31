@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Brief } from '../kit/Brief'
-import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts, type Verdict } from '../kit/Guess'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
+import { Trial } from '../kit/Trial'
 import { useHandOn } from '../kit/useHandOn'
 import { ByHand } from './ByHand'
 import {
@@ -185,14 +185,14 @@ function OneThing({ round: p, design, free, name, ghost, moved, question, verdic
   const film = useFilm(design)
   const band = useBand(design.rated)
   return (
-    <Commit
+    <Trial
       round={p}
       judge={() => judge(design, free)}
       button="就用它"
       seconds={secondsFor(design, 1)}
       last={p.step === 1}
       scene={(running) => (
-        <Scene key={String(running)} film={film} live={p.live} span={SPAN} seconds={PLAY} name={name} ceiling={20} band={band} limits
+        <Scene key={String(running)} film={film} live={p.live} span={SPAN} seconds={PLAY} name={name} ceiling={26} band={band} limits
           trial={running} ghost={moved ? ghost : undefined} />
       )}
       guess={guess ? null : <Guess no={2} question={question} options={CHANGES} onPick={(id) => pick(CHANGES.findIndex((o) => o.id === id))} />}
@@ -203,13 +203,16 @@ function OneThing({ round: p, design, free, name, ghost, moved, question, verdic
           {moved && guess ? <Verdicts items={[verdict(guess)]} /> : null}
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }
 
 const LAST_TIME: Ghost = { film: filmOf(KNOWN), name: '上次' }
 
-export function Decide(p: RoundProps) {
+/** Each step starts from the old design again. */
+export const Decide = (p: RoundProps) => <DecideStep key={p.step} {...p} />
+
+function DecideStep(p: RoundProps) {
   const { step, misses, kept } = p
   // Another try gets other numbers, so what carries over is the reasoning and not the slider position.
   const [first] = useState(misses)
@@ -221,7 +224,7 @@ export function Decide(p: RoundProps) {
   const band = useBand(job.rated)
   const { volts, stress } = settle(design)
   return (
-    <Commit
+    <Trial
       round={p}
       judge={() => judge(design, 'both')}
       button="通电"
@@ -248,6 +251,6 @@ export function Decide(p: RoundProps) {
           </div>
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }
