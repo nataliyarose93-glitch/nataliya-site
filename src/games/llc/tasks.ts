@@ -1,6 +1,6 @@
 /** What the player has to reach in level 9, and what goes wrong first. Limits are those of this example. */
-import { curveOf, cycleOf, tankOf, type Setting } from './cycle.ts'
-import { neededGain, readCurve, regulate, SOFT_VOLTS, softEdge, TURNS, voltsAtTurnOn, VOUT, type Condition } from './physics.ts'
+import { curveOf, tankOf, type Setting } from './cycle.ts'
+import { neededGain, readCurve, regulate, SOFT_VOLTS, softEdge, TURNS, voltsAtTurnOn, type Condition } from './physics.ts'
 
 export const LOW = 46
 export const HIGH = 50
@@ -8,9 +8,10 @@ export const HIGH = 50
 export const CLEAR = 1.12
 
 export const FARADS: [number, number] = [47e-9, 220e-9]
-export const HERTZ: [number, number] = [44e3, 190e3]
+export const HERTZ: [number, number] = [38e3, 190e3]
 export const NIGHT: Condition = { vbus: 420, load: 0.1 }
-export const PLAIN: Setting = { vbus: 400, load: 1, f: 110e3, cr: 100e-9 }
+/** The mains has just failed and nobody has done anything about it. Down to the summit the output stays below 58 V. */
+export const FALLEN: Setting = { vbus: 250, load: 1, f: 110e3, cr: 100e-9 }
 
 /** Lowest frequency at which the switch voltage still reaches zero in time. */
 export function edgeOf(s: Omit<Setting, 'f'>) {
@@ -31,30 +32,28 @@ export const voltsAt = (s: Setting) => (readCurve(curveOf(s), s.f).gain * s.vbus
 
 /** The mains is out and the bus has fallen, then it is back, with little to do. Each starts from the frequency before. */
 export const CALLS: { world: Condition; from: number }[] = [
-  { world: { vbus: 300, load: 1 }, from: PLAIN.f },
-  { world: NIGHT, from: 70e3 },
+  { world: { vbus: 300, load: 1 }, from: 110e3 },
+  { world: NIGHT, from: 95e3 },
 ]
-export type Slip = 'hard' | 'near' | 'low' | 'high'
+export type Slip = 'hard' | 'low' | 'high'
 /** The danger to the switches comes first: the right voltage on the wrong side of the summit is no win. */
 export function slipOf(s: Setting): Slip | undefined {
-  const edge = edgeOf(s)
-  if (s.f < edge) return 'hard'
+  if (s.f < edgeOf(s)) return 'hard'
   const volts = voltsAt(s)
-  if (volts < LOW) return 'low'
-  if (volts > HIGH) return 'high'
-  return s.f < CLEAR * edge ? 'near' : undefined
+  return volts < LOW ? 'low' : volts > HIGH ? 'high' : undefined
 }
 
 /* —— Round 3: a controller finds the frequency, the player picks the capacitor —— */
 
 export type Job = { outage: number; fMin: number; fMax: number }
-export const FIRST_JOB: Job = { outage: 340, fMin: 75e3, fMax: 150e3 }
-/** What the player knows when the hints stop. */
-export const KNOWN = { ...FIRST_JOB, cr: 100e-9 }
-/** Per step, and another set for another try. */
+export const FIRST_JOB: Job = { outage: 255, fMin: 52e3, fMax: 150e3 }
+/**
+ * Per step, and another set for another try. The one that passed the step before never passes: the first job needs
+ * a middling one, then a small one, then a large one.
+ */
 export const NEW_JOBS: Job[][] = [
   [{ outage: 300, fMin: 75e3, fMax: 150e3 }, { outage: 290, fMin: 72e3, fMax: 150e3 }],
-  [{ outage: 250, fMin: 50e3, fMax: 150e3 }, { outage: 255, fMin: 52e3, fMax: 150e3 }],
+  [{ outage: 235, fMin: 44e3, fMax: 150e3 }, { outage: 240, fMin: 44e3, fMax: 150e3 }],
 ]
 export const outageOf = (job: Job): Condition => ({ vbus: job.outage, load: 1 })
 
@@ -75,12 +74,9 @@ export function outcomeOf(cr: number, job: Job): Outcome {
   const edge = edgeOf(outage)
   const trouble =
     outage.f < edge ? 'over'
-    : voltsAt(outage) < VOUT - 0.5 ? 'low'
+    : voltsAt(outage) < LOW ? 'low'
     : outage.f < CLEAR * edge ? 'near'
-    : voltsAt(night) > VOUT + 0.5 ? 'high'
+    : voltsAt(night) > HIGH ? 'high'
     : undefined
   return { trouble, edge, outage, night }
 }
-
-/** Volts left on the lower left switch, and what the coil still carries, for a card. */
-export const leftAt = (s: Setting) => cycleOf(s).left

@@ -13,7 +13,7 @@ import {
 export type Setting = Condition & { f: number; cr: number }
 
 /** What is solved for each capacitor. The sliders and drawings stay inside. */
-export const SOLVED: [number, number] = [36e3, 226e3]
+export const SOLVED: [number, number] = [32e3, 226e3]
 
 const curves = new Map<number, (load: number) => Curve>()
 export const tankOf = (cr: number): Tank => ({ ...TANK, cr })

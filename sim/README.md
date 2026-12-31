@@ -170,15 +170,22 @@ What the game leaves out:
 
 ## llc
 
-Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 268 to 420 V and the resonant capacitor from 33 to 330 nF in the game; the comparison covers 47 to 220 nF.
+Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 235 to 420 V and the resonant capacitor from 47 to 220 nF in the game, and the comparison covers both.
+
+`NETLIST` in `run.py` is the circuit as it is drawn, tank and body diodes included. `sim/full-bridge/board.test.ts` checks the drawing against it, and the 23 periods below come from it.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Output voltage, 268 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
 | Tank current, rms | 3.5 % |
 | Time for the switch voltage to reach zero in one dead time | 40 ns |
+| Coil current over a whole period | 2.6 A at a peak of 62 A; below 1.9 A in every period that is safe |
+| Magnetising current over a whole period | 1 A |
+| Voltage across a lower switch over a whole period | 9 V, and 26 V in the one case where the current runs out half way |
 
-What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
+What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game jumps from one to the next.
+
+What the screen changes: the 250 ns gaps are drawn wider than they are and played slower, and it says so. While the voltage still falls, the current is in the capacitance of the switches, which lies in the same place as the body diodes; the drawing shows it in the diodes from the start, and the page says so. The curve is squeezed above 55 V so that the summit stays in sight.
 
 ## magnetics
 

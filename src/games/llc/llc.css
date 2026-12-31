@@ -1,129 +1,284 @@
-.peak-stage {
+.llc-stage {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.llc-stage .s-scope {
+  height: 438px;
+}
+
+.g:has(.llc-bench) .g-card p {
+  margin-inline: auto;
+}
+
+.llc-left {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
-  gap: 0.75rem;
+  grid-template-rows: 278px 148px;
+  gap: 12px;
+  min-width: 0;
 }
 
-.peak-side {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0.75rem;
+.llc-bench {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 0.45rem 0.7rem 0.35rem;
 }
 
-.peak-side .g-panel {
-  padding: 0.7rem 0.9rem 0.8rem;
-}
-
-.peak-side .g-plot {
-  height: auto;
+.llc-bench .fb {
+  flex: 1;
   min-height: 0;
 }
 
-.peak-status {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.7rem;
+.llc-bench .fb-text {
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.llc-state {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  font-size: 0.9rem;
+  min-height: 32px;
+  margin: 0;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
-.g-scope .peak-servers {
-  position: static;
-  width: 76px;
-  height: 25px;
+.llc-state.is-a {
+  color: var(--g-on);
 }
 
-.peak-ground {
-  fill: color-mix(in srgb, var(--g-fill) 30%, var(--g-tint));
-  stroke: var(--g-main);
+.llc-state.is-b {
+  color: var(--g-off);
+}
+
+.llc-state.is-gap {
+  color: var(--fb-idle);
+}
+
+.llc-state.is-bang span {
+  padding: 0 0.5em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.llc-colours {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--g-ink-2);
+}
+
+/* —— The curve —— */
+.llc-hill {
+  position: relative;
+  overflow: hidden;
+}
+
+.llc-hill > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.llc-hill .s-title {
+  top: 3px;
+}
+
+.llc-ground {
+  fill: color-mix(in srgb, var(--g-fill) 22%, var(--g-tint));
+}
+
+.llc-danger {
+  fill: color-mix(in srgb, var(--g-warn-fill) 60%, var(--g-tint));
+}
+
+.llc-close {
+  fill: color-mix(in srgb, var(--g-warn-fill) 24%, var(--g-tint));
+}
+
+.llc-curve {
+  fill: none;
+  stroke: var(--g-ink-2);
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
-.peak-cliff {
-  fill: color-mix(in srgb, var(--g-warn-fill) 42%, var(--g-tint));
+.llc-curve.is-old,
+.llc-curve.is-other {
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
 }
 
-.peak-out {
+.llc-floor {
+  stroke: var(--g-ink-2);
+  stroke-width: 1.5;
+}
+
+.llc-out {
   fill: var(--g-ink);
   opacity: 0.12;
 }
 
-.peak-note {
-  font-size: 13px;
+.llc-fence {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.llc-mark circle {
+  fill: var(--g-surface);
+  stroke: var(--g-ink);
+  stroke-width: 4;
+}
+
+.llc-mark text {
+  font-size: 14px;
   font-weight: 700;
-  fill: var(--g-ink-2);
+  font-variant-numeric: tabular-nums;
+  fill: var(--g-ink);
   stroke: var(--g-tint);
   stroke-width: 4;
   paint-order: stroke;
 }
 
-.peak-note.is-warn {
-  fill: var(--g-second);
+.llc-mark.is-good circle {
+  stroke: var(--g-ok-fill);
 }
 
-.peak-note.is-ok {
-  fill: var(--g-ok);
+.llc-mark.is-bad circle {
+  stroke: #d97706;
 }
 
-.peak-volts {
-  font-size: 17px;
+.llc-mark.is-other circle,
+.llc-mark.is-old circle {
+  stroke: var(--g-ink-2);
+  stroke-width: 3;
 }
 
-.peak-fence path {
-  fill: #ffffff;
-  stroke: #13233c;
-  stroke-width: 2.5;
+.llc-warn {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--g-on-art);
+}
+
+/* —— Waveforms —— */
+.llc-share {
+  fill: var(--g-on);
+  opacity: 0.26;
+}
+
+.llc-share.is-b {
+  fill: var(--g-off);
+}
+
+.llc-left-over {
+  fill: var(--g-surface);
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.llc-left-over.is-bad {
+  stroke: #d97706;
+}
+
+.llc-bang {
+  fill: #ffc62e;
+  stroke: #d97706;
+  stroke-width: 4;
   stroke-linejoin: round;
 }
 
-.peak-fence.is-hit path {
-  fill: var(--g-warn-fill);
+/* In a gap nobody pushes, so it has no colour of its own. */
+.llc-stage .s-column {
+  fill: var(--fb-idle);
+  opacity: 0.2;
 }
 
-.peak-dot {
-  fill: var(--g-surface);
-  stroke: var(--g-ok-fill);
-  stroke-width: 4;
+.llc-stage .s-column.is-lit {
+  fill: var(--g-off);
+  opacity: 0.12;
 }
 
-.peak-dot.is-bad {
-  stroke: var(--g-warn-fill);
+.llc-stage .s-column.is-lit.is-on {
+  fill: var(--g-on-fill);
+}
+
+.llc-stage .s-column.is-lit.is-guide {
+  fill: var(--fb-idle);
+  opacity: 0.3;
+}
+
+.llc-stage .s-column.is-lit.is-heat {
+  fill: var(--g-hot);
+  opacity: 0.35;
+}
+
+.llc-stage .s-head.is-guide {
+  --c: var(--fb-idle);
+}
+
+.llc-stage .s-head.is-heat {
+  --c: #c2410c;
+}
+
+:root[data-theme='dark'] .llc-stage .s-head.is-heat {
+  --c: #ff9d5c;
+}
+
+.llc-dock {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.llc-dock > .g-btn {
+  justify-self: center;
+}
+
+.llc-fact {
+  margin: 0;
 }
 
 @media (max-width: 720px) {
-  .peak-stage,
-  .peak-side {
-    gap: 0.5rem;
-  }
-
-  .peak-stage {
+  .llc-stage {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .peak-stage .g-scope {
+  .llc-left {
+    grid-template-rows: auto 138px;
+    gap: 0.5rem;
+  }
+
+  .llc-bench {
+    position: relative;
+    padding: 1.9rem 0.4rem 0.2rem;
+  }
+
+  .llc-bench .fb {
+    flex: none;
+  }
+
+  .llc-state {
+    position: absolute;
+    top: 0;
+    right: 0.6rem;
+    left: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .llc-bench .fb-text,
+  .llc-bench .fb-hv text {
+    font-size: 16.5px;
+  }
+
+  .llc-stage .s-scope {
     height: 262px;
   }
 
-  .peak-side {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 104px;
+  .llc-dock > .g-btn {
+    justify-self: stretch;
   }
 
-  .peak-side .g-panel {
-    padding: 0.5rem 0.7rem;
-  }
-
-  .peak-side .g-plot-title {
-    left: 0.6rem;
-    font-size: 0.78rem;
-  }
-
-  .peak-status {
-    font-size: 0.8rem;
+  .llc-fact {
+    font-size: 0.9rem;
   }
 }
