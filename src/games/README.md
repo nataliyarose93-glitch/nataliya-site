@@ -26,6 +26,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
+| `kit/useDrawing.ts`, `kit/useHandOver.ts` | Draw a picture once from left to right, and pass the keyboard on when a question turns into a control |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 

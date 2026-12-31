@@ -27,6 +27,8 @@ type Props = {
   mood: Mood
   /** Beside the numbered parts, as far as they are known. */
   read: { mains?: string; coil?: string; bus?: string; load?: string }
+  /** Number of the waveform that belongs to the load. */
+  loadNo?: number
   /** The mains wiring runs hot. */
   hot?: boolean
   bang?: Part
@@ -43,7 +45,7 @@ const No = ({ at: [x, y], n }: { at: Point; n: number }) => (
  * The mains, a bridge and a boost converter, with the currents of one moment. Geometry and connections come
  * from `board.ts`, which the tests compare with the netlist.
  */
-export function Board({ now, gate, mood, read, hot, bang }: Props) {
+export function Board({ now, gate, mood, read, loadNo, hot, bang }: Props) {
   const [coilX, coilY] = middle('coil')
   const [mainsX, mainsY] = middle('mains')
   const [switchX, switchY] = middle('switch')
@@ -117,6 +119,7 @@ export function Board({ now, gate, mood, read, hot, bang }: Props) {
       <text className="pfc-text" x={capacitorX - 8} y="32">母线</text>
       {read.bus ? <text className="pfc-read is-high" x={capacitorX + 23} y="32.5">{read.bus}</text> : null}
       <text className="pfc-text" x={BOARD.width - 6} y={ground + 4} textAnchor="end">音响 {read.load}</text>
+      {loadNo ? <No at={[loadX + 23, loadY - 33]} n={loadNo} /> : null}
       {bang ? <Bang at={middle(bang)} /> : null}
     </svg>
   )
