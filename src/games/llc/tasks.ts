@@ -80,3 +80,10 @@ export function outcomeOf(cr: number, job: Job): Outcome {
     : undefined
   return { trouble, edge, outage, night }
 }
+
+/** Says that `f` is below `edge`, in as many digits as it takes for the two to read differently. */
+export function tooLow(f: number, edge: number): string {
+  const [whole, tenths] = [0, 1].map((digits) => [edge, f].map((v) => (v / 1e3).toFixed(digits)))
+  const pair = [whole, tenths].find(([a, b]) => a !== b)
+  return pair ? `低于 ${pair[0]} kHz 就危险，芯片却降到了 ${pair[1]} kHz` : `低于 ${tenths[0]} kHz 就危险，芯片还是低了一点点`
+}
