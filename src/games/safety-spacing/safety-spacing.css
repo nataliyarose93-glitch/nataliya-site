@@ -1,0 +1,325 @@
+.ss-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 0.75rem;
+}
+
+.ss-scope svg {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ss-board {
+  fill: #d5ebdb;
+  stroke: #13233c;
+  stroke-width: 0.2;
+}
+
+.ss-grid {
+  fill: none;
+  stroke: #13233c;
+  stroke-opacity: 0.13;
+  stroke-width: 0.06;
+}
+
+.ss-name {
+  font-weight: 700;
+  fill: #13233c;
+  stroke: #d5ebdb;
+  stroke-width: 0.3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.ss-name[data-inside] {
+  fill: #ffffff;
+  stroke: #33445f;
+}
+
+.ss-hole {
+  fill: #ffffff;
+  stroke: #13233c;
+  stroke-width: 0.16;
+}
+
+.ss-hole.is-bad {
+  fill: #f59e0b;
+}
+
+.ss-cut {
+  fill: none;
+  stroke: #13233c;
+  stroke-width: 0.12;
+  stroke-dasharray: 0.5 0.4;
+  pointer-events: none;
+}
+
+.ss-part {
+  cursor: grab;
+}
+
+.ss-part:active {
+  cursor: grabbing;
+}
+
+/* The browser's own outline would grow with the scale of the board. */
+.g .ss-part:focus {
+  outline: none;
+}
+
+.ss-focus {
+  fill: transparent;
+  stroke: #13233c;
+  stroke-opacity: 0.45;
+  stroke-width: 0.1;
+  stroke-dasharray: 0.7 0.5;
+}
+
+.ss-part:focus-visible > .ss-focus {
+  stroke-opacity: 1;
+  stroke-width: 0.28;
+  stroke-dasharray: none;
+}
+
+.ss-way {
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.42;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ss-way.is-air {
+  stroke: #ffc62e;
+  stroke-width: 0.3;
+}
+
+.ss-way.is-rest {
+  stroke-width: 0.14;
+  stroke-dasharray: 0.4 0.35;
+}
+
+.ss-way.is-rest.is-air {
+  stroke: #8a5a00;
+}
+
+.ss-legend {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.ss-legend .is-hot {
+  fill: #c81e2c;
+}
+
+.ss-legend .is-safe {
+  fill: #1d5fd1;
+}
+
+:root[data-theme='dark'] .ss-legend .is-hot {
+  fill: #ff959d;
+}
+
+:root[data-theme='dark'] .ss-legend .is-safe {
+  fill: #8fb8ff;
+}
+
+.ss-tag {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: right;
+  font-weight: 600;
+  color: var(--g-ink-2);
+}
+
+.ss-meters {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ss-meters > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--g-tint-border);
+  border-radius: 14px;
+  background: var(--g-tint);
+}
+
+.ss-meters > div > svg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.ss-now {
+  font-weight: 700;
+}
+
+.ss-note {
+  margin-top: 0.4rem;
+}
+
+/* —— Where the border goes —— */
+.ss-hot,
+.pfc-joint.ss-hot {
+  stroke: #d92d3a;
+}
+
+.ss-safe,
+.pfc-joint.ss-safe {
+  stroke: #2f6fe0;
+}
+
+.pfc-joint.ss-hot {
+  fill: #d92d3a;
+  stroke: none;
+}
+
+.pfc-joint.ss-safe {
+  fill: #2f6fe0;
+  stroke: none;
+}
+
+.ss-circuit .pfc-text.is-small {
+  font-size: 12px;
+}
+
+.ss-circuit .ss-down {
+  font-size: 12px;
+  stroke: var(--g-surface);
+}
+
+.ss-circuit .pfc-read.is-safe {
+  fill: var(--g-on);
+}
+
+.ss-circuit .ss-box,
+.ss-circuit .ss-plug {
+  fill: var(--g-surface);
+  stroke-width: 2.5;
+}
+
+.ss-zone.is-hot {
+  fill: #d92d3a;
+  opacity: 0.1;
+}
+
+.ss-zone.is-safe {
+  fill: #2f6fe0;
+  opacity: 0.13;
+}
+
+.ss-zone-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ss-zone-name.is-hot {
+  fill: var(--danger-ink);
+}
+
+.ss-zone-name.is-safe {
+  fill: var(--g-on);
+}
+
+.ss-border {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+.ss-volts path {
+  fill: none;
+  stroke: var(--danger-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.ss-volts.is-high path {
+  stroke-width: 2.5;
+}
+
+.ss-volts.is-out path {
+  stroke: var(--g-on);
+}
+
+.ss-volts .s-text {
+  font-weight: 700;
+  fill: var(--danger-ink);
+}
+
+.ss-volts.is-out .s-text {
+  fill: var(--g-on);
+}
+
+/* Nobody can reach it. */
+.ss-volts.is-far {
+  opacity: 0.35;
+}
+
+@media (max-width: 720px) {
+  /* Above the board, where the card of a lost try doesn't cover it. */
+  .ss-stage ~ .ss-note {
+    order: -1;
+    margin-top: 0;
+  }
+
+  .ss-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .ss-scope {
+    height: 302px;
+  }
+
+  .ss-meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .ss-meters > div {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-content: start;
+    gap: 0.2rem 0.4rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .ss-meters > div > svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ss-meters small {
+    grid-column: 1 / -1;
+    line-height: 1.35;
+  }
+
+  .ss-meters .g-meter-head {
+    gap: 0.2rem;
+    white-space: nowrap;
+  }
+
+  .ss-meters .g-meter-head strong {
+    font-size: 1.05rem;
+  }
+
+  .ss-meters small {
+    font-size: 0.75rem;
+  }
+}

@@ -2,7 +2,7 @@
 
 Current: ngspice switches a voltage across a coil whose current follows from its flux, period after
 period, until it has settled. Loss: worked out here by other methods than the game uses: the
-improved Steinmetz equation on the real triangle wave, and the exact Bessel solution for a round
+improved Steinmetz equation on the real triangle wave, with the pause after it where the coil runs empty, and the exact Bessel solution for a round
 strand, summed over the field of the winding.
 """
 import json, math, os, subprocess, tempfile
@@ -131,9 +131,14 @@ for name, core in (("TALL", TALL), ("LOW", LOW)):
                 for a in angles:
                     v = math.sqrt(2) * vac * math.sin(a)
                     duty = 1 - v / 400
-                    swing = v * duty / 100e3 / (turns * core["area"])
-                    iron += igse(swing, duty, 100e3) * core["volume"] / 60
-                    ripple += (v * duty / 100e3 / small) ** 2 / 12 / 60
+                    mean = crest * math.sin(a)
+                    height = v * duty / 100e3 / small
+                    # Above twice the average it would go below zero. The diode stops that: the triangle
+                    # shrinks until its average, over the whole period, is the wanted one.
+                    k = min(1, math.sqrt(2 * mean / height))
+                    swing = k * v * duty / 100e3 / (turns * core["area"])
+                    iron += k * igse(swing, duty, 100e3 / k) * core["volume"] / 60
+                    ripple += ((mean**2 + height**2 / 12) if k == 1 else k * (k * height) ** 2 / 3) / 60 - mean**2 / 60
                 ohms = rho(celsius) * turns * core["turn"] / (0.5 * math.pi * wire**2 / 4)
                 factor = strand_factor(core, turns, wire, 100e3, celsius)
                 losses.append(dict(core=name, turns=turns, gap=gap, wire=wire, vac=vac, celsius=celsius, iron=round(float(iron), 4),

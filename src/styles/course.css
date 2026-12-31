@@ -147,6 +147,12 @@
   cursor: pointer;
 }
 
+.prose a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .prose-formula {
   padding: 0.6rem 0.8rem;
   border-radius: var(--radius-sm);

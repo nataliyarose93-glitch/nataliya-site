@@ -1,7 +1,7 @@
 /**
  * Where everything in the circuit sits: the mains between the two legs of a bridge, then a boost converter.
  * `sim/pfc/physics.test.ts` joins these wires up and checks that every pin ends on the node it has in the
- * ngspice netlist. Level 17 can draw the same circuit small.
+ * ngspice netlist. Level 17 draws the same circuit.
  */
 import type { Currents } from './physics.ts'
 

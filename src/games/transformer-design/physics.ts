@@ -5,7 +5,7 @@
  * field solver in two dimensions, and `sim/README.md` lists what is left out.
  */
 
-import { fluxSwing, inductance, lossDensity, MU0, resistivity, saturation, STRAND, type Core } from '../magnetics/physics.ts'
+import { currentFor, fluxSwing, inductance, lossDensity, MU0, resistivity, saturation, STRAND, type Core } from '../magnetics/physics.ts'
 
 /** 'p' is a layer of the primary, eight turns of litz. 's' is one turn of secondary foil. */
 export type Layer = 'p' | 's'
@@ -71,6 +71,54 @@ const SECONDARY_AMPS = (Math.PI / (2 * Math.SQRT2)) * OUT.amps
 /** The magnetising current is a triangle, a quarter period away from the load current. */
 export const magnetizingAmps = (henry: number) => (RATIO * WINDING_VOLTS) / (4 * henry * FREQ) / Math.sqrt(3)
 export const primaryAmps = (henry: number) => Math.hypot(SECONDARY_AMPS / RATIO, magnetizingAmps(henry))
+
+/* —— One switching period —— */
+
+/** What the tank needs in all, H: the coil outside and the leakage of the transformer. */
+export const TANK_HENRY = 25e-6
+const PEAK_AMPS = (Math.PI / 2) * OUT.amps
+export const LOAD_AMPS = OUT.amps
+const SENT_AMPS = PEAK_AMPS / RATIO
+
+export type Moment = {
+  /** Which way the bridge pushes. */
+  push: 'a' | 'b'
+  /** Across the secondary winding. */
+  volts: number
+  /** Flux density in the core, T. */
+  flux: number
+  /** Primary current that stays on the primary side, A. */
+  stays: number
+  /** Primary current that the secondary answers, A. The hill in the window follows this one. */
+  sent: number
+}
+
+/**
+ * The transformer at `share` of a period, from 0 to 1, with the bridge at the resonance of the tank and the
+ * dead time left out. A constant voltage drives the flux in a straight line, and the core says what current
+ * that takes. The tank makes the whole primary current one sine wave, a little late against the voltage, and what
+ * does not stay behind goes to the secondary.
+ */
+export function momentAt(turns: number, gapMm: number, share: number): Moment {
+  const u = ((share % 1) + 1) % 1
+  const push = u < 0.5 ? 'a' : 'b'
+  const peak = peakFlux(turns)
+  // Left in the primary at the end of a push if the core stays far from full.
+  const straight = (RATIO * WINDING_VOLTS) / (4 * FREQ * magnetizing(turns, gapMm))
+  const flux = peak * (push === 'a' ? 4 * u - 1 : 3 - 4 * u)
+  return {
+    push,
+    volts: push === 'a' ? WINDING_VOLTS : -WINDING_VOLTS,
+    flux,
+    stays: currentFor(CORE, RATIO * turns, gapMm / 1000, flux, HOT),
+    sent: SENT_AMPS * Math.sin(2 * Math.PI * u) - straight * (Math.cos(2 * Math.PI * u) + flux / peak),
+  }
+}
+/** Largest current that goes on to the secondary during a period, A at the primary. */
+export const mostSent = (turns: number, gapMm: number) =>
+  Math.max(...Array.from({ length: 41 }, (_, i) => momentAt(turns, gapMm, 0.15 + i / 200).sent))
+/** What is left in the primary when the switches open. */
+export const leftOver = (turns: number, gapMm: number) => currentFor(CORE, RATIO * turns, gapMm / 1000, peakFlux(turns), HOT)
 
 export type Slice = {
   layer: Layer
@@ -144,4 +192,13 @@ export function wind(order: readonly Layer[], paperMm: number, henry: number): C
   }
 }
 
+/** The highest hill, in layers that push the same way without an answer between them. */
+export const topOf = (order: readonly Layer[]) => {
+  let field = 0
+  return order.reduce((top, layer) => {
+    field += layer === 'p' ? 1 : -1
+    return Math.max(top, Math.abs(field))
+  }, 0)
+}
+/** How often primary and secondary meet, each time with full insulation between them. */
 export const boundaries = (order: readonly Layer[]) => order.filter((l, i) => i > 0 && l !== order[i - 1]).length
