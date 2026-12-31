@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Brief } from '../kit/Brief'
+import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts } from '../kit/Guess'
-import { onEnter, useHandOn } from '../kit/handOn'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
+import { useHandOn } from '../kit/useHandOn'
 import { useTrial } from '../kit/useTrial'
 import { Climb, Fall, Needs } from './Panels'
 import { SERIES } from './physics'
@@ -125,21 +126,26 @@ function LandStep({ step, nextStep, win, fail, live, kept }: RoundProps) {
         panel={<Fall cycle={cycle} nanos={nanos} />}
       />
       <Dock>
-        <div ref={dock} className="ps-dock" onKeyDown={onEnter(() => side && !trial.running && trial.start())}>
+        <div ref={dock} className="ps-dock">
           {!side ? (
             <Guess question="现在两边都先到 0。深夜用电只剩四成，哪边先降不到 0？" options={SIDES} onPick={(id) => pick(SIDES.findIndex((o) => o.id === id))} />
           ) : (
-            <>
-              <p className="ps-fact">
-                {step ? '串联线圈小了一半，最少用电七成。' : '深夜用电四成，芯片会自己稳住输出。'}
-                左边到 0 以后，前后各留 {SPARE} ns（本例）。
-              </p>
-              <Gap value={nanos} onChange={setNanos} disabled={trial.running} />
-              {step === 0 ? (
+            <Commit
+              button="就用它"
+              disabled={trial.running}
+              onGo={trial.start}
+              above={
+                <p className="ps-fact">
+                  {step ? '串联线圈小了一半，最少用电七成。' : '深夜用电四成，芯片会自己稳住输出。'}
+                  左边到 0 以后，前后各留 {SPARE} ns（本例）。
+                </p>
+              }
+              below={step === 0 ? (
                 <Verdicts items={[{ no: 1, right: side === 'left', what: '左边', why: '左边断开时，只剩串联线圈在拉。用电少，电流小，就拉不动。' }]} />
               ) : null}
-              <button type="button" className="g-btn" disabled={trial.running} onClick={trial.start}>就用它</button>
-            </>
+            >
+              <Gap value={nanos} onChange={setNanos} disabled={trial.running} />
+            </Commit>
           )}
         </div>
       </Dock>
@@ -232,12 +238,15 @@ function ChooseStep({ step, nextStep, win, fail, live, misses: tries, kept }: Ro
         panel={<Needs plenty={shown.plenty} degrees={shown.degrees} short={shown.outage.volts < LOW} name={running ? undefined : '上次'} />}
       />
       <Dock>
-        <div ref={dock} className="ps-dock" onKeyDown={onEnter(() => !asked && !going && start())}>
+        <div ref={dock} className="ps-dock">
           {asked ? (
             <Guess question="深夜用电四成，左边降不到 0。串联线圈该换大还是换小？" options={SIZES} onPick={(id) => pick(SIZES.findIndex((o) => o.id === id))} />
           ) : (
-            <>
-              {hinted ? (
+            <Commit
+              button={hinted ? '就用它' : '启动'}
+              disabled={going}
+              onGo={start}
+              above={hinted ? (
                 <div className="ps-switch" role="group" aria-label="看哪个时候">
                   {([['night', `深夜，用电 ${percent(job.night)}`], ['outage', `停电，母线 ${job.outage} V`]] as const).map(([id, text]) => (
                     <button key={id} type="button" aria-pressed={seen === id} disabled={going} onClick={() => see(id)}>{text}</button>
@@ -251,12 +260,12 @@ function ChooseStep({ step, nextStep, win, fail, live, misses: tries, kept }: Ro
                   ]}
                 />
               )}
-              <Coil value={coil} onChange={setCoil} disabled={going} />
-              {hinted && coil !== START ? (
+              below={hinted && coil !== START ? (
                 <Verdicts items={[{ no: 1, right: size === 'large', what: '换大', why: '线圈大，存的能量多，拉得动。可电流掉头也更慢，停电时就要错开更多。' }]} />
               ) : null}
-              <button type="button" className="g-btn" disabled={going} onClick={start}>{hinted ? '就用它' : '启动'}</button>
-            </>
+            >
+              <Coil value={coil} onChange={setCoil} disabled={going} />
+            </Commit>
           )}
         </div>
       </Dock>

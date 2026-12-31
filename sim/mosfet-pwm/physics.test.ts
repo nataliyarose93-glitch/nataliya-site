@@ -2,17 +2,18 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { LAMP_OHMS, outputVolts, rippleAmps, rippleVolts, switchingLoss } from '../../src/games/how-smps-works/physics.ts'
-import { FLOWS, JOINTS, LOOPS, PINS, WIRES, type Point as Place } from '../../src/games/mosfet-pwm/board.ts'
+import { FLOWS, JOINTS, LOOPS, PINS, WIRES } from '../../src/games/mosfet-pwm/board.ts'
 import {
   AMPS, celsius, coilAmpsAt, DUTY, edges, FASTEST, FIRST, HEAT_WIDTH, isOn, KNOWN, NEW_SITES, ripple, SLOWEST, SMALLER, SPAN,
   stretches, troubleOf, type Site,
 } from '../../src/games/mosfet-pwm/physics.ts'
+import { dotted, passes, sameConnections, type Netlist } from '../drawing.ts'
 
 type Point = {
   l: number; vin: number; duty: number; f: number; vout: number; ripple: number; loss: number
   coil_ripple: number; upper_loss: number
 }
-const ref: { netlist: [keyof typeof PINS, string, string][]; points: Point[]; game: Point[] } = JSON.parse(readFileSync(new URL('./reference.json', import.meta.url), 'utf8'))
+const ref: { netlist: Netlist; points: Point[]; game: Point[] } = JSON.parse(readFileSync(new URL('./reference.json', import.meta.url), 'utf8'))
 
 const near = (got: number, want: number, share: number, what: string) =>
   assert.ok(Math.abs(got / want - 1) <= share, `${what}: got ${got}, ngspice ${want}`)
@@ -92,59 +93,32 @@ test('round 3 follows from what round 2 taught: scale the known speed with the c
   }
 })
 
-/* —— The drawing —— */
-
-const on = ([x, y]: Place, [[ax, ay], [bx, by]]: [Place, Place]) =>
-  (bx - ax) * (y - ay) === (by - ay) * (x - ax) &&
-  x >= Math.min(ax, bx) && x <= Math.max(ax, bx) && y >= Math.min(ay, by) && y <= Math.max(ay, by)
-const steps = (path: Place[]) => path.slice(1).map((b, i): [Place, Place] => [path[i], b])
-const touches = (p: Place, wire: Place[]) => steps(wire).some((s) => on(p, s))
-const ends = (wire: Place[]) => [wire[0], wire[wire.length - 1]]
-
-test('every connection in the circuit is the one simulated', () => {
-  const group = WIRES.map((_, i) => i)
-  WIRES.forEach((a, i) =>
-    WIRES.forEach((b, j) => {
-      if (!ends(a).some((p) => touches(p, b))) return
-      const [from, to] = [group[i], group[j]]
-      group.forEach((g, k) => {
-        if (g === from) group[k] = to
-      })
-    }),
-  )
-  const net = new Map<number, string>()
-  assert.equal(ref.netlist.length, Object.keys(PINS).length)
-  for (const [part, ...nets] of ref.netlist)
-    PINS[part].forEach((pin, k) => {
-      const at = [...new Set(WIRES.flatMap((w, i) => (touches(pin, w) ? [group[i]] : [])))]
-      assert.equal(at.length, 1, `${part} pin ${k} touches one group of wires`)
-      assert.equal(net.get(at[0]) ?? nets[k], nets[k], `${part} pin ${k}`)
-      net.set(at[0], nets[k])
-    })
-  assert.equal(net.size, 4)
-  assert.equal(new Set(net.values()).size, 4, 'no two nodes are joined')
+test('the worked example on the page adds up to what the game shows', () => {
+  const { f, room } = KNOWN
+  assert.equal(f, 550e3)
+  const parts = [1 ** 2 * 0.03, 0.5 * 12 * 1 * 14e-9 * f, 0.04e-6 * f]
+  assert.deepEqual(parts.map((w) => w.toFixed(2)), ['0.03', '0.05', '0.02'])
+  assert.equal(parts.reduce((a, b) => a + b).toFixed(2), '0.10')
+  assert.equal(room + 200 * 0.1, 60)
+  assert.equal(celsius(f, KNOWN).toFixed(0), '60')
+  // Half as much resistance again, and twice the frequency.
+  assert.equal((celsius(f, KNOWN) + 200 * 0.5 * parts[0]).toFixed(0), '63')
+  assert.equal(celsius(2 * f, KNOWN).toFixed(0), '74')
 })
 
-test('the current drawn passes the conducting switch and not the other, and joints have a dot', () => {
-  const middle = (part: keyof typeof PINS): Place => {
-    const [[ax, ay], [bx, by]] = PINS[part]
-    return [(ax + bx) / 2, (ay + by) / 2]
-  }
-  const passes = (loop: Place[]) => ref.netlist.map(([p]) => p).filter((p) => touches(middle(p), loop)).sort()
-  assert.deepEqual(passes(LOOPS.on), ['battery', 'coil', 'load', 'upper'])
-  assert.deepEqual(passes(LOOPS.off), ['coil', 'load', 'lower'])
-  assert.deepEqual(passes(FLOWS.on), ['battery', 'coil', 'upper'])
-  assert.deepEqual(passes(FLOWS.off), ['coil', 'lower'])
-  assert.deepEqual(passes(FLOWS.capacitor), ['capacitor'])
-  assert.deepEqual(passes(FLOWS.load), ['load'])
-  const drawn = [...WIRES.flatMap(steps), ...Object.values(PINS)]
-  for (const [a, b] of [...Object.values(LOOPS), ...Object.values(FLOWS)].flatMap(steps)) {
-    const [dx, dy] = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])]
-    for (let p: Place = [...a]; p[0] !== b[0] || p[1] !== b[1]; p = [p[0] + dx, p[1] + dy])
-      assert.ok(drawn.some((s) => on(p, s)), `nothing drawn at ${p}`)
-  }
-  for (const wire of WIRES)
-    for (const p of ends(wire))
-      if (WIRES.some((w) => w !== wire && touches(p, w) && !ends(w).some((q) => q.join() === p.join())))
-        assert.ok(JOINTS.some((q) => q.join() === p.join()), `no dot at ${p}`)
+/* —— The drawing —— */
+
+test('every connection in the circuit is the one simulated', () => {
+  sameConnections(PINS, WIRES, ref.netlist)
+  dotted(WIRES, JOINTS)
+})
+
+test('the current drawn passes the conducting switch and not the other', () => {
+  const through = (path: (typeof LOOPS)['on']) => passes(path, PINS, WIRES)
+  assert.deepEqual(through(LOOPS.on), ['battery', 'coil', 'load', 'upper'])
+  assert.deepEqual(through(LOOPS.off), ['coil', 'load', 'lower'])
+  assert.deepEqual(through(FLOWS.on), ['battery', 'coil', 'upper'])
+  assert.deepEqual(through(FLOWS.off), ['coil', 'lower'])
+  assert.deepEqual(through(FLOWS.capacitor), ['capacitor'])
+  assert.deepEqual(through(FLOWS.load), ['load'])
 })

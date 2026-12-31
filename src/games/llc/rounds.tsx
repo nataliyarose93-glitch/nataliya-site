@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Brief } from '../kit/Brief'
+import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts, type Verdict } from '../kit/Guess'
-import { onEnter, useHandOn } from '../kit/handOn'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
+import { useHandOn } from '../kit/useHandOn'
 import { useTrial } from '../kit/useTrial'
 import { cycleOf, shorts, switching, type Setting } from './cycle'
 import { Hill } from './Hill'
@@ -133,19 +134,24 @@ function SteadyStep({ step, nextStep, win, fail, live, kept }: RoundProps) {
         hill={<Hill main={{ setting }} limits danger />}
       />
       <Dock>
-        <div ref={dock} className="llc-dock" onKeyDown={onEnter(() => way && !trial.running && trial.start())}>
+        <div ref={dock} className="llc-dock">
           {!way ? (
             <Guess no={3} question={`母线掉到 ${world.vbus} V，输出不够了。频率往哪边调？`} options={WAYS} onPick={(id) => pick(WAYS.findIndex((o) => o.id === id))} />
           ) : (
-            <>
-              <p className="llc-fact">
-                {step ? `母线回到 ${world.vbus} V，用电只剩一成。` : null}
-                输出要进绿带，别翻过山顶。
-              </p>
+            <Commit
+              button="就用它"
+              disabled={trial.running}
+              onGo={trial.start}
+              above={
+                <p className="llc-fact">
+                  {step ? `母线回到 ${world.vbus} V，用电只剩一成。` : null}
+                  输出要进绿带，别翻过山顶。
+                </p>
+              }
+              below={step === 0 && f !== from ? <Verdicts items={[verdict]} /> : null}
+            >
               <Frequency value={f} onChange={setF} disabled={trial.running} />
-              {step === 0 && f !== from ? <Verdicts items={[verdict]} /> : null}
-              <button type="button" className="g-btn" disabled={trial.running} onClick={trial.start}>就用它</button>
-            </>
+            </Commit>
           )}
         </div>
       </Dock>
@@ -246,22 +252,21 @@ function SwapStep({ step, nextStep, win, fail, live, misses, kept }: RoundProps)
         }
       />
       <Dock>
-        <div ref={dock} className="llc-dock" onKeyDown={onEnter(() => !asked && !going && trial.start())}>
+        <div ref={dock} className="llc-dock">
           {asked ? (
             <Guess no={3} question="电容换大，整座山往哪边挪？" options={SIDES} onPick={(id) => pick(SIDES.findIndex((o) => o.id === id))} />
           ) : (
-            <>
-              {hinted ? (
-                <p className="llc-fact">停电和深夜都要进绿带，停电时离危险区至少 {ROOM}%。</p>
-              ) : (
-                <Brief changes={changes} />
-              )}
-              <Capacitor value={cr} onChange={setCr} disabled={going} />
-              {hinted && cr !== START ? (
+            <Commit
+              button={hinted ? '就用它' : '启动'}
+              disabled={going}
+              onGo={trial.start}
+              above={hinted ? <p className="llc-fact">停电和深夜都要进绿带，停电时离危险区至少 {ROOM}%。</p> : <Brief changes={changes} />}
+              below={hinted && cr !== START ? (
                 <Verdicts items={[{ no: 3, right: side === 'left', what: '往左', why: '电容大，充放得慢，来回得也慢，频率就低。' }]} />
               ) : null}
-              <button type="button" className="g-btn" disabled={going} onClick={trial.start}>{hinted ? '就用它' : '启动'}</button>
-            </>
+            >
+              <Capacitor value={cr} onChange={setCr} disabled={going} />
+            </Commit>
           )}
         </div>
       </Dock>

@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 
 type Props = {
   /** Percent, one per slice. */
@@ -6,19 +6,24 @@ type Props = {
   onChange: (index: number, value: number) => void
   max: number
   step: number
+  /** The column used last. */
+  at: number
+  onAt: (index: number) => void
+  free: (index: number) => boolean
+  onEnter: () => void
 }
 
 /**
  * On-times as columns: drag across them to paint, or walk with ← → and change with ↑ ↓.
  * One tab stop, on the column used last.
  */
-export function Columns({ values, onChange, max, step }: Props) {
+export function Columns({ values, onChange, max, step, at, onAt, free, onEnter }: Props) {
   const pad = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState(Math.floor(values.length / 2) - 1)
   const last = useRef<{ x: number; y: number; index: number; done: boolean } | null>(null)
 
-  const set = (index: number, value: number) =>
-    onChange(index, Math.max(0, Math.min(max, Math.round(value / step) * step)))
+  const set = (index: number, value: number) => {
+    if (free(index)) onChange(index, Math.max(0, Math.min(max, Math.round(value / step) * step)))
+  }
 
   /**
    * A column takes the height of the stroke at its middle. Taking the height where the stroke leaves
@@ -41,17 +46,19 @@ export function Columns({ values, onChange, max, step }: Props) {
     }
     if (!done || Math.abs(y - from.y) > Math.abs(x - from.x)) set(index, height(y))
     last.current = { x, y, index, done }
-    setAt(index)
+    if (free(index)) onAt(index)
   }
 
   const onKeyDown = (e: KeyboardEvent, index: number) => {
+    if (e.key === 'Enter') return onEnter()
     const go = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
     const by = { ArrowUp: step, ArrowDown: -step, PageUp: step * 5, PageDown: -step * 5 }[e.key]
     if (go === undefined && by === undefined) return
     e.preventDefault()
     if (by !== undefined) return set(index, values[index] + by)
     const next = Math.max(0, Math.min(values.length - 1, index + go!))
-    setAt(next)
+    if (!free(next)) return
+    onAt(next)
     ;(pad.current!.children[next] as HTMLElement).focus()
   }
 
@@ -78,17 +85,18 @@ export function Columns({ values, onChange, max, step }: Props) {
       {values.map((v, i) => (
         <div
           key={i}
-          className={`pfc-col${i === at ? ' is-now' : ''}`}
+          className={`pfc-col${i === at ? ' is-now' : ''}${free(i) ? '' : ' is-fixed'}`}
           role="slider"
           tabIndex={i === at ? 0 : -1}
           data-main-control={i === at ? '' : undefined}
           aria-label={`第 ${i + 1} 段`}
+          aria-disabled={!free(i)}
           aria-orientation="vertical"
           aria-valuemin={0}
           aria-valuemax={max}
           aria-valuenow={v}
           aria-valuetext={`接通 ${v}%`}
-          onFocus={() => setAt(i)}
+          onFocus={() => onAt(i)}
           onKeyDown={(e) => onKeyDown(e, i)}
         >
           <i style={{ height: `${(v / max) * 100}%` }} />

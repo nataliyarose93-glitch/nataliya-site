@@ -2,6 +2,8 @@
 
 Each folder has `run.py` (builds the netlist, runs ngspice, writes `reference.json`) and a test that compares the game's `physics.ts` with it. Needs ngspice and numpy; `npm test` needs only the saved JSON. All part values are generic.
 
+`kit/` is different: `slow-device.test.ts` runs the shared game clock in jsdom, with up to 900 frames between two redraws.
+
 `power` has no simulation. It checks the home page's figures and the limits in `src/data/power.ts`, and that 3 kW agrees with the levels.
 
 ## how-smps-works
@@ -14,6 +16,10 @@ Synchronous buck, 22 µH, 22 µF, 5 Ω lamp, 8 to 18 V in, two made-up logic-lev
 | Output voltage at 3 MHz (dead time starts to count) | 2.5 % |
 | Ripple voltage | 4 % |
 | Heat in the switches, 5 V output only | 14 % |
+| Share of the time the switch is on, 200 kHz | 0.002 |
+| Heat in the linear supply | 0.6 % |
+
+While the switch is on it turns 0.04 W into heat at a 5 V output, and while it is off less than 0.001 W. So the game draws its heat at the change-overs. The yellow areas above and below the lamp's line are equal within 6 %. The test also joins up the wires of both drawings and compares them with the netlists.
 
 What the game leaves out:
 
@@ -21,38 +27,50 @@ What the game leaves out:
 - A real filament's resistance rises as it heats. The lamp is a fixed 5 Ω.
 - Capacitor ESR, which usually dominates ripple when the output capacitor is electrolytic.
 - Temperatures assume 8 °C/W for the heat sink and 200 °C/W for the small converter chip, and settle in seconds instead of minutes.
-- The waveforms are slowed down and do not show the real switching rate.
+- The waveforms are slowed down by 400,000. The battery in the second round drifts in seconds, so its waveform is a picture of each moment, not a recording.
+- The dots show the average current. The coil's ripple and the 15 ns when both switches are off are not drawn.
+- The heat spikes in the drawing are wider than the real 7 ns, because no screen can show that.
+- A burnt-out lamp stops the current. The voltage stays, as it would with a real one.
 
 ## capacitor
 
-A capacitor feeding a constant-current load through gaps in its supply, charged through a resistor.
+A 6 V supply that fails for a moment, over and over, an 8 Ω charging resistor, and a capacitor in parallel with a constant-current load.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Voltage along a ride over one gap | 0.03 V |
-| Lowest and highest voltage on the stripes | 0.02 V |
+| Lowest and highest voltage, 0.9 to 10 mF, 0.05 and 0.1 A, 30 to 120 ms without supply | 0.01 V |
+| Voltage at any moment | 0.02 V |
+| Capacitor current at any moment | 0.003 A |
+
+`board.test.ts` joins up the drawn wires, compares them with the netlist, and checks which way the current goes through which parts.
 
 What the game leaves out:
 
-- A real computer behind a regulator draws more current as the voltage falls. Here the current is constant.
+- A real computer behind a regulator draws more current as the voltage falls, and none while it is off. Here the current is constant until the capacitor is empty. ngspice would pull the voltage below zero, so those cases are not compared.
 - Capacitor ESR and leakage, and the loss of capacitance with voltage in ceramic parts.
-- The drawn can grows with the cube root of the capacitance. That holds for one type at one voltage.
-- Everything runs in slow motion: the whole first ride lasts 0.24 s in reality.
+- The plates grow with the square root of the capacitance. That stands for the footprint of one type at one voltage and one height.
+- About 20 times slower than real. 3 V, 3.3 V, the outages and the box are game values.
 
 ## inductor
 
-12 V, a switch, a coil with 4 Ω, and one diode in any of six positions.
+12 V, a switch, a coil, a 4 Ω lamp in series, and one diode in any of six positions.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Coil current while the switch opens and closes | 0.06 A of 3 A |
+| Coil current in rounds 2 and 3, 0.2 to 1.5 mH, 25 to 100 µs | 0.05 A |
 | What happens with the diode in each position, and with none | all seven the same |
+| Voltage across the open switch, with a path | 0.15 V |
+
+`board.test.ts` joins up the drawn wires for every place of the diode, compares them with the netlist, and checks which way each current path goes through which parts.
 
 What the game leaves out:
 
 - Saturation. The inductance stays the same at any current.
 - The breakdown of the switch. ngspice has none either, so the voltage spike is only shown as "several hundred volts", without a number to rely on.
-- Slow motion: 1 s in the game is 50 µs in the flying rounds and 140 µs in the last one.
+- The lamp has the same resistance hot and cold, and includes the wire of the coil.
+- The time and the heat of switching.
+- Slow motion: the page says how many times slower each round runs. The band of 1 to 1.9 A and the time limits are game values.
 
 ## mosfet-pwm
 
@@ -102,44 +120,59 @@ What the game leaves out:
 
 ## pfc
 
-A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus. The game draws no circuit.
+A bridge and a boost converter from 220 V, 50 Hz mains to a 400 V bus, twice. `shapes` has a 12.5 µH coil at 50 kHz and one on-time per eighth of a half cycle; `events` has a 500 µH coil with a current loop, a 2 mF bus, and a load or a mains voltage that steps once.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Power and current, one on-time per eighth of a half cycle | 2 % |
+| Power and current of a half cycle, by its on-times | 2 % |
 | Power factor | 0.001 |
-| Bus voltage under a changing load, half cycle by half cycle | 3.5 V of 400 V |
+| Current of one slice | 3 % |
+| Every branch in the zoom on three switching cycles | 1.3 A, with peaks of 25 to 90 A |
+| Bus voltage after a step, over 100 ms | 1.8 V of 400 V |
+| Every branch in those 100 ms, averaged over the switching | 0.5 A |
+| Connections in the drawing | the same as the netlist, tested |
 
-The bus runs lower in ngspice because about 2 % of the power is lost there. The show in the game has no losses.
+The game counts 95 % efficiency and a power factor of 0.99, like the worked example below it: 3 kW takes 14.5 A. In `events` the resistances and a 50 W load that stands for iron and switching loss were chosen to lose about as much, 93.4 to 95 % at these loads. That share is an assumption, not a result.
 
 What the game leaves out:
 
-- Losses in the show, so 3 kW in is 3 kW out there. The first round counts 95 % efficiency, like the worked example below the game: its current is what the mains really gives, and 3 kW at the output takes about 14.5 A.
-- The first round uses a 12.5 µH coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
-- Switching ripple. The current shown is the average that an input filter leaves.
-- The voltage loop of a real converter, which does what the player does with the slider. The current changes only at a zero crossing, so that its shape stays intact.
-- Inrush, and what happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The show stops at 350 V, before that.
-- A 16 A breaker trips in half a second to three seconds above its rating. A real one may carry 18 A for more than an hour, and may take up to an hour at 23 A.
-- Slow motion: one half cycle is 10 ms and lasts 0.9 s in the game, so a song of six beats is 60 ms.
+- The input filter. It turns the triangles of the coil into the current at the socket. The drawing has no filter, so its mains wires carry the triangles too, while the violet current is the average a filter leaves. The page says so.
+- The first round uses a coil that runs empty in every cycle, so that each slice depends on its own column only. At 3 kW a real converter mostly keeps the current flowing and lets a control loop shape it, as the second and third rounds do.
+- In the first round the bus stays at 400 V, whatever arrives.
+- Switching ripple in the second and third rounds. A switching cycle is 2000 times shorter than the picture, so the switch is drawn as a blur.
+- The voltage loop of a real converter, which does what the player does with the slider, and also brings the bus back to 400 V. The current changes only at a zero crossing, so that its shape stays intact.
+- Inrush and pre-charge, the fuse, surge protection, and the isolated stage between the bus and the load.
+- What happens below the mains peak (about 311 V): the diodes would then conduct straight into the bus. The supply stops at 350 V, before that.
+- After a stop the bus stays where it is. A real one discharges slowly, over seconds to minutes, and stays dangerous for all of it.
+- A runaway current. The game reports what the coil would reach, while a real switch or fuse fails long before.
+- A breaker. The card says how long a real one may take.
+- Slow motion: about 100 times slower for the mains, 125,000 times for the zoom.
 
 ## flyback
 
-A flyback from a 320 to 420 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage, a clamp of 15 kΩ, a diode at the output, and 2 to 15 secondary turns. The first round is compared press by press, the later ones once the converter has settled.
+A flyback from a 310 to 430 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage, a clamp of 15 kΩ, a diode at the output, and 2 to 16 secondary turns. The round played by hand is compared press by press, the later ones once the converter has settled, with the settings the rounds offer. `run.py` also writes the list of connections that `sim/flyback/board.test.ts` compares with the drawing, after checking it against its own deck.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Output voltage and core current, pumped by hand | 0.35 V and 0.03 A |
-| Output voltage, settled | 7.4 %, mostly below 5 % |
+| Output voltage, settled | 7.4 %, and 4.5 % for what the rounds show |
 | Peak current | 5.4 % |
-| Voltage on the switch | 1.2 % |
+| Voltage on the switch, spike included | 1.4 % |
+| Voltage on the switch while the core gives | 0.7 % |
+| Ripple at the output | 0.03 V |
+
+The game is nearly always the higher one, so a real output is a little lower than drawn. For the example on the page it is 11.8 V instead of 12.0 V. The voltage on the switch, spike included, is the other way round: for what the rounds show, the game is 0.3 to 1.4 % too low, 556 V instead of 561 V in the example.
 
 What the game leaves out:
 
-- Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually.
+- Saturation. The inductance stays the same up to 0.65 A, and the game calls anything above that a failure. A real core's current runs away gradually, and a hot core sooner.
 - Losses in the windings, the core and the switch.
-- The switch is rated 800 V, and the game treats 80 % of that, 640 V, as a hard line. A real switch does not fail exactly there.
+- The clamp and the leakage are in the netlist and in the numbers, but not in the drawing. The page says so. The spike is drawn as a flat step for as long as the clamp conducts.
+- Ringing once the core is empty. The drawing shows the bus voltage across the switch.
+- The rounds that are played by hand or show the first pushes draw no spike, and say so.
+- The switch is rated 800 V, and the game treats 80 % of that, 640 V, as a hard line. A real switch does not fail exactly there. This and the 0.55 A are values of this example.
 - Nothing regulates the output except the player.
-- Slow motion: 1 s in the first round is 7.4 µs. In the later rounds only the picture is slowed down.
+- Current on the right is drawn as it would be on the left, so that the core has one current. The dots show the real one, not to scale: a larger current never gets smaller dots.
 
 ## bridge
 
@@ -226,6 +259,51 @@ What the model leaves out is the same as for `llc`. Its curve is worked out in s
 
 What the game simplifies: below 20 V a switch counts as closed without loss. More than 98 % of the bus counts as a short, anything in between is heat. The lowest frequency of the chip stays at 50 kHz, which is below the danger line of every good answer; the last card and the page say where it belongs. The spare 12 %, 9 A and 5 A are values of this example.
 
+## spec
+
+Two events on the circuit of level 6 with its 2.4 mF bus: the mains sinks from 220 to 176 V over eight half cycles while the supply gives less below a chosen voltage, and the mains disappears for 10 to 20 ms. `run.py` reuses the netlist of `sim/pfc/run.py`, so the drawing is checked there.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Bus voltage at every eighth of a half cycle | 1.4 V of 400 V |
+| Lowest bus voltage | 1.7 V |
+| Mains current | 0.3 A |
+| Current through the diode and the capacitor | 0.7 A |
+
+What the game leaves out:
+
+- What falls below the chosen voltage is the power the supply can give. The load is told at once and takes exactly that much. A real load has to be told by a signal; if it takes more, the supply limits its current and the output voltage sags. The loss card and the page say so.
+- The isolated stage between bus and load and its loss of about 3 %, which would need 3 % more capacitance. The page says so.
+- Efficiency is one number. A real supply loses a little more at low mains voltage, so its current is a little higher too.
+- The mains sinks in 0.1 s in the picture, in a street in minutes or hours. A plug above 16 A takes minutes to hours to overheat, and the breaker may not trip at all.
+- The outage begins at the lowest point of the bus, a quarter of a half cycle after a zero crossing, which is the worst moment. Its ripple at twice the mains frequency is included. The supply then recharges with at most 15.5 A, from the instant the mains is back; a real loop needs a few milliseconds more.
+- A real capacitor also comes with a tolerance, often 20 %, on top of ageing. The game counts only 20 % for ageing.
+- The stop at 350 V, the room for the capacitor, the 3 V below the lowest rush-hour reading and the 15.5 A are game values. A normal 220 V supply in China may fall to 198 V, where every winning design of round 1 gives less than 3 kW. The page says so.
+
+## power-devices
+
+One period of a boost stage that is switched hard: 1.5 kW from 200 V to a 400 or 440 V bus, 3 kW from 540 V to an 830 or 880 V bus, at 100, 180 and 200 kHz, with six devices at several chip sizes. Everything on the drain is in the netlist: coil, output charge of the switch, diode, 10 nH of wiring and the bus capacitor. `physics.ts` solves the two change-overs step by step and adds the resistance in between. `run.py` also writes the list of connections that `sim/power-devices/board.test.ts` compares with the drawing, after checking it against its own deck.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Heat of the switch, all of it | 4.3 %, and 6.3 % for chips under 60 mΩ |
+| Heat of closing, and of opening | 0.16 W and 0.84 W; the second is a 40 mΩ silicon chip at 200 kHz that fails either way |
+| Highest voltage, spike included | 4.2 % |
+| Highest current when it closes | 3.1 % |
+
+The game nearly always has the lower heat. Of the 60 runs, 58 pass or fail the same limits in both. The two others are a 200 mΩ silicon carbide chip at 180 and 200 kHz: just under 8 W in the game, 8.0 and 8.3 W in ngspice.
+
+What the game leaves out:
+
+- The rectifier and the mains. The input is held at one voltage, so that one period stands for all. A real PFC swings with the mains, and its heat is averaged over a half cycle.
+- The heating itself. The resistance is that of a hot chip, and it stays the same however hot the chip gets. A real one rises with the temperature, which adds more heat.
+- Reverse recovery. The diode is a silicon carbide one, and only the charge of its own capacitance counts. The page says what an ordinary diode adds.
+- Heat is voltage times current at the terminals, as a double-pulse test measures it. What charges the switch's own capacitance is counted when it opens and is really burnt when it closes next. Over a period it is the same.
+- Heat of opening is small only with a low current and a fast gate. Otherwise it has to be calculated and measured, also in a stage that closes without voltage.
+- The gate drive is 15 Ω for every device. The gate is not drawn. That is level 15.
+- 8 W and 80 % of the rated voltage are values of this example. So are all device values: generic, typical of public data sheets, and scaled with the size of the chip.
+- A three-phase PFC does not look like this. The 830 and 880 V rounds borrow the boost stage to show one switch on such a bus.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.
@@ -244,7 +322,26 @@ What the games leave out:
 - Temperature is one number for the whole part, from a rule of thumb for its volume, and settles in seconds instead of many minutes.
 - The limits of 0.6 A, 6 A and 20 A and the core sizes are made up, and so is the rule that the core stays at or below 85 % of full. The 100 °C is the average winding limit for the lowest insulation class.
 - The wire of `inductor-design` is a bundle of 0.1 mm strands. A solid wire of the same width would run far hotter.
-- `magnetics-basics` leaves out winding resistance and loss, and draws its gap wider than it is.
+
+## magnetics-basics
+
+The whole circuit of the winch: 12 V in, 5 V out at 100 kHz, two made-up MOSFETs, the coil on its saturating core, 47 µF and a resistor for the motor. The core is the one of `magnetics`, at 100 °C. The game is compared at the average current that ngspice finds, because the switches take a little voltage and a motor drawn as a resistor then takes less current.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Highest current, saturated or not | 0.6 % |
+| How full the core gets | 0.4 points of 100 |
+| Motor voltage, which the game takes as 5 V | 3.5 % |
+
+Within a cycle the motor's voltage moves by less than 1 %, so its current is drawn as steady. The test also joins up the drawn wires and compares them with the netlist.
+
+What the game leaves out:
+
+- Winding resistance, core loss and the heat of both. The core is always at 100 °C.
+- The 15 ns when both switches are off, the swing of the load, and the extra current a motor takes to start.
+- The gap is drawn wider than it is.
+- A burnt switch stops the current. A real one often fails as a short circuit, and the loss card says so.
+- The dots show more or less current with one formula for all paths, 9·√(current ÷ limit), so a larger current never has smaller dots.
 
 ## transformer-design
 

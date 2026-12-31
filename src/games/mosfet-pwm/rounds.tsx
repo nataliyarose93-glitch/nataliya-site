@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Brief } from '../kit/Brief'
+import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts } from '../kit/Guess'
-import { useKept } from '../kit/hooks'
+import { useHandOn, useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { useTrial } from '../kit/useTrial'
 import {
@@ -49,17 +50,13 @@ export function Watch({ win, live }: RoundProps) {
     if (v > FASTEST * 0.85) setSeen(true)
   }
 
-  // The button just pressed is gone, so hand the keyboard on to what replaced it.
-  const stage = heat ? 2 : wave ? 1 : 0
-  useEffect(() => {
-    if (stage > 0) dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
-  }, [stage])
+  useHandOn(dock, heat ? 2 : wave ? 1 : 0)
 
   return (
     <>
       <Scene f={f} site={FIRST} live={live} ghost={{ f: SLOWEST, henries: FIRST.henries, name: '原来' }} />
       <Dock>
-        <div ref={dock} className="pwm-dock">
+        <div ref={dock} className="s-dock">
           {!wave ? (
             <Guess key="wave" no={2} question="开关再快一点，电流的起伏会？" options={options(RIPPLE_WORDS)} onPick={setWave} />
           ) : !heat ? (
@@ -102,7 +99,7 @@ const tooHot: Reason = (f, site) => ({
   hint: `${swaps(f)}，每次都热一下，积到了 ${celsius(f, site).toFixed(0)} °C。真的管子一直过热会烧坏，还可能变成短路。开关慢一点。`,
 })
 
-type CommitProps = RoundProps & {
+type TaskProps = RoundProps & {
   site: Site
   last: boolean
   seconds: number
@@ -114,7 +111,7 @@ type CommitProps = RoundProps & {
   note?: (f: number) => string
 }
 
-function Commit({ site, last, seconds, start, button, scene, brief, why, note, nextStep, win, fail, live, kept }: CommitProps) {
+function Task({ site, last, seconds, start, button, scene, brief, why, note, nextStep, win, fail, live, kept }: TaskProps) {
   const [f, setF] = useKept(kept, 'f', start)
   const trial = useTrial(live, seconds, () => {
     const trouble = troubleOf(f, site)
@@ -123,21 +120,15 @@ function Commit({ site, last, seconds, start, button, scene, brief, why, note, n
     nextStep()
   })
   const locked = trial.running
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && e.target instanceof HTMLInputElement && !locked) trial.start()
-  }
   return (
     <>
       {scene(f, locked || !live)}
       <Dock>
-        <div className="pwm-dock">
+        <div className="s-dock">
           {brief}
-          <div className="g-dock-row" onKeyDown={onKeyDown}>
+          <Commit button={button} disabled={locked} onGo={trial.start}>
             <Speed f={f} onChange={setF} disabled={locked} />
-            <button type="button" className="g-btn" disabled={locked} onClick={trial.start}>
-              {button}
-            </button>
-          </div>
+          </Commit>
         </div>
       </Dock>
     </>
@@ -147,7 +138,7 @@ function Commit({ site, last, seconds, start, button, scene, brief, why, note, n
 export function Choose(p: RoundProps) {
   const site = p.step === 0 ? FIRST : SMALLER
   return (
-    <Commit
+    <Task
       {...p}
       site={site}
       last={p.step === 1}
@@ -177,7 +168,7 @@ export function Decide(p: RoundProps) {
   const bigger = site.henries > KNOWN.henries
   const micro = (h: number) => (h * 1e6).toFixed(0)
   return (
-    <Commit
+    <Task
       {...p}
       site={site}
       last={step === NEW_SITES.length - 1}

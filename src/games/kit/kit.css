@@ -187,51 +187,6 @@
   line-height: 1.35;
 }
 
-.g-figure {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  animation: g-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-
-.g-duel {
-  display: flex;
-  flex: 1;
-  gap: 0.75rem;
-  min-height: 0;
-}
-
-.g-duel figcaption b,
-.g-duel figcaption span {
-  display: block;
-}
-
-.g-duel figcaption span {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.g-duel .g-hot {
-  color: var(--g-second);
-}
-
-.g-with-lamp {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.g-with-lamp > .g-art {
-  flex: none;
-  width: 104px;
-  height: 104px;
-}
-
-.g-with-lamp > .g-meter {
-  flex: 1;
-}
-
 .g-progress {
   height: 8px;
   border-radius: 4px;
@@ -636,7 +591,7 @@
 
 .g-card p {
   max-width: 34em;
-  margin: 0.35rem 0 0;
+  margin: 0.35rem auto 0;
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -781,13 +736,6 @@
   stroke-linecap: round;
 }
 
-@keyframes g-in {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-}
-
 @keyframes g-up {
   from {
     opacity: 0;
@@ -880,11 +828,6 @@
 
   .g-slider.is-compact .g-slider-label small {
     display: none;
-  }
-
-  .g-with-lamp > .g-art {
-    width: 76px;
-    height: 76px;
   }
 
   .g-dock {

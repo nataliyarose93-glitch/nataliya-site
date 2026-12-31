@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { curveOf, cycleOf, rectified, loadAmps } from '../../src/games/llc/cycle.ts'
 import { neededGain, SOFT_VOLTS, TANK, TURNS, VOUT } from '../../src/games/llc/physics.ts'
-import { HIGH, LOW, voltsAt } from '../../src/games/llc/tasks.ts'
+import { edgeOf, HIGH, LOW, steer, voltsAt } from '../../src/games/llc/tasks.ts'
 import { adviceFor, failureOf, kilo, ROOM, wanted, type Knob } from '../../src/games/power-stage/cards.ts'
 import {
   BOTH_JOBS, CHIP, COIL_JOBS, COIL_RATIO, crossed, FIRST_LM, FIRST_RATIO, HENRYS, idleAmps, LEG_OF, NATURAL, outcomeOf, plain,
@@ -136,6 +136,21 @@ test('the worked example on the page', () => {
   assert.equal(((summitOf(o.outage) * 8) / outage).toFixed(2), '1.95')
   assert.deepEqual([o.outage.f, o.day.f, o.edge].map(kilo), ['66', '108', '56'])
   assert.equal(Math.floor((o.outage.f / o.edge - 1) * 100), 18)
+})
+
+test('the last card: of 12 % to 13 % to spare, a fifth more load leaves 1 % to 7 %', () => {
+  const spare: number[] = []
+  for (const { designs, jobs } of RUNS)
+    for (const job of jobs)
+      for (const d of wins(designs, job)) {
+        const { outage, edge } = play(d, job)
+        if (outage.f / edge >= 1.13) continue
+        // The curves for exactly 8:1 stop at full load.
+        const world = { vbus: job.outage, load: 1.2, cr: TANK.cr, lm: d.lm, ratio: d.ratio + 1e-9 }
+        spare.push(Math.floor((steer(world, world, CHIP) / edgeOf(world) - 1) * 100))
+      }
+  assert.ok(spare.length >= 10)
+  for (const left of spare) assert.ok(left >= 1 && left <= 7, `${left} %`)
 })
 
 test('round 3: no answer to one machine solves the next', () => {

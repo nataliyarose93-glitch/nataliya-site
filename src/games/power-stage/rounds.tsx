@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Brief } from '../kit/Brief'
+import { Commit } from '../kit/Commit'
 import { Dock, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts, type Verdict } from '../kit/Guess'
-import { onEnter, useHandOn } from '../kit/handOn'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
+import { useHandOn } from '../kit/useHandOn'
 import { useTrial } from '../kit/useTrial'
 import { TANK } from '../llc/physics'
 import { Scene } from '../llc/Scene'
@@ -54,17 +55,18 @@ function PlainStep({ nextStep, live, kept }: RoundProps) {
     <>
       <Scene setting={setting} live={live} load="lamp" hill={<Hill stops={{ day: setting }} view="day" secret={!way} />} />
       <Dock>
-        <div ref={dock} className="llc-dock" onKeyDown={onEnter(() => way && good && nextStep())}>
+        <div ref={dock} className="llc-dock pw-plain">
           {!way ? (
             <Guess question={asked.question} options={asked.options} onPick={(id) => pick(asked.options.findIndex((o) => o.id === id))} />
           ) : (
-            <>
+            <Commit
+              button={good ? '接上芯片' : volts > HIGH ? '太高了' : '还不够'}
+              disabled={!good}
+              onGo={nextStep}
+              below={ratio === FIRST_RATIO ? <p className="llc-fact">拖动滑块，让输出进绿带。</p> : <Verdicts items={[verdict(asked, way, 3)]} />}
+            >
               <Turns value={ratio} onChange={setRatio} />
-              <div className="g-dock-row">
-                {ratio === FIRST_RATIO ? <p className="llc-fact">拖动滑块，让输出进绿带。</p> : <Verdicts items={[verdict(asked, way, 3)]} />}
-                <button type="button" className="g-btn" disabled={!good} onClick={nextStep}>{good ? '接上芯片' : volts > HIGH ? '太高了' : '还不够'}</button>
-              </div>
-            </>
+            </Commit>
           )}
         </div>
       </Dock>
@@ -218,26 +220,31 @@ function Machine({ step, nextStep, win, fail, live, kept, job, knobs, start, fir
         hill={<Hill stops={shown} view={leg} chip idle={!running} />}
       />
       <Dock>
-        <div ref={dock} className="llc-dock" onKeyDown={onEnter(() => !asking && !going && commit())}>
+        <div ref={dock} className="llc-dock">
           {asking ? (
             <Guess no={3} question={asked.question} options={asked.options} onPick={(id) => pick(asked.options.findIndex((o) => o.id === id))} />
           ) : (
-            <>
-              {last ? <Brief changes={changes} /> : <p className="llc-fact">{fact}</p>}
-              {last ? null : (
-                <div className="pw-switch" role="group" aria-label="看哪个时候">
-                  {ORDER.map((id) => (
-                    <button key={id} type="button" aria-pressed={view === id} disabled={going} onClick={() => look(id)}>{NAMES[id]} {worldOf(job, id).vbus} V</button>
-                  ))}
-                </div>
+            <Commit
+              button={last ? '启动' : '就用它'}
+              disabled={going}
+              onGo={commit}
+              above={last ? <Brief changes={changes} /> : (
+                <>
+                  <p className="llc-fact">{fact}</p>
+                  <div className="pw-switch" role="group" aria-label="看哪个时候">
+                    {ORDER.map((id) => (
+                      <button key={id} type="button" aria-pressed={view === id} disabled={going} onClick={() => look(id)}>{NAMES[id]} {worldOf(job, id).vbus} V</button>
+                    ))}
+                  </div>
+                </>
               )}
-              <div className={`pw-knobs${knobs.length > 1 ? ' is-two' : ''}`}>
+              below={asked && way && lm !== start.lm ? <Verdicts items={[verdict(asked, way, 3)]} /> : null}
+            >
+              <div className="g-sliders">
                 {knobs.includes('ratio') ? <Turns value={ratio} onChange={setRatio} disabled={going} /> : null}
                 {knobs.includes('lm') ? <Coil value={lm} onChange={setLm} disabled={going} /> : null}
               </div>
-              {asked && way && lm !== start.lm ? <Verdicts items={[verdict(asked, way, 3)]} /> : null}
-              <button type="button" className="g-btn" disabled={going} onClick={commit}>{last ? '启动' : '就用它'}</button>
-            </>
+            </Commit>
           )}
         </div>
       </Dock>

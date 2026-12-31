@@ -43,14 +43,7 @@
   background: color-mix(in srgb, var(--g-fill) 22%, var(--g-surface));
 }
 
-.pw-knobs {
-  display: grid;
-  gap: 0.4rem;
-}
-
-@media (min-width: 721px) {
-  .pw-knobs.is-two {
-    grid-template-columns: 1fr 1fr;
-    gap: 1.2rem;
-  }
+/* The words on the button change while the slider is dragged. The slider must not change its length with them. */
+.pw-plain .g-btn {
+  min-width: 7.5rem;
 }

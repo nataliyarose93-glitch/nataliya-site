@@ -61,7 +61,7 @@ const lineOver = (hops: Place[]) => (points: Place[]) =>
 const middle = ([[ax, ay], [bx, by]]: [Place, Place]): Place => [(ax + bx) / 2, (ay + by) / 2]
 
 /** Half circles down from `from` to `to`, bulging to one side. With `halves` the last one can be half a turn. */
-const winding = ([[x, from], [, to]]: [Place, Place], turns: number, side: 1 | -1, halves = false) => {
+export const winding = ([[x, from], [, to]]: [Place, Place], turns: number, side: 1 | -1, halves = false) => {
   const n = Math.max(1, halves ? Math.floor(turns) : Math.round(turns))
   const half = halves && turns % 1 >= 0.5
   const r = (to - from) / (half ? n + 0.5 : n) / 2
