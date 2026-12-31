@@ -213,6 +213,27 @@ Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 2
 
 What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
 
+## spec
+
+Two events on the circuit of level 6 with its 2.4 mF bus: the mains sinks from 220 to 176 V over eight half cycles while the supply gives less below a chosen voltage, and the mains disappears for 10 to 20 ms. `run.py` reuses the netlist of `sim/pfc/run.py`, so the drawing is checked there.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Bus voltage at every eighth of a half cycle | 1.4 V of 400 V |
+| Lowest bus voltage | 1.7 V |
+| Mains current | 0.3 A |
+| Current through the diode and the capacitor | 0.7 A |
+
+What the game leaves out:
+
+- What falls below the chosen voltage is the power the supply can give. The load is told at once and takes exactly that much. A real load has to be told by a signal; if it takes more, the supply limits its current and the output voltage sags. The loss card and the page say so.
+- The isolated stage between bus and load and its loss of about 3 %, which would need 3 % more capacitance. The page says so.
+- Efficiency is one number. A real supply loses a little more at low mains voltage, so its current is a little higher too.
+- The mains sinks in 0.1 s in the picture, in a street in minutes or hours. A plug above 16 A takes minutes to hours to overheat, and the breaker may not trip at all.
+- The outage begins at the lowest point of the bus, a quarter of a half cycle after a zero crossing, which is the worst moment. Its ripple at twice the mains frequency is included. The supply then recharges with at most 15.5 A, from the instant the mains is back; a real loop needs a few milliseconds more.
+- A real capacitor also comes with a tolerance, often 20 %, on top of ageing. The game counts only 20 % for ageing.
+- The stop at 350 V, the room for the capacitor, the 3 V below the lowest rush-hour reading and the 15.5 A are game values. A normal 220 V supply in China may fall to 198 V, where every winning design of round 1 gives less than 3 kW. The page says so.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.

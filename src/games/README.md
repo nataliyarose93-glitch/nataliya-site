@@ -30,6 +30,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
 | `kit/Trial.tsx` | A round of see, guess, use: scene, guess, controls, commit button. `useHandOn.ts` keeps the keyboard in the dock when a button is replaced |
 | `kit/Panel.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
+| `kit/useDrawing.ts`, `kit/useHandOver.ts` | Draw a picture once from left to right, and pass the keyboard on when a question turns into a control |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/Commit.tsx` | A control and the button that commits to it, conditions above and answers below. Enter does the same |
 | `kit/drawing.tsx` | Pieces of a circuit: `Wires`, `Flow`, `Lit`, `Switch`, `Battery`, `No`, and `Bench` around it. Positions come from the level's `board.ts`; `sim/wires.ts` checks those against the netlist |

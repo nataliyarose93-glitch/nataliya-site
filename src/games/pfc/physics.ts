@@ -193,7 +193,8 @@ export type Moment = {
 }
 export type Run = { moments: Moment[]; stop?: { at: number; volts: number } }
 
-const FINE = 40
+/** Moments per half cycle. */
+export const FINE = 40
 
 /**
  * The bus after an event, with `amps` RMS from the next zero crossing on. The current is a sine, so power

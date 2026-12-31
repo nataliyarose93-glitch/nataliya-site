@@ -21,7 +21,7 @@ export const EXAMPLE_SPECS: { label: string; value?: string }[] = [
   { label: '直流母线', value: `${EXAMPLE.bus}，由 PFC 提供` },
   { label: '隔离变换', value: '全桥 LLC' },
   { label: '输出', value: `隔离 ${EXAMPLE.outputVolts}，${EXAMPLE.power}（满载 ${EXAMPLE.outputAmps}）` },
-  { label: '输入电压范围' },
+  { label: '输入电压范围', value: `176 到 264 V 交流。206 V 以上能输出 ${EXAMPLE.power}，再低就少输出` },
   { label: '适用的安规和 EMC 标准' },
   { label: 'PFC 的电路结构' },
   { label: '开关频率和谐振参数' },
