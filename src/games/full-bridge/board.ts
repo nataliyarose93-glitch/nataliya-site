@@ -132,10 +132,12 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
     const loop: Place[] = [[l, rail(left)], [l, A], ...across.slice(1), [r, B], [r, rail(right)], ...around, [l, rail(left)]]
     return (left === right ? reverse : (left === 'lower') !== reverse) ? loop.reverse() : loop
   }
-  /** Straight from bus to bus through one leg. */
-  const shortLoop = (leg: Leg): Place[] => {
-    const at = leg === 'left' ? LEFT : RIGHT
-    return [[BUS, TOP], [at, TOP], [at, LOW], [BUS, LOW], [BUS, TOP]]
+  /** From bus to bus through one leg. An arm whose diode can't turn off in time conducts there, not in its switch. */
+  const shortLoop = (leg: Leg, diode?: Arm): Place[] => {
+    const [at, level] = leg === 'left' ? [LEFT, A] : [RIGHT, B]
+    const up = diode === 'upper' ? beside[leg] : at
+    const down = diode === 'lower' ? beside[leg] : at
+    return [[BUS, TOP], [up, TOP], [up, level], [down, level], [down, LOW], [BUS, LOW], [BUS, TOP]]
   }
   /** From the centre tap through one half of the secondary and its diode. */
   const halfPath = (half: Half): Place[] =>
