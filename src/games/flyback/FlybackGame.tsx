@@ -19,7 +19,7 @@ const ROUNDS: Round[] = [
   {
     id: 'choose',
     name: '选圈数',
-    goals: ['改右边的圈数，给控制板送 12 V 左右', '圈数定了，改接通时间，送 15 V 左右'],
+    goals: ['改右边的圈数，送 12 V 左右', '只改接通时间，送 15 V 左右'],
     View: Choose,
     won: {
       title: '两头都要看',
@@ -30,7 +30,7 @@ const ROUNDS: Round[] = [
   {
     id: 'decide',
     name: '自己定',
-    goals: ['母线和负载换了，想好再启动', '刚开机，母线还没升到 400 V，再定一次'],
+    goals: ['母线和负载换了，想好再启动', '刚开机，母线不到 400 V，再定一次'],
     View: Decide,
     won: {
       title: '一个匝比，管着两头',

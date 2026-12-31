@@ -77,7 +77,7 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
         {most(`本例最高 ${MOST_VOLTS} V`, 'is-volts')}
       </>
     ),
-    output: !powered ? range : <><em className={bad(wrong)}>{film.volts && !until ? `${film.volts.toFixed(1)} V` : null}</em>{range ? `，${range}` : null}</>,
+    output: !powered || !film.volts || until ? range : <><em className={bad(wrong)}>{film.volts.toFixed(1)} V</em>{range ? `，${range}` : null}</>,
   }
 
   return (

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  ampsAt, BUS, DIODE, FEWEST, filmOf, FIRST, FIRST_TURNS, FULL_AMPS, HENRIES, KNOWN, LEFTOVER, LONGEST, MOST, MOST_AMPS, MOST_VOLTS, NEW_JOBS, PERIOD,
+  ampsAt, DIODE, FEWEST, filmOf, FIRST, FIRST_TURNS, FULL_AMPS, HENRIES, KNOWN, LEFTOVER, LONGEST, MOST, MOST_AMPS, MOST_VOLTS, NEW_JOBS, PERIOD,
   PRIMARY_TURNS, pump, RATING, SECOND, settle, SHORTEST, SLACK, SPAN, steady, TANK, troubleOf, type Design, type Job, type Tank,
 } from '../../src/games/flyback/physics.ts'
 import { dotWidth } from '../../src/games/full-bridge/board.ts'
@@ -171,7 +171,7 @@ test('the numbers on the page', () => {
   const s = settle(KNOWN)
   assert.equal(s.volts.toFixed(1), '12.0')
   assert.ok(s.valley > 0, 'the core never empties')
-  assert.equal(ref.screen.find((r) => r.turns === turns && r.on === on && r.rated === rated && r.bus === bus)!.volts.toFixed(1), '11.8')
+  assert.equal(ref.screen.find((r) => r.turns === turns && Math.abs(r.on - on) < 1e-9 && r.rated === rated && r.bus === bus)!.volts.toFixed(1), '11.8')
   assert.equal((s.stress - bus - s.reflected).toFixed(0), '47')
   assert.equal(s.stress.toFixed(0), '556')
   const right = ((watts / rated) * PERIOD) / off
