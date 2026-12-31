@@ -338,6 +338,37 @@ What the game leaves out:
 - 8 W and 80 % of the rated voltage are values of this example. So are all device values: generic, typical of public data sheets, and scaled with the size of the chip.
 - A three-phase PFC does not look like this. The 830 and 880 V rounds borrow the boost stage to show one switch on such a bus.
 
+## gate-drive
+
+One hard-switched leg of a 400 V bridge: two silicon carbide switches with body diodes, a driver and a gate resistor each, 20 A of load, and 10, 12 or 20 nH of wiring. The lower switch takes the current over and gives it back. `physics.ts` solves both change-overs step by step. `run.py` has 89 settings, two of them at 440 V, and also writes the list of connections that `sim/gate-drive/board.test.ts` compares with the drawing, after checking it against its own deck.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Highest voltage, spike included | 3.3 % |
+| Highest voltage on the gate that is off | 0.10 V |
+| Lowest gate voltage | 0.02 V |
+| Gap between one switch shut and the other one open | 0.9 ns, and 1.6 ns the other way round |
+| Heat of both change-overs | 8.2 % from 6 Ω up, 12.2 % at 4 Ω |
+| Waveforms, within 1.6 ns | 10 V, 1 A, 0.15 V on the gates |
+
+The game nearly always has the lower heat and spike. So settings right at a limit can win in the game and just miss it in ngspice. The runs have eight of these, all within 4 %, and others in between are likely:
+
+- 9 Ω in round 2 has 528 V against 520 V.
+- 14 Ω in round 2 has 20.1 W against 20 W.
+- In round 3, 7 Ω at −2 V, 8 Ω at −3 V and 9 Ω at −4 V (200 kHz), and 8 Ω at −1.5 V, 10 Ω at −3 V and 11 Ω at −4 V (180 kHz) have 20.5 to 20.8 W. At −1.5 V the lifted gate is also 0.05 V past its margin.
+
+The page says that the results are approximate. It also says that the choice gets smaller at 440 V, the highest bus of level 14: 9 Ω then has 539 V in the game and 548 V in ngspice, and 14 Ω has 22.1 W and 22.7 W.
+
+What the game leaves out:
+
+- What a false turn-on really does. In the model it adds a moderate current and some heat, because the gate stays above the threshold for at most about 25 ns. A real part has a wider spread, a hotter spot and inductance in the gate path, and it can stay open. The game treats every false turn-on as the short that it can become.
+- Inductance in the gate and source leads. In ngspice 10 to 20 nH in the gate path raise the bump by up to 0.22 V, and 1 to 5 nH in the source lead can deepen the dip by about 0.9 V. The page says that the gate rings.
+- The highest positive gate voltage, which the game doesn't check, and how the threshold drifts under a negative gate.
+- Heat while a switch is on, and the heating itself: "hot" is a lower threshold and nothing else.
+- Both drivers and both switches are the same. Real ones differ, and the gap has to hold for the worst pair.
+- The drawing shows only paths that conduct. Current that charges the capacitance of a blocked switch or diode is in the waveform.
+- 520 V, 20 W, 60 to 100 ns, 1 V below the threshold and −6 V are values of this example, and so are all device values.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.
