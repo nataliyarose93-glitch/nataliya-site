@@ -12,6 +12,7 @@ import { MAGNETICS_BASICS } from './magneticsBasics'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
 import { POWER_DEVICES } from './powerDevices'
+import { SPEC } from './spec'
 import { TRANSFORMER_DESIGN } from './transformerDesign'
 import type { LevelContent } from './types'
 
@@ -27,6 +28,7 @@ export const LEVELS: Record<string, LevelContent> = {
   flyback: FLYBACK,
   bridge: BRIDGE,
   llc: LLC,
+  spec: SPEC,
   'power-devices': POWER_DEVICES,
   'gate-drive-design': GATE_DRIVE,
   'magnetics-basics': MAGNETICS_BASICS,

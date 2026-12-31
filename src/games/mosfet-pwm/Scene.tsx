@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
+import { Bench } from '../kit/Bench'
 import { ease, useSim } from '../kit/hooks'
-import { Pause } from '../kit/Pause'
 import { Scope, type Lane } from '../kit/Scope'
 import { usePlayhead } from '../kit/usePlayhead'
 import { Circuit } from './Circuit'
@@ -84,12 +84,8 @@ export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
     : {}
 
   return (
-    <div className="g-stage pwm-stage">
-      <div className="g-panel pwm-bench">
-        <p className={`pwm-state${powered ? (on ? ' is-on' : ' is-off') : ''}`}>
-          <span>{state}</span>
-          {powered ? <Pause head={head} /> : null}
-        </p>
+    <div className="g-stage s-stage">
+      <Bench state={state} tone={!powered ? undefined : on ? 'on' : 'off'} playhead={powered ? head : undefined}>
         <Circuit
           on={powered ? on : undefined}
           amps={amps}
@@ -101,7 +97,7 @@ export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
           henries={site.henries}
           mood={!powered ? 'sleepy' : tooMuch || tooHot ? 'worried' : 'happy'}
         />
-      </div>
+      </Bench>
       <Scope
         span={SPAN}
         lanes={lanes.map((l) => ({ ...l, note: notes[l.id] }))}

@@ -15,6 +15,7 @@ export const INDUCTOR_DESIGN: LevelContent = {
   example: (
     <div className="prose">
       <p>用游戏里高的那只磁芯，截面积 196 mm²。电网降到 176 V，按允许的电流起伏，电感量定为 90 µH，最高电流约 17.6 A。磁密的上限先定 0.3 T，给过流和高温留余量。</p>
+      <p>按“规格与系统架构”那一关的规格，206 V 以下就开始少输出，176 V 时给不到 3 kW。这里的电感仍按 176 V 满功率来设计，多出来的是额外的余量。</p>
       <p className="prose-formula">匝数 ≥ 电感量 × 最高电流 ÷ (最高磁密 × 截面积)</p>
       <p>90 µH × 17.6 A ÷ (0.3 T × 196 mm²) ≈ 26.9，取 27 匝。再调气隙，让电感量回到 90 µH，这里约 2.8 mm。</p>
       <p className="prose-formula">铜损 = 电流有效值² × 绕组电阻</p>

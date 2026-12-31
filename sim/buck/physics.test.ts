@@ -207,3 +207,13 @@ test('the moving current follows the wires and has a dot at every joint', () => 
       if (middle) assert.ok(JOINTS.some(([x, y]) => x === p[0] && y === p[1]), `no dot at ${p}`)
     }
 })
+
+test('the worked example on the page: the on-times by the formula, and what the game reads there', () => {
+  for (const [kind, vin, duty, reads] of [['buck', 18, 0.67, '11.9'], ['boost', 9, 0.25, '11.6']] as const) {
+    const rule = kind === 'buck' ? WANTED.volts / vin : 1 - vin / WANTED.volts
+    assert.equal(rule.toFixed(2), duty.toFixed(2))
+    assert.equal(outputVolts(kind, vin, duty).toFixed(1), reads)
+    assert.ok(NEW_INPUTS.flat().includes(vin) && inside(outputVolts(kind, vin, duty), WANTED))
+  }
+  assert.equal(RATED - BATTERY / (1 - 0.75), 2)
+})
