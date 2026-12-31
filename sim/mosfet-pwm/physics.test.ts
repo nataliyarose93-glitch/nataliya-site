@@ -4,8 +4,8 @@ import { test } from 'node:test'
 import { LAMP_OHMS, outputVolts, rippleAmps, rippleVolts, switchingLoss } from '../../src/games/how-smps-works/physics.ts'
 import { FLOWS, JOINTS, LOOPS, PINS, WIRES } from '../../src/games/mosfet-pwm/board.ts'
 import {
-  AMPS, celsius, coilAmpsAt, DUTY, edges, FASTEST, FIRST, HEAT_WIDTH, isOn, KNOWN, NEW_SITES, ripple, SLOWEST, SMALLER, SPAN,
-  stretches, troubleOf, type Site,
+  AMPS, celsius, coilAmpsAt, DUTY, edges, FASTEST, FIRST, HEAT_WIDTH, isOn, KNOWN, ripple, SLOWEST, SPAN, stretches, troubleOf,
+  COIL_VOLTS, CYCLE_ENERGY, heatParts, onTime, OVERLAP_ENERGY,
 } from '../../src/games/mosfet-pwm/physics.ts'
 import { dotted, passes, sameConnections, type Netlist } from '../drawing.ts'
 
@@ -75,21 +75,26 @@ test('the heat spikes never run into each other, so twice as many are twice the 
 /* —— The tasks —— */
 
 const settings = Array.from({ length: 121 }, (_, i) => SLOWEST * (FASTEST / SLOWEST) ** (i / 120))
-const share = (site: Site) => settings.filter((f) => !troubleOf(f, site)).length / settings.length
 
-test('every task can be solved, and parking the slider anywhere does not', () => {
+test('the slider task can be solved, and parking the slider anywhere does not', () => {
+  const share = settings.filter((f) => !troubleOf(f, FIRST)).length / settings.length
+  assert.ok(share > 0.05 && share < 0.25, `${share}`)
   assert.equal(troubleOf(KNOWN.f, KNOWN), undefined)
-  for (const site of [FIRST, SMALLER, ...NEW_SITES.flat()]) {
-    assert.ok(share(site) > 0.05 && share(site) < 0.25, `${site.henries}: ${share(site)}`)
-    assert.equal(troubleOf(SLOWEST, site), 'ripple')
-    assert.equal(troubleOf(FASTEST, site), 'hot')
-  }
+  assert.equal(troubleOf(SLOWEST, FIRST), 'ripple')
+  assert.equal(troubleOf(FASTEST, FIRST), 'hot')
 })
 
-test('round 3 follows from what round 2 taught: scale the known speed with the coil', () => {
-  for (const site of NEW_SITES.flat()) {
-    assert.notEqual(troubleOf(KNOWN.f, site), undefined, 'the old speed no longer works')
-    assert.equal(troubleOf((KNOWN.f * KNOWN.henries) / site.henries, site), undefined)
+test('the formulas explained to the player give what the screen shows', () => {
+  assert.equal(COIL_VOLTS, 7)
+  assert.equal((OVERLAP_ENERGY * 1e6).toFixed(3), '0.084')
+  assert.equal((CYCLE_ENERGY * 1e6).toFixed(3), '0.124')
+  for (const f of settings) {
+    near((7 * onTime(f)) / FIRST.henries, ripple(f, FIRST.henries), 1e-9, 'climb')
+    if (troubleOf(f, FIRST)) continue
+    // The last step adds two whole numbers of mW and turns every 10 of them into 2 °C.
+    const { part, hold } = heatParts(f)
+    assert.ok(hold === 33 || hold === 34, `${hold}`)
+    assert.ok(Math.abs(FIRST.room + 0.2 * (part + hold) - celsius(f, FIRST)) < 0.2, `${f}`)
   }
 })
 
@@ -101,6 +106,16 @@ test('the worked example on the page adds up to what the game shows', () => {
   assert.equal(parts.reduce((a, b) => a + b).toFixed(2), '0.10')
   assert.equal(room + 200 * 0.1, 60)
   assert.equal(celsius(f, KNOWN).toFixed(0), '60')
+  // The slowest and the fastest speed.
+  const on = (0.5 * 12) / 7
+  assert.deepEqual([on, (on / 5) * 12, 1000 / ((on / 5) * 12)].map((v) => Number(v.toPrecision(3))), [0.857, 2.06, 486])
+  assert.equal(ripple(f, FIRST.henries).toFixed(2), '0.44')
+  const fastest = (((65 - 40) / 200) * 1e3 - 33) / 0.124
+  assert.equal(Number(fastest.toPrecision(2)), 740)
+  assert.equal(troubleOf(490e3, FIRST), undefined)
+  assert.equal(troubleOf(740e3, FIRST), undefined)
+  assert.equal(troubleOf(480e3, FIRST), 'ripple')
+  assert.equal(troubleOf(770e3, FIRST), 'hot')
   // Half as much resistance again, and twice the frequency.
   assert.equal((celsius(f, KNOWN) + 200 * 0.5 * parts[0]).toFixed(0), '63')
   assert.equal(celsius(2 * f, KNOWN).toFixed(0), '74')

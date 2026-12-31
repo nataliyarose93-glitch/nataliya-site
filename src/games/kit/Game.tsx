@@ -12,6 +12,7 @@ import {
 } from 'react'
 import type { GameProps } from '../../levels/types'
 import { useReducedMotion } from './hooks'
+import { Laws, type Law } from './Laws'
 import './kit.css'
 
 export type Failure = { title: string; hint: string }
@@ -23,6 +24,8 @@ export type RoundProps = {
   /** `note` is a line about what this player just did, shown on the card. */
   win: (note?: string) => void
   fail: (failure: Failure) => void
+  /** Counts a mistake that the round answers itself, without the card. */
+  miss: () => void
   /** False once the round is won or lost. Stop the clock then. */
   live: boolean
   /** Failed attempts so far. Use it to go easier on somebody who is struggling. */
@@ -36,9 +39,11 @@ export type Round = {
   name: string
   /** One line, per step. */
   goals: string[]
+  /** What each step is, in a word or two, so that the player sees what comes after this one. Then the rounds are counted too. */
+  path?: string[]
   View: ComponentType<RoundProps>
-  /** The moment of winning: what the player just managed, in the words of the game. */
-  won: { title: string; text: string; terms?: string }
+  /** The moment of winning: what the player just managed, in the words of the game. Without it the next round begins at once. */
+  won?: { title: string; text: string; terms?: string; laws?: Law[] }
 }
 
 type Props = {
@@ -95,6 +100,7 @@ export function Game({ title, rounds, onComplete }: Props) {
 
   const round = rounds[index]
   const last = index === rounds.length - 1
+  const counted = rounds.some((r) => r.path)
   const live = overlay === null
 
   const restart = () => {
@@ -105,6 +111,7 @@ export function Game({ title, rounds, onComplete }: Props) {
     refocus.current = true
   }
   const nextRound = () => {
+    if (last) return
     setIndex(index + 1)
     setStep(0)
     setKept(new Map())
@@ -116,8 +123,10 @@ export function Game({ title, rounds, onComplete }: Props) {
     setMisses((n) => n + 1)
     setOverlay({ kind: 'fail', failure })
   }, [])
+  const miss = () => setMisses((n) => n + 1)
   const win = (note?: string) => {
     if (settled.current) return
+    if (!round.won && !last) return nextRound()
     settled.current = true
     setOverlay({ kind: 'win', note })
     if (last) onComplete({ stars: starsFor(misses) })
@@ -134,7 +143,7 @@ export function Game({ title, rounds, onComplete }: Props) {
       root.current?.querySelector<HTMLElement>('.g-card')?.focus({ preventScroll: true })
       const wait = window.setTimeout(() => {
         const button = root.current?.querySelector<HTMLElement>('[data-primary]')
-        if (button) button.focus({ preventScroll: true })
+        if (button) button.focus({ preventScroll: !counted })
         // After the last round the page's result bar appears below the game.
         else root.current?.nextElementSibling?.scrollIntoView({ block: 'nearest' })
       }, 300)
@@ -144,7 +153,12 @@ export function Game({ title, rounds, onComplete }: Props) {
       refocus.current = false
       root.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
     }
-  }, [overlay, attempt])
+  }, [overlay, attempt, counted])
+
+  // A new round begins with its goal in sight.
+  useEffect(() => {
+    if (counted && index > 0 && root.current && root.current.getBoundingClientRect().top < 0) root.current.scrollIntoView({ block: 'start' })
+  }, [counted, index])
 
   // From anywhere on the page, ← and → pick up the control, so nobody has to tab through the menus.
   useEffect(() => {
@@ -169,7 +183,7 @@ export function Game({ title, rounds, onComplete }: Props) {
   return (
     <section ref={root} className="g" aria-label={`小游戏：${title}`} onKeyDown={keepArrows}>
       <header className="g-head">
-        <ol className="g-rounds">
+        <ol className={`g-rounds${counted ? ' is-counted' : ''}`}>
           {rounds.map((r, i) => {
             const passed = i < index || (i === index && overlay?.kind === 'win')
             return (
@@ -178,7 +192,8 @@ export function Game({ title, rounds, onComplete }: Props) {
                 className={`g-round${passed ? ' is-passed' : i === index ? ' is-now' : ''}`}
                 aria-current={i === index ? 'step' : undefined}
               >
-                <b aria-hidden="true">{passed ? '✓' : i + 1}</b>
+                {counted && !passed ? null : <b aria-hidden="true">{passed ? '✓' : i + 1}</b>}
+                {counted ? <strong>第 {i + 1} 轮</strong> : null}
                 <span>{r.name}</span>
                 {passed ? <span className="sr-only">（过了）</span> : null}
               </li>
@@ -187,7 +202,13 @@ export function Game({ title, rounds, onComplete }: Props) {
         </ol>
         <p className="g-goal" aria-live="polite">
           <span>{round.goals[step]}</span>
-          {round.goals.length > 1 ? (
+          {round.path ? (
+            <span className="g-path" role="img" aria-label={`第 ${step + 1} 步，共 ${round.path.length} 步：${round.path.slice(step).join('，然后')}`}>
+              {round.path.map((name, i) => (
+                <span key={name} className={i < step ? 'is-on' : i === step ? 'is-now' : undefined}>{name}</span>
+              ))}
+            </span>
+          ) : round.goals.length > 1 ? (
             <span className="g-steps" role="img" aria-label={`第 ${step + 1} 步，共 ${round.goals.length} 步`}>
               {round.goals.map((g, i) => (
                 <i key={g} className={i < step || (i === step && overlay?.kind === 'win') ? 'is-on' : i === step ? 'is-now' : ''} />
@@ -206,6 +227,7 @@ export function Game({ title, rounds, onComplete }: Props) {
             nextStep={() => setStep(step + 1)}
             win={win}
             fail={fail}
+            miss={miss}
             live={live}
             misses={misses}
             kept={kept}
@@ -222,8 +244,8 @@ export function Game({ title, rounds, onComplete }: Props) {
           </div>
         ) : null}
 
-        {overlay?.kind === 'win' ? (
-          <div className="g-card is-win" tabIndex={-1} onPointerDown={pressCard} role="group" aria-label="这一轮过了">
+        {overlay?.kind === 'win' && round.won ? (
+          <div className={`g-card is-win${round.won.laws ? ' has-laws' : ''}`} tabIndex={-1} onPointerDown={pressCard} role="group" aria-label="这一轮过了">
             <Confetti />
             <svg className="g-badge" viewBox="0 0 72 72" aria-hidden="true">
               <circle cx="36" cy="36" r="34" />
@@ -232,6 +254,7 @@ export function Game({ title, rounds, onComplete }: Props) {
             <h3>{round.won.title}</h3>
             <p>{round.won.text}</p>
             {overlay.note ? <p className="g-note">{overlay.note}</p> : null}
+            {round.won.laws ? <Laws laws={round.won.laws} /> : null}
             {round.won.terms ? <p className="g-terms">{round.won.terms}</p> : null}
             {last ? null : (
               <button type="button" className="g-btn" data-primary onClick={(e) => ifFresh(e, nextRound)}>

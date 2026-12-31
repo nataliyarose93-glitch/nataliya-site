@@ -22,28 +22,38 @@ export const HOT = 65
 /** A small converter chip with little copper around it, °C per watt. */
 const CHIP_THERMAL = 200
 
+/** Heat of another chip: in W while it conducts, and in J for every cycle. */
+export type Chip = { hold: number; perCycle: number }
 /** A coil, and the air in the box around the chip in °C. */
-export type Site = { henries: number; room: number }
+export type Site = { henries: number; room: number; chip?: Chip; ripple?: number }
 
 export const FIRST: Site = { henries: 12e-6, room: 40 }
-export const SMALLER: Site = { henries: 9e-6, room: 40 }
-/** The design that round 3 starts from. */
+/** A design that works, for the example on the page. */
 export const KNOWN = { ...FIRST, f: 550e3 }
-/** Round 3: one step may be slower, the next must be faster. A retry gets the other numbers. */
-export const NEW_SITES: Site[][] = [
-  [{ henries: 24e-6, room: 51 }, { henries: 18e-6, room: 48 }],
-  [{ henries: 8e-6, room: 36 }, { henries: 10e-6, room: 38 }],
-]
 
+/** Held by the coil while the upper switch is on. */
+export const COIL_VOLTS = SUPPLY - AMPS * LAMP_OHMS
 export const ripple = (f: number, henries: number) => rippleAmps(SUPPLY, DUTY, f, henries)
-export const celsius = (f: number, { henries, room }: Site) =>
-  room + CHIP_THERMAL * switchingLoss(SUPPLY, DUTY, f, henries)
+export const heat = (f: number, { henries, chip }: Site) =>
+  chip ? chip.hold + chip.perCycle * f : switchingLoss(SUPPLY, DUTY, f, henries)
+export const celsius = (f: number, site: Site) => site.room + CHIP_THERMAL * heat(f, site)
 export const onTime = (f: number) => DUTY / f
 
+/** One change-over of the level's own chip, turning on or off, and what a whole cycle costs. */
+export const CHANGE_TIME = 7e-9
+export const OVERLAP_ENERGY = 0.5 * SUPPLY * AMPS * 2 * CHANGE_TIME
+export const CYCLE_ENERGY = switchingLoss(SUPPLY, DUTY, 2, Infinity) - switchingLoss(SUPPLY, DUTY, 1, Infinity)
+/** What the level's own chip makes by switching, and by conducting, in whole mW. */
+export const heatParts = (f: number) => ({
+  part: Math.round(CYCLE_ENERGY * f * 1e3),
+  hold: Math.round((heat(f, FIRST) - CYCLE_ENERGY * f) * 1e3),
+})
+
 export type Trouble = 'ripple' | 'hot'
+/** Judged by the numbers on the screen, so that 0.50 A of 0.5 A is never too much. */
 export function troubleOf(f: number, site: Site): Trouble | undefined {
-  if (ripple(f, site.henries) > RIPPLE) return 'ripple'
-  if (celsius(f, site) > HOT) return 'hot'
+  if (Number(ripple(f, site.henries).toFixed(2)) > (site.ripple ?? RIPPLE)) return 'ripple'
+  if (Math.round(celsius(f, site)) > HOT) return 'hot'
 }
 
 /** Position in the cycle, from 0 at turn-on to 1. */

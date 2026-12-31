@@ -5,7 +5,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 ## Rules
 
 - The first round has one control. Each later round adds at most one parameter. Anything not introduced yet stays fixed and hidden.
-- A parameter gets a plain name, a unit and a visible effect first. The technical term and the formula wait for the discovery card.
+- A parameter gets a plain name, a unit and a visible effect first. The technical term and the formula wait until the player has seen the effect.
 - Playable within 10 seconds: no start screen, and the control is on the first screen at 390 px.
 - A failure shows what broke and one hint. A retry starts at the step that failed.
 - Physics lives in its own `physics.ts` without React, and `npm test` compares it with ngspice.
@@ -31,6 +31,10 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Trial.tsx` | A round of see, guess, use: scene, guess, controls, commit button. `useHandOn.ts` keeps the keyboard in the dock when a button is replaced |
 | `kit/Panel.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
 | `kit/useDrawing.ts`, `kit/useHandOver.ts` | Draw a picture once from left to right, and pass the keyboard on when a question turns into a control |
+| `kit/Explain.tsx`, `kit/Terms.tsx`, `kit/Tag.tsx` | Why it happened: short steps under the waveform just played, a formula that fills up, and `Tag` and `Span` that put its symbols on the drawings |
+| `kit/Solve.tsx`, `kit/problem.ts` | A calculation that has to be right to go on: given values, entry, run, named slip, more help, new numbers. A level passes a `Problem`: tasks, `judge` and `help` |
+| `kit/Entry.tsx`, `kit/numbers.ts` | Number fields. A touch screen gets two rows of keys in the page, because the phone's own keyboard would cover the waveform |
+| `kit/Laws.tsx` | The formulas on the last card, set with `won.laws` |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/Commit.tsx` | A control and the button that commits to it, conditions above and answers below. Enter does the same |
 | `kit/drawing.tsx` | Pieces of a circuit: `Wires`, `Flow`, `Lit`, `Switch`, `Battery`, `No`, and `Bench` around it. Positions come from the level's `board.ts`; `sim/wires.ts` checks those against the netlist |
@@ -50,6 +54,35 @@ Levels 1, 4 and 16 are samples of this order:
 2. A guess, then the control unlocks and the picture answers.
 3. Limits drawn on the waveform, and a button to commit. Being in range by chance is not a win.
 4. New conditions, with the old waveform still on screen and nothing moving until the player commits. A miss names the cause, and a retry has other numbers.
+
+## Then why, and work it out
+
+Level 4 is the sample. After a won round come `Explain` and `Solve`, as further steps of the same round:
+
+1. `Explain`: one principle and one formula in at most four steps of two or three short sentences. Each symbol sits on the circuit or the waveform. Say where the formula comes from, its unit, and when it holds.
+2. `Solve`: new numbers, entered before anything moves. The formula is on screen at first and behind a button (`recall`) in the last round.
+3. A wrong answer stays on the picture, and `judge` names the slip. Then come other numbers and one more line of `help`. The last line is a worked example with the numbers of the explanation, never with those of the task, so nobody is stuck and nobody gets through by copying.
+   Give `Solve` the explanation as `explain`: the player can open it again before, during and after an answer, and finds the task, the digits and the help as they were.
+4. A round without `won` goes on without a card. The last one has `won.laws`.
+5. Give each round a `path`, one or two words per step. The player then sees which round it is and what comes next, and the controls stay in sight on a low screen.
+6. After the first try the formula appears by itself, with the values on the screen, as soon as the change is clear and the player lets go. Until then a line says what is still missing. The button says what comes next.
+
+Keep `judge` and the tasks free of React and test them as `sim/mosfet-pwm/tasks.test.ts` does: the formula always passes, also rounded; every slip has its own name; no answer fits two tasks; no slip gives the right answer; guessing takes far longer than learning.
+
+What the theory also has to do:
+
+- Explain every symbol and unit in the step that first shows it. One letter means one thing in the whole level: `V` for the coil is not also the voltage on the switch.
+- Put a condition with the formula it belongs to. An estimate that goes into a formula has its own condition.
+- Say what a rough formula leaves out, how much that is here, and when it grows.
+- Every step of the calculation has been shown before: also a formula turned round, and a change of unit such as 1 ÷ 1 µs = 1000 kHz.
+- No line of help puts the numbers of the task into the formula. Test it with a player who types anything and copies the help: it must not get through.
+- Text and picture show the same numbers. Where the picture stops, the text says so.
+- An answer exactly on a limit is right, and the text says that a real design leaves a margin.
+- A wrong answer says what the mistake does to a real supply.
+- The way to the theory is on screen when it appears, also at 390 x 664, and its button says what comes. The explanation can be opened again during the calculation. The waveform that a formula or a result talks about is on screen with it (`useWaveInSight`).
+- Every symbol in the picture has a name beside it. An effect that is normal must not look like a fault.
+- Check made-up parts with ngspice: they have to be possible, and the simulation has to give the same answer.
+- A safety sentence stays in the game when the calculation could make somebody do something dangerous. Others may move to the page, but none is dropped.
 
 What a copy also has to do:
 

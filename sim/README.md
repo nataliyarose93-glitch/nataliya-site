@@ -94,6 +94,10 @@ What the game leaves out:
 - The short dead time in which neither switch is on, and conduction loss, which is in the temperature but has no waveform.
 - Loss in the coil itself, which grows with ripple current and frequency.
 - Temperatures assume 200 °C/W for the chip, and settle in under a second. The limits of 0.5 A and 65 °C are game values.
+- The second calculation puts in other switches with a round heat per cycle and a round conduction loss. They use the same sum as the chip in the netlist, but were not simulated.
+- The enlarged change-over is the textbook turn-on into a coil: first the current rises, then the voltage falls. ngspice only has the heat of the whole cycle to compare it with.
+
+`tasks.test.ts` works out every calculation from the numbers on the screen, tries every slip it names, and counts how far guessing gets.
 
 ## buck
 
