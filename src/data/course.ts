@@ -238,13 +238,13 @@ export const COURSE: CoursePart[] = [
           rounds: [
             {
               param: 'duty',
-              task: '调接通时间，存够一次要用的能量',
+              task: '自己当开关，看能量怎么先存进磁芯，再从右边放出去',
               effect: '接通得越久，存进去的能量越多',
             },
-            { param: 'turnsRatio', task: '换一个匝比，让输出电压落在范围内' },
+            { param: 'turnsRatio', task: '选圈数和接通时间，让输出落在范围内，开关也扛得住' },
           ],
-          win: '辅助电压在范围内，启动时也不掉下去',
-          fail: '接通太久，电流峰值冲过红线',
+          win: '输出在范围内，开关和磁芯都留有余量',
+          fail: '磁芯存满，电流猛冲，开关管炸了',
         },
         outline: {
           found: '反激变压器其实是带几组线圈的电感：先存能，再放能',

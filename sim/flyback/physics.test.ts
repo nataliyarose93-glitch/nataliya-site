@@ -155,3 +155,35 @@ test('the ways out on the cards work: more turns or time raise the output, less 
       assert.ok(stress > shorter.stress && peak > shorter.peak)
     }
 })
+
+test('the numbers on the page', () => {
+  const { bus, turns, on, rated, watts } = KNOWN
+  assert.deepEqual([bus, PRIMARY_TURNS, turns, HENRIES, on, rated, watts, DIODE], [400, 60, 7, 6e-3, 3.3e-6, 12, 24, 0.7])
+  assert.deepEqual([MOST_VOLTS, RATING, MOST_AMPS, FULL_AMPS], [640, 800, 0.55, 0.65])
+  assert.equal((650 * MOST_VOLTS) / RATING, 520)
+  assert.equal(`${(rated * (1 - SLACK)).toFixed(1)}～${(rated * (1 + SLACK)).toFixed(1)}`, '10.8～13.2')
+  assert.equal((PERIOD * 1e6).toFixed(1), '15.4')
+  const off = PERIOD - on
+  const ratio = PRIMARY_TURNS / turns
+  const back = (bus * on) / off
+  assert.deepEqual([(off * 1e6).toFixed(1), back.toFixed(0), ratio.toFixed(2), (back / ratio - DIODE).toFixed(1)], ['12.1', '109', '8.57', '12.0'])
+
+  const s = settle(KNOWN)
+  assert.equal(s.volts.toFixed(1), '12.0')
+  assert.ok(s.valley > 0, 'the core never empties')
+  assert.equal(ref.screen.find((r) => r.turns === turns && r.on === on && r.rated === rated && r.bus === bus)!.volts.toFixed(1), '11.8')
+  assert.equal((s.stress - bus - s.reflected).toFixed(0), '47')
+  assert.equal(s.stress.toFixed(0), '556')
+  const right = ((watts / rated) * PERIOD) / off
+  const swing = (bus * on) / HENRIES
+  assert.deepEqual([right.toFixed(2), (right / ratio).toFixed(2), swing.toFixed(2)], ['2.55', '0.30', '0.22'])
+  assert.deepEqual([s.peak.toFixed(2), s.valley.toFixed(2)], ['0.41', '0.19'])
+  const joules = 0.5 * HENRIES * (0.41 ** 2 - 0.19 ** 2)
+  assert.deepEqual([(joules * 1e3).toFixed(2), (joules / PERIOD).toFixed(0)], ['0.40', '26'])
+  assert.ok(Math.abs(watts + (watts / rated) * DIODE - joules / PERIOD) < 0.5)
+
+  /** With the time that keeps the output where it was. */
+  const at = (volts: number) => settle({ ...KNOWN, bus: volts, on: (PERIOD * s.reflected) / (s.reflected + volts) })
+  assert.deepEqual([at(430).volts.toFixed(1), at(430).stress.toFixed(0)], ['12.0', '586'])
+  assert.deepEqual([at(310).volts.toFixed(1), at(310).peak.toFixed(2)], ['12.0', '0.42'])
+})
