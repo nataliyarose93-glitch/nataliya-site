@@ -1,6 +1,6 @@
 import { Face, mixHex, Smoke, type Mood } from '../how-smps-works/art'
 import { hillNote, type Layout } from './layout'
-import { DESIGN_MM, type Coil } from './physics'
+import { DESIGN_MM, REQUIRED_MM, type Coil } from './physics'
 import { NAMES, ROOM_MM } from './tasks'
 
 type Props = {
@@ -50,7 +50,7 @@ export function Section({ L, coil, core, paper, gap, mood, flux, current, hidden
       </g>
       <rect className="sand-gap" x={L.left - L.leg - 2} y={mid - hole / 2} width={L.leg + 2} height={hole} />
       {L.low ? null : <g className="sand-face"><Face mood={mood} x={face} y={L.top + 21} /></g>}
-      <text className={`sand-read${thin ? ' is-bad' : ''}`} x={L.left - L.leg + 9} y={L.read}>{`绝缘 ${paper.toFixed(1)} mm`}</text>
+      <text className={`sand-read${thin ? ' is-bad' : ''}`} x={L.left - L.leg + 9} y={L.read}>{`绝缘 ${paper.toFixed(1)}，至少 ${REQUIRED_MM} mm`}</text>
       <text className={`sand-read${tooThick ? ' is-bad' : ''}`} x={L.right + L.leg - 9} y={L.read} textAnchor="end">
         {`厚 ${(coil.depth * 1000).toFixed(1)}，最多 ${ROOM_MM} mm`}
       </text>

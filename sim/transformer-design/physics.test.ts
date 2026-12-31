@@ -167,7 +167,12 @@ test('foil next to the air gap never passes, because the field solver finds it f
   const added = new Map(ref.fringe.map((r) => [r.order, r.foil + r.eddy]))
   for (const [order, watts] of added) if (order[0] === 's') assert.ok(watts > 20 && watts > added.get(swapped(order))! + 8, `${order}: ${watts} W`)
   for (const name of ['cool', 'leak', 'paper', 'lastA', 'lastB'])
-    for (const d of winners(name)) assert.ok(!foilAtGap(d) && added.has(d.order.join('')), `${name} ${d.order.join('')}`)
+    for (const d of winners(name)) {
+      const extra = added.get(d.order.join('')) ?? 0
+      assert.ok(!foilAtGap(d) && extra > 4 && extra < 21, `${name} ${d.order.join('')}`)
+      // The page says that this heat puts every winner over the limit.
+      assert.ok(measure(d).heat + extra > JOBS[name].job.task.heat!, `${name} ${d.order.join('')} stays cool`)
+    }
 })
 
 test('every hint can come up', () => {

@@ -464,6 +464,13 @@
     font-size: 12px;
   }
 
+  .sand-read:not(.is-bad) {
+    stroke: #e6ebf2;
+    stroke-width: 4;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
   .sand-count {
     font-size: 11px;
   }

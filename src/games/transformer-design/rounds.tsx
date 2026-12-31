@@ -21,7 +21,7 @@ function failureOf(fault: Exclude<Fault, 'slim'>, design: Design, task: Task, by
   const m = measure(design)
   const heat = `发热 ${m.heat.toFixed(1)} W，本例最多 ${task.heat} W。`
   const sum = `漏感 ${m.leak.toFixed(1)} µH，加上外面的 ${task.outside}，一共 ${(m.leak + (task.outside ?? 0)).toFixed(1)} µH，本例要 ${TANK_GOAL}。`
-  const off = '谐振点一偏，真机的开关频率就得跟着改，离危险区的余量会变少。'
+  const off = `谐振点一偏，真机的开关频率就得跟着改，${fault === 'leakHigh' ? '停电时要降得更低。碰到最低频率，输出就撑不住了。' : '离危险区的余量会变少。'}`
   const hill = task.hill ?? 0
   switch (fault) {
     case 'thin':
@@ -45,7 +45,7 @@ function failureOf(fault: Exclude<Fault, 'slim'>, design: Design, task: Task, by
     case 'leakLow':
       return {
         title: '漏感不够',
-        hint: `${sum}${m.top < hill ? `山只有 ${m.top} 层高，要 ${hill} 层：让同一边多连着排几层。` : `最高的山够 ${hill} 层了，可旁边的山太矮。让矮的那座也高一点，或者把绝缘加厚。`}${off}`,
+        hint: `${sum}${m.top < hill ? `山只有 ${m.top} 层高，要 ${hill} 层：让同一边多连着排几层。` : `最高的山够 ${hill} 层了，可旁边的山太矮。让矮的那座也高一点。`}${off}`,
       }
     case 'leakHigh':
       return {
@@ -295,14 +295,14 @@ const LEAK_PLAY: Play = {
     right: 2,
     todo: '错开，把山压到 2 层',
     what: '只剩三成左右',
-    why: '漏感就是山里存的磁，跟着高度的平方走。电路一共要 25 µH，外面的线圈有 21，剩下的靠漏感补。',
+    why: '漏感就是山里存的磁，跟着高度的平方走：一半的平方是四分之一，多垫的绝缘再添一点。电路一共要 25 µH，外面的线圈有 21，剩下的靠漏感补。',
     shown: (d) => measure(d).top <= 2,
   },
   controls: orderControl,
   note: (d) => {
     const before = measure({ ...d, order: plain(turnsOf(d)) })
     const m = measure(d)
-    return `你排的山高 ${m.top} 层，漏感 ${m.leak.toFixed(1)} µH，发热 ${m.heat.toFixed(1)} W，比不错开时少了 ${(before.heat - m.heat).toFixed(1)} W。剩下的热，真机要靠风扇或散热片带走。`
+    return `你排的山高 ${m.top} 层，漏感 ${m.leak.toFixed(1)} µH，发热 ${m.heat.toFixed(1)} W（没算缝边），比不错开时少了 ${(before.heat - m.heat).toFixed(1)} W。剩下的热，真机要靠风扇或散热片带走。`
   },
 }
 export const OrderRound = (p: RoundProps) => <Steps {...p} plays={[COOL_PLAY, LEAK_PLAY]} />
