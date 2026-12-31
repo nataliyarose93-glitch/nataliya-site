@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { board, dotWidth, type Arm, type Leg, type Place } from '../../src/games/full-bridge/board.ts'
-import { TANK_ROOM, tankIn } from '../../src/games/full-bridge/tank.ts'
+import { COIL_ROOM, coilIn, TANK_ROOM, tankIn } from '../../src/games/full-bridge/tank.ts'
 
-/** The netlists that `sim/bridge/run.py` and `sim/llc/run.py` simulate and check against their own decks. */
+/** The netlists that the `run.py` of each level simulates and checks against its own deck. */
 const netlistOf = (folder: string): [string, string, string][] =>
   JSON.parse(readFileSync(new URL(`../${folder}/reference.json`, import.meta.url), 'utf8')).netlist
 
@@ -13,10 +13,16 @@ const withTank = () => {
   const tank = tankIn(b.link)
   return { ...b, pins: { ...b.pins, ...tank.pins }, wires: [...b.wires.filter((w) => w !== b.link), ...tank.wires] }
 }
+const withCoil = () => {
+  const b = board(COIL_ROOM, { bodies: true })
+  const coil = coilIn(b.link)
+  return { ...b, pins: { ...b.pins, ...coil.pins }, wires: [...b.wires.filter((w) => w !== b.link), ...coil.wires] }
+}
 const drawings = [
   { name: 'the bridge', netlist: netlistOf('bridge'), b: board(), coil: true },
   { name: 'the bridge with 90 extra', netlist: netlistOf('bridge'), b: board(90), coil: true },
   { name: 'the bridge with a tank', netlist: netlistOf('llc'), b: withTank(), coil: false },
+  { name: 'the bridge with a series coil', netlist: netlistOf('phase-shift'), b: withCoil(), coil: true },
 ]
 
 const on = ([x, y]: Place, [[ax, ay], [bx, by]]: [Place, Place]) =>
@@ -32,7 +38,7 @@ for (const { name, netlist, b, coil } of drawings) {
   const pins = b.pins as Record<string, [Place, Place]>
   const parts = Object.keys(pins)
   /** What the current runs through between the left leg and the right one. */
-  const tank = coil ? {} : { tankCoil: true, tankCapacitor: true }
+  const tank = Object.fromEntries(['tankCoil', 'tankCapacitor', 'seriesCoil'].filter((part) => part in pins).map((part) => [part, true]))
   const reversed = (found: Record<string, boolean>) => Object.fromEntries(Object.entries(found).map(([part, way]) => [part, !way]))
 
   /** The net at every wire, found by joining wires where an end touches another one. */

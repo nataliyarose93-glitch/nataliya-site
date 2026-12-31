@@ -20,3 +20,15 @@ export function tankIn([from, to]: [Place, Place]) {
   ]
   return { pins, wires }
 }
+
+/** Extra length for a single coil in series with the transformer. */
+export const COIL_ROOM = 48
+
+/** One coil in place of `link`, for a phase-shifted bridge. Current from the left leg enters at the first pin. */
+export function coilIn([from, to]: [Place, Place]) {
+  const y = from[1]
+  const start = (from[0] + to[0]) / 2 - 18
+  const pins: Record<'seriesCoil', [Place, Place]> = { seriesCoil: [[start, y], [start + 36, y]] }
+  const wires: Place[][] = [[from, pins.seriesCoil[0]], [pins.seriesCoil[1], to]]
+  return { pins, wires }
+}

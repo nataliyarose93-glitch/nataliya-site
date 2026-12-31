@@ -1,0 +1,304 @@
+.ps-stage {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.ps-stage .s-scope {
+  height: 438px;
+}
+
+.g:has(.ps-bench) .g-card p {
+  margin-inline: auto;
+}
+
+.ps-left {
+  display: grid;
+  grid-template-rows: 278px 148px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ps-bench {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 0.45rem 0.7rem 0.35rem;
+}
+
+.ps-bench .fb {
+  flex: 1;
+  min-height: 0;
+}
+
+.ps-bench .fb-text {
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.ps-state {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.ps-state.is-a {
+  color: var(--g-on);
+}
+
+.ps-state.is-b {
+  color: var(--g-off);
+}
+
+.ps-state.is-idle {
+  color: var(--fb-idle);
+}
+
+.ps-state.is-spark span {
+  padding: 0 0.5em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.ps-colours {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--g-ink-2);
+}
+
+/* —— Under the drawing —— */
+.ps-under,
+.ps-needs {
+  position: relative;
+  overflow: hidden;
+}
+
+.ps-under > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.ps-under .s-title,
+.ps-needs .s-title {
+  top: 3px;
+}
+
+.ps-needs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.6rem 0.9rem 0.3rem;
+}
+
+.ps-needs.is-old .g-meter {
+  opacity: 0.5;
+}
+
+.ps-ground {
+  fill: color-mix(in srgb, var(--g-fill) 22%, var(--g-tint));
+}
+
+.ps-curve {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.ps-glow {
+  fill: #ff9f2e;
+  fill-opacity: 0.45;
+  stroke: #ea7a0c;
+  stroke-width: 2.5;
+}
+
+.ps-curve.is-other {
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.ps-floor {
+  stroke: var(--g-ink-2);
+  stroke-width: 1.5;
+}
+
+.ps-fence {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2.5;
+}
+
+.ps-mark circle {
+  fill: var(--g-surface);
+  stroke: var(--g-ink);
+  stroke-width: 4;
+}
+
+.ps-mark text {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--g-ink);
+  stroke: var(--g-surface);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.ps-under .s-text {
+  stroke: var(--g-surface);
+}
+
+.ps-mark.is-good circle {
+  stroke: var(--g-ok-fill);
+}
+
+.ps-mark.is-bad circle {
+  stroke: #d97706;
+}
+
+/* —— Waveforms —— */
+.ps-turn {
+  fill: var(--g-warn-fill);
+  opacity: 0.3;
+}
+
+.ps-rest {
+  fill: var(--g-surface);
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.ps-star {
+  fill: #ffc62e;
+  stroke: #d97706;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+/* —— Night or outage —— */
+.ps-switch {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.ps-switch button {
+  min-height: 40px;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--g-border-2);
+  border-radius: 999px;
+  background: var(--g-surface);
+  color: var(--g-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ps-switch button[aria-pressed='true'] {
+  border-color: var(--g-fill);
+  background: color-mix(in srgb, var(--g-fill) 22%, var(--g-surface));
+}
+
+/* In a gap nobody pushes, so it has no colour of its own. */
+.ps-stage .s-column {
+  fill: var(--fb-idle);
+  opacity: 0.2;
+}
+
+.ps-stage .s-column.is-lit {
+  fill: var(--g-off);
+  opacity: 0.12;
+}
+
+.ps-stage .s-column.is-lit.is-on {
+  fill: var(--g-on-fill);
+}
+
+.ps-stage .s-column.is-lit.is-guide {
+  fill: var(--fb-idle);
+  opacity: 0.3;
+}
+
+.ps-stage .s-column.is-lit.is-heat {
+  fill: var(--g-hot);
+  opacity: 0.35;
+}
+
+.ps-stage .s-head.is-guide {
+  --c: var(--fb-idle);
+}
+
+.ps-stage .s-head.is-heat {
+  --c: #c2410c;
+}
+
+:root[data-theme='dark'] .ps-stage .s-head.is-heat {
+  --c: #ff9d5c;
+}
+
+.ps-dock {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ps-dock > .g-btn {
+  justify-self: center;
+}
+
+.ps-fact {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .ps-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ps-left {
+    grid-template-rows: auto 138px;
+    gap: 0.5rem;
+  }
+
+  .ps-bench {
+    position: relative;
+    padding: 1.9rem 0.4rem 0.2rem;
+  }
+
+  .ps-bench .fb {
+    flex: none;
+  }
+
+  .ps-state {
+    position: absolute;
+    top: 0;
+    right: 0.6rem;
+    left: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .ps-bench .fb-text,
+  .ps-bench .fb-hv text {
+    font-size: 16.5px;
+  }
+
+  .ps-stage .s-scope {
+    height: 262px;
+  }
+
+  .ps-dock > .g-btn {
+    justify-self: stretch;
+  }
+
+  .ps-fact {
+    font-size: 0.9rem;
+  }
+}
+
+.ps-stage .s-trace.is-heat .s-line {
+  stroke-width: 3.5;
+}

@@ -307,18 +307,18 @@ export const COURSE: CoursePart[] = [
         hazard: 'theory',
         block: 'bridge',
         game: {
-          mission: '频率不变，只靠错开两个桥臂来稳住输出',
+          mission: '让左右两边错开换手，深夜和停电都稳得住',
           teaches: ['phaseShift'],
           rounds: [
-            { param: 'phaseShift', task: '错开多少，决定输出多高' },
+            { param: 'phaseShift', task: '右边晚一点换手，让灯亮起来' },
             {
               param: 'deadTime',
-              task: '负载变轻，再调死区，留住软开关',
-              effect: '轻载时，管子两端的电压要多等一会儿才降到零',
+              task: '深夜用电少，等电压到 0 再接通',
+              effect: '太短，管子两端的电压还没降到 0；太长，又会弹回来',
             },
           ],
-          win: '输出稳定，两个桥臂都保持软开关',
-          fail: '负载太轻，滞后桥臂的能量不够，先丢掉软开关',
+          win: '输出守在 48 V，左右两边都等电压降到 0 才接通',
+          fail: '用电一少，左边先降不到 0，每次接通都发热',
         },
         outline: {
           found: '每个桥臂的占空比不变，靠两个桥臂错开的时间来调输出',
