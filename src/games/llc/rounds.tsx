@@ -9,7 +9,7 @@ import { cycleOf, shorts, switching, type Setting } from './cycle'
 import { Hill } from './Hill'
 import { Scene } from './Scene'
 import {
-  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, NEW_JOBS, outcomeOf, slipOf, tooLow, voltsAt,
+  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, lineAbove, NEW_JOBS, outcomeOf, slipOf, tooLow, voltsAt,
   type Job, type Outcome, type Slip, type Trouble,
 } from './tasks'
 
@@ -102,7 +102,7 @@ const slips: Record<Slip, (s: Setting) => Failure> = {
     hint: `还有 ${cycleOf(s).left.toFixed(0)} V 就接通，每次接通都白白发热。山顶就在旁边，母线再低一点、用电再多一点，就会翻过去，真机上管子可能当场炸裂。频率要高过 ${kilo(edgeOf(s))} kHz，还要留余量。`,
   } : ({
     title: '翻过山顶，管子炸了',
-    hint: `还有 ${cycleOf(s).left.toFixed(0)} V 就接通，上下两只管子像短路一样，冲出大电流。真机上可能当场炸裂，碎片会伤人。频率要高过 ${kilo(edgeOf(s))} kHz，还要留余量。`,
+    hint: `还有 ${cycleOf(s).left.toFixed(0)} V 就接通，上下两只管子像短路一样，冲出大电流。真机上可能当场炸裂，碎片会伤人。频率要高过 ${lineAbove(s.f, edgeOf(s))} kHz，还要留余量。`,
   }),
   low: (s) => ({
     title: '输出太低，基站断电',
