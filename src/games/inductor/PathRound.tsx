@@ -6,7 +6,7 @@ import { useKept, useSim } from '../kit/hooks'
 import { Scope, type Lane } from '../kit/Scope'
 import { SLOTS } from './board'
 import { Circuit } from './Circuit'
-import { coilAmps, resultOf, SUPPLY, switchVolts, type Place, type Result, type Valve } from './physics'
+import { coilAmps, FULL_AMPS, resultOf, SUPPLY, switchVolts, type Place, type Result, type Valve } from './physics'
 
 const HENRIES = 220e-6
 /** Seconds of play: still open, then closed, then open again. */
@@ -14,6 +14,8 @@ const LEAD = 0.5
 const OPENS = LEAD + 1.4
 const END = OPENS + 1.7
 const FUSE = LEAD + 0.6
+/** With the valve across the battery, the short does not wait for the switch. */
+const EARLY_FUSE = 0.4
 /** Real seconds per second of play. */
 const SLOW = 140e-6
 
@@ -25,8 +27,8 @@ const PLACES: { place: Place; name: string }[] = [
 
 const WHY: Record<Exclude<Result, 'round'>, Failure> = {
   spark: { title: '啪！开关又打坏了', hint: '断开以后，线圈里的电流还是没路走。这条路要能让它从灯出来，再转回线圈。真机上，这几百伏会打穿管子，也会电到人。' },
-  short: { title: '短路，保险丝断了', hint: '一接通，电就从单向阀直接抄了近路。再点它一下，掉个头。真机要是没接保险丝，电线会烧起来。' },
-  stuck: { title: '关不掉了', hint: '电从单向阀绕过了开关，断开也没用。换个位置。真机上，想停的时候停不下来，很危险。' },
+  short: { title: '短路，保险丝断了', hint: '电从单向阀直接抄了近路，没经过线圈和灯。再点它一下，掉个头。真机要是没接保险丝，电线会烧起来。' },
+  stuck: { title: '关不掉了', hint: '电从单向阀绕过了开关：没接通它就在走，断开了也不停。换个位置。真机上，想停的时候停不下来，很危险。' },
 }
 
 type Idea = 'stop' | 'slow' | 'force'
@@ -38,11 +40,13 @@ const IDEAS: { id: Idea; text: string }[] = [
 
 /** Coil current at `t` seconds of play. */
 function ampsIn(t: number, result: Result) {
+  // The valve feeds the lamp all along, so the coil has long settled.
+  if (result === 'stuck') return FULL_AMPS
   if (t <= LEAD || result === 'short') return 0
   const top = coilAmps(0, HENRIES, true, (Math.min(t, OPENS) - LEAD) * SLOW)
   if (t <= OPENS) return top
   if (result === 'spark') return 0
-  return coilAmps(top, HENRIES, result === 'stuck', (t - OPENS) * SLOW)
+  return coilAmps(top, HENRIES, false, (t - OPENS) * SLOW)
 }
 
 /** Round 1: what happens when the coil's current is cut off, and where it can go instead. */
@@ -58,10 +62,12 @@ function Path({ step, nextStep, win, fail, live, kept }: RoundProps) {
   const [seen, setSeen] = useState(false)
   const result = resultOf(valve)
   const shorted = result === 'short'
+  const early = shorted && valve?.place === 'supply'
+  const fuse = early ? EARLY_FUSE : FUSE
 
   const s = useSim(live && going, () => ({ t: 0 }), (s, dt) => {
     // The first try stops right after the bang, so that there is time to look at it.
-    const end = shorted ? FUSE + 0.8 : step === 0 ? OPENS + 0.9 : END
+    const end = shorted ? fuse + 0.8 : step === 0 ? OPENS + 0.9 : END
     s.t = Math.min(end, s.t + dt)
     if (s.t < end) return
     if (step === 1) return result === 'round' ? win() : fail(WHY[result as Exclude<Result, 'round'>])
@@ -70,18 +76,20 @@ function Path({ step, nextStep, win, fail, live, kept }: RoundProps) {
   })
 
   const { t } = s
-  const blown = shorted && t > FUSE
+  const blown = shorted && t > fuse
   const closed = t > LEAD && t < OPENS && !blown
   const opened = t >= OPENS && !shorted
   const bang = opened && result === 'spark'
-  const amps = ampsIn(t, result)
-  const loop = blown || t <= LEAD || bang || (opened && amps < 0.02)
+  const amps = t > 0 ? ampsIn(t, result) : 0
+  const flows = early || result === 'stuck'
+  const loop = blown || t <= (flows ? 0 : LEAD) || bang || (opened && amps < 0.02)
     ? undefined
     : shorted ? (valve?.place === 'supply' ? 'shortSupply' : 'shortCoil') : closed ? 'closed' : result === 'round' ? 'round' : 'stuck'
-  const state = t <= LEAD ? '开关断着，没有电流'
-    : blown ? '保险丝断了'
+  const state = blown ? (early ? '开关还没接通，保险丝就断了' : '保险丝断了')
+    : t === 0 && step === 1 ? '还没通电'
+    : t <= LEAD ? (early ? '开关还断着，已经短路了' : flows ? '开关还断着，电已经在走' : '开关断着，没有电流')
     : shorted ? '短路：电不走线圈和灯了'
-    : closed ? '接通：电池送电，电流往上爬'
+    : closed ? (flows ? '接通：电流早就爬上去了' : '接通：电池送电，电流往上爬')
     : bang ? '断开：没有路，电压冲到几百伏'
     : result === 'stuck' ? '断开了，电还在走'
     : amps < 0.02 ? '断开：电流转完了' : '断开：电流绕着圈，慢慢降'
@@ -130,8 +138,8 @@ function Path({ step, nextStep, win, fail, live, kept }: RoundProps) {
         </Bench>
         <Scope
           span={END}
-          lanes={waves(t, result, blown)}
-          columns={t > LEAD ? [{ from: LEAD, to: Math.min(t, shorted ? FUSE : OPENS) }] : []}
+          lanes={waves(t, result, blown ? fuse : END, early)}
+          columns={t > LEAD && !early ? [{ from: LEAD, to: Math.min(t, shorted ? fuse : OPENS) }] : []}
           at={t > 0 ? t : undefined}
           flag={{ text: closed ? '通' : '断', tone: closed ? 'on' : 'off' }}
           dot={shorted ? undefined : { lane: 'current', value: amps }}
@@ -164,13 +172,15 @@ function Path({ step, nextStep, win, fail, live, kept }: RoundProps) {
 }
 
 /** What the player has seen so far, up to `t`. */
-function waves(t: number, result: Result, blown: boolean): Lane[] {
-  const until = Math.min(t, blown ? FUSE : END)
+function waves(t: number, result: Result, end: number, early: boolean): Lane[] {
+  const until = Math.min(t, end)
   const curve = (from: number, to: number, y: (t: number) => number): [number, number][] =>
     to <= from ? [] : Array.from({ length: 25 }, (_, i) => from + ((to - from) * i) / 24).map((t) => [t, y(t)])
   const shut = Math.min(until, OPENS)
   const amps = (t: number) => ampsIn(t, result)
   const spark = result === 'spark' && t > OPENS
+  /** Across the open switch, before it closes for the first time. */
+  const before = early ? 0 : switchVolts(false, 0, result)
   // Just past the moment itself, so that the value belongs to the open switch.
   const after = (t: number) => Math.min(60, switchVolts(false, amps(Math.max(t, OPENS + 1e-6)), result))
   return [
@@ -184,15 +194,15 @@ function waves(t: number, result: Result, blown: boolean): Lane[] {
     {
       id: 'current', no: 2, title: '线圈里的电流', share: 1.8, y: [-0.1, 3.3],
       traces: [
-        { tone: 'off', lines: [[[0, 0], [Math.min(until, LEAD), 0]], ...(until > OPENS ? [spark ? [[OPENS, amps(OPENS)], [OPENS, 0], [until, 0]] as [number, number][] : curve(OPENS, until, amps)] : [])] },
+        { tone: 'off', lines: [[[0, amps(0)], [Math.min(until, LEAD), amps(0)]], ...(until > OPENS ? [spark ? [[OPENS, amps(OPENS)], [OPENS, 0], [until, 0]] as [number, number][] : curve(OPENS, until, amps)] : [])] },
         { tone: 'on', lines: until > LEAD ? [curve(LEAD, shut, amps)] : [] },
       ],
     },
     {
       id: 'volts', no: 1, title: '开关两端的电压', share: 1.3, y: [-1, 34],
       traces: [
-        { tone: 'off', lines: [[[0, SUPPLY], [Math.min(until, LEAD), SUPPLY]], ...(until > OPENS && !spark ? [curve(OPENS, until, after)] : [])] },
-        { tone: 'on', lines: until > LEAD ? [[[LEAD, SUPPLY], [LEAD, 0], [shut, 0]]] : [] },
+        { tone: 'off', lines: [[[0, before], [Math.min(until, LEAD), before]], ...(until > OPENS && !spark ? [curve(OPENS, until, after)] : [])] },
+        { tone: 'on', lines: until > LEAD ? [[[LEAD, before], [LEAD, 0], [shut, 0]]] : [] },
       ],
       draw: (px, py) => (
         <>
@@ -202,7 +212,7 @@ function waves(t: number, result: Result, blown: boolean): Lane[] {
               <path className="coil-after" d={`M${px(OPENS) + 7} ${py(SUPPLY)}H${Math.max(px(OPENS) + 7, px(until))}`} />
               <text className="s-text is-danger" x={px(OPENS) + 14} y={py(24)}>几百伏，画不下了</text>
             </>
-          ) : <text className="s-text" x={px(0) + 2} y={py(SUPPLY) - 6}>12 V</text>}
+          ) : before < SUPPLY ? null : <text className="s-text" x={px(0) + 2} y={py(SUPPLY) - 6}>12 V</text>}
         </>
       ),
     },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  ampsAt, BAND, coilAmps, COILS, FIRST, FULL_AMPS, KNOWN, NEW_BEATS, OHMS, resultOf, settled, stretches, SUPPLY, switchVolts, troubleOf,
+  ampsAt, BAND, coilAmps, COILS, FIRST, FULL_AMPS, KNOWN, NEW_BEATS, OHMS, resultOf, settled, stretches, SUPPLY, switchVolts, troubleOf, VALVE,
   type Beat, type Place, type Result, type Valve,
 } from '../../src/games/inductor/physics.ts'
 
@@ -88,14 +88,16 @@ test('a settled current in the band never leaves it', () => {
   }
 })
 
-test('the worked example on the page: the formula, the highest current, and with 20 % less inductance', () => {
+test('the worked example on the page: the formula, the highest current, and with 20 % less or more inductance', () => {
   const { henries, beat } = KNOWN
   const { low, high } = settled(henries, beat)
   const mean = (low + high) / 2
   assert.equal(mean.toFixed(2), '1.44')
   assert.equal((mean * OHMS).toFixed(1), '5.8')
+  assert.ok(Math.abs(mean * OHMS - (SUPPLY * beat.on - VALVE * beat.off) / (beat.on + beat.off)) < 0.01)
   assert.equal((((SUPPLY - mean * OHMS) * beat.on) / henries).toFixed(1), '0.6')
   assert.equal((high - low).toFixed(1), '0.6')
   assert.equal(high.toFixed(1), '1.7')
   assert.equal(settled(0.8 * henries, beat).high.toFixed(1), '1.8')
+  assert.equal(troubleOf(1.2 * henries, beat), undefined)
 })
