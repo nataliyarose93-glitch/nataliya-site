@@ -57,7 +57,8 @@ export function Scene({ period, live, limits, ghost, powered = true, trial, hidd
   const words = WORDS[now.now]
   const broken = now.now === 'bang' || now.now === 'burnt'
   const at = momentAt(period, Math.min(head.at, SPAN))
-  const coilAmps = (period.amps[0] + period.amps[1]) / 2
+  // The waveform rings a little once the diode blocks and once the switch is open. None of that is drawn.
+  const blocks = now.now === 'on' || (now.now === 'closing' && at.volts < 0.8 * setting.bus)
   const over = { volts: !!limits && peak > SHARE * rated, heat: !!limits && hot }
   const shown = powered || !ghost ? period : ghost.period
 
@@ -86,8 +87,8 @@ export function Scene({ period, live, limits, ghost, powered = true, trial, hidd
       <Panel state={powered ? words.state : '开关没动，母线已带电'} tone={powered ? words.art : 'none'} playhead={powered ? head : undefined}>
         <Circuit
           phase={!powered || now.now === 'bang' || now.now === 'burnt' ? undefined : now.now}
-          coilAmps={coilAmps}
-          amps={at.amps}
+          coilAmps={at.coil}
+          amps={blocks ? at.coil : now.now === 'off' ? 0 : at.amps}
           volts={at.volts}
           loadAmps={setting.watts / setting.bus}
           from={setting.from}

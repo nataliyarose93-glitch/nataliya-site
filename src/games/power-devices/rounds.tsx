@@ -84,7 +84,7 @@ export function Watch({ win, live }: RoundProps) {
 type Free = 'ohm' | 'rating' | 'both'
 const watts = (w: number) => `${w.toFixed(1)} W`
 const burns = (h: number) => `管子发热 ${watts(h)}，本例的散热器最多带走 ${MOST_HEAT} W。`
-const HARM = '真的管子这样会烧坏、炸裂，甚至起火。'
+const HARM = '真的管子长期超过上限，会提早坏掉；超得多，就会烧坏、炸裂，甚至起火。'
 
 /** No chip size of this kind stays cool enough at this frequency. */
 const hopeless = ({ setting }: Period) => {
@@ -101,10 +101,11 @@ const reasons: Record<Trouble, (p: Period, free: Free) => Failure> = {
     title: '耐压的余量用光了',
     hint: `断开时要扛 ${peak.toFixed(0)} V：母线 ${setting.bus} V，再加尖峰。${DEVICES[setting.kind].rated} V 的管子，本例只用到 ${(SHARE * DEVICES[setting.kind].rated).toFixed(0)} V。再来一个更高的尖峰，就会击穿、炸裂伤人。换耐压更高的。`,
   }),
-  conducting: ({ heat }, free) => ({
+  conducting: (p, free) => ({
     title: '太热，管子烧坏了',
-    hint: `${burns(heat.total)}大头是通着的时候，占 ${watts(heat.on)}。${HARM}${
-      free === 'rating' ? '一样大的芯片，耐压越高，电阻越大。够用就好，换低一档。' : '选电阻小一点的。'
+    hint: `${burns(p.heat.total)}大头是通着的时候，占 ${watts(p.heat.on)}。${HARM}${
+      free === 'rating' ? '一样大的芯片，耐压越高，电阻越大。够用就好，换低一档。'
+      : free === 'both' && hopeless(p) ? '换手也太频繁，这种材料选多大都太热。换电荷少的材料。' : '选电阻小一点的。'
     }`,
   }),
   switching: (p, free) => ({
