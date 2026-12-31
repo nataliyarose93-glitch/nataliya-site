@@ -81,5 +81,8 @@ export const loadAmps = (s: Condition, volts: number) => (volts / FULL_LOAD_OHMS
 /** What the rectifier gives, before the capacitor evens it out. */
 export const rectified = ({ ir, im }: { ir: number; im: number }) => Math.abs(ir - im) * TURNS
 
+/** The upper diode conducts again when the lower switch closes, which connects bus to bus. With less voltage left it is only heat. */
+export const shorts = ({ left }: Cycle, vbus: number) => left > 0.98 * vbus
+
 /** `hot`: the current pulls the right way but runs out. `hard`: it has turned round, and pulls the wrong way. */
 export const switching = ({ left, amps }: Cycle): 'soft' | 'hot' | 'hard' => (left <= SOFT_VOLTS ? 'soft' : amps > 0 ? 'hot' : 'hard')

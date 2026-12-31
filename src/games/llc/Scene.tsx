@@ -6,7 +6,7 @@ import { useReducedMotion } from '../kit/hooks'
 import { Pause } from '../kit/Pause'
 import { Scope, type Lane, type Tone } from '../kit/Scope'
 import { usePlayhead } from '../kit/usePlayhead'
-import { cycleOf, loadAmps, rectified, switching, type Cycle, type Setting } from './cycle'
+import { cycleOf, loadAmps, rectified, shorts, switching, type Cycle, type Setting } from './cycle'
 import { SOFT_VOLTS, TURNS } from './physics'
 import { HIGH, LOW } from './tasks'
 import { BANG, isGap, PARTS, partAt, SECONDS, timeAt, type Phase } from './timeline'
@@ -49,6 +49,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
   /** Volts across the switch that is about to close. */
   const waiting = phase === 'gapA' ? now.low : vbus - now.low
   const bang = !idle && kind !== 'soft' && !isGap(phase) && u - part.from < BANG && !half
+  const short = bang && shorts(cycle, vbus)
   const state = idle
     ? '管子没动，母线已带电'
     : bang ? `还有 ${cycle.left.toFixed(0)} V 就接通了！`
@@ -90,10 +91,10 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
           <FullBridge
             switches={{ s1: a, s4: a, s2: b, s3: b }}
             push={idle || isGap(phase) ? 'idle' : (phase as 'a' | 'b')}
-            primary={bang ? undefined : primary}
+            primary={short ? undefined : primary}
             secondary={idle || sent < TURNS * NONE ? [] : [now.ir > now.im ? 'upper' : 'lower']}
             amps={idle ? { primary: 0, load: 0, spare: 0 } : { primary: now.ir, load: amps, spare: sent < TURNS * NONE ? -amps : sent - amps }}
-            short={bang ? ['left', 'right'] : []}
+            short={short ? ['left', 'right'] : []}
             charge={u * SECONDS * 2}
             bus={idle?.bus ?? vbus}
             turns={TURNS}
@@ -105,7 +106,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
             outputCoil={false}
             label={`带谐振的全桥，母线 ${idle?.bus ?? vbus} 伏。${state}`}
           >
-            <Tank bodies outputCoil={false} live={!idle && !bang && Math.abs(now.ir) >= NONE} />
+            <Tank bodies outputCoil={false} live={!idle && !short && Math.abs(now.ir) >= NONE} />
             <No x={248} y={77} n={1} />
             <No x={64} y={184} n={2} />
           </FullBridge>
@@ -118,7 +119,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
         lanes={lanes.map((l) => ({ ...l, note: notes[l.id] }))}
         columns={columns}
         playhead={idle ? undefined : head}
-        flag={{ text: bang ? '短路' : FLAGS[phase], tone: bang ? 'heat' : TONES[phase] }}
+        flag={{ text: short ? '短路' : bang ? '发热' : FLAGS[phase], tone: bang ? 'heat' : TONES[phase] }}
         dot={idle ? undefined : isGap(phase) ? { lane: 'volts', value: now.low } : { lane: 'current', value: now.ir }}
         lit={part}
         summary={idle ? `${idle.name}的波形` : state}
@@ -193,7 +194,7 @@ function waves(cycle: Cycle, vbus: number, until: number): { lanes: Lane[]; colu
       draw: (px, py) => (
         <>
           <text className="s-text" x={px(0) + 4} y={py(vbus) + 16}>{vbus} V</text>
-          {jumps.map((u) => (
+          {(shorts(cycle, vbus) ? jumps : []).map((u) => (
             <path
               key={u}
               className="llc-bang"

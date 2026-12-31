@@ -5,7 +5,7 @@ import { Guess, Verdicts, type Verdict } from '../kit/Guess'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { useTrial } from '../kit/useTrial'
-import { cycleOf, switching, type Setting } from './cycle'
+import { cycleOf, shorts, switching, type Setting } from './cycle'
 import { Hill } from './Hill'
 import { Scene } from './Scene'
 import {
@@ -80,7 +80,7 @@ export function Watch({ win, live }: RoundProps) {
                   <Verdicts
                     items={[
                       { no: 2, right: fate === 'gone', what: '一下降到 0', why: '线圈里的电流停不下来，把它拉下去了。' },
-                      { no: 3, right: rest === 'all', what: `还有 ${FALLEN.vbus} V`, why: '电流提前倒流，拉反了。真机的管子会炸裂伤人。' },
+                      { no: 3, right: rest === 'all', what: `还有 ${FALLEN.vbus} V`, why: '电流提前倒流，拉反了。真机的管子可能炸裂伤人。' },
                     ]}
                   />
                   <button type="button" className="g-btn" onClick={() => win()}>看懂了</button>
@@ -97,7 +97,10 @@ export function Watch({ win, live }: RoundProps) {
 /* —— Round 2: the player does the work of the control chip —— */
 
 const slips: Record<Slip, (s: Setting) => Failure> = {
-  hard: (s) => ({
+  hard: (s) => !shorts(cycleOf(s), s.vbus) ? {
+    title: '太靠近山顶，电压没拉到 0',
+    hint: `还有 ${cycleOf(s).left.toFixed(0)} V 就接通，每次接通都白白发热。山顶就在旁边，母线再低一点、用电再多一点，就会翻过去，真机上管子可能当场炸裂。频率要高过 ${kilo(edgeOf(s))} kHz，还要留余量。`,
+  } : ({
     title: '翻过山顶，管子炸了',
     hint: `还有 ${cycleOf(s).left.toFixed(0)} V 就接通，上下两只管子像短路一样，冲出大电流。真机上可能当场炸裂，碎片会伤人。频率要高过 ${kilo(edgeOf(s))} kHz，还要留余量。`,
   }),
@@ -165,7 +168,10 @@ function SteadyStep({ step, nextStep, win, fail, live, kept }: RoundProps) {
 /* —— Round 3: a chip finds the frequency, the player picks the capacitor —— */
 
 const troubles: Record<Trouble, (o: Outcome, job: Job) => Failure> = {
-  over: ({ outage: s, edge }) => ({
+  over: ({ outage: s, edge }) => !shorts(cycleOf(s), s.vbus) ? {
+    title: '太靠近山顶，电压没拉到 0',
+    hint: `这颗电容把山搬到了右边，低于 ${kilo(edge)} kHz 就危险，芯片却降到了 ${kilo(s.f)} kHz。还有 ${cycleOf(s).left.toFixed(0)} V 就接通，每次都白白发热。再往左一点就翻过山顶，真机上管子可能当场炸裂伤人。换大一点的电容。`,
+  } : ({
     title: '翻过山顶，管子炸了',
     hint: `这颗电容把山搬到了右边，低于 ${kilo(edge)} kHz 就危险，芯片却降到了 ${kilo(s.f)} kHz。真机上，上下两只管子像短路一样，可能当场炸裂伤人。换大一点的电容。`,
   }),
@@ -175,7 +181,7 @@ const troubles: Record<Trouble, (o: Outcome, job: Job) => Failure> = {
   }),
   near: ({ outage: s, edge }) => ({
     title: '离危险区太近',
-    hint: `芯片停在 ${kilo(s.f)} kHz，只高出${above(s.f, edge)}，本例要留 ${ROOM}%。真机的电容有误差，热了还会变，一翻过去管子就可能炸裂。换大一点的电容，山会往左挪。`,
+    hint: `芯片停在 ${kilo(s.f)} kHz，只高出${above(s.f, edge)}，本例要留 ${ROOM}%。真机的母线可能更低，用电可能更多，电容也有误差，一翻过去管子就可能炸裂。换大一点的电容，山会往左挪。`,
   }),
   high: ({ night: s }, job) => ({
     title: '深夜输出太高',
@@ -223,7 +229,7 @@ function SwapStep({ step, nextStep, win, fail, live, misses, kept }: RoundProps)
   })
   const dock = useHandOn(side ? 1 : 0)
   const going = trial.running || quiet.running
-  const running = going || hinted
+  const running = going || hinted || !live
   const setting = leg === 'night' ? night : outage
   const asked = hinted && !side
   const changes = [
