@@ -188,8 +188,8 @@ Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1
 | Quantity | Largest difference |
 |---|---|
 | Peak current, saturated or not | 1.3 % |
-| Copper loss | 0.35 % |
-| Core loss, against the improved Steinmetz equation | 6.3 %, always too high |
+| Copper loss | 0.5 %, and 1.9 % with a core that is nearly full |
+| Core loss, against the improved Steinmetz equation | 7 %, always too high |
 
 What the games leave out:
 
@@ -200,6 +200,31 @@ What the games leave out:
 - The limits of 0.6 A, 6 A and 20 A and the core sizes are made up, and so is the rule that the core stays at or below 85 % of full. The 100 °C is the average winding limit for the lowest insulation class.
 - The wire of `inductor-design` is a bundle of 0.1 mm strands. A solid wire of the same width would run far hotter.
 - `magnetics-basics` leaves out winding resistance and loss, and draws its gap wider than it is.
+
+## inductor-design
+
+The coil of one 1.5 kW half of the PFC, in the circuit that `pfc` draws. `run.py` simulates half a mains cycle with every part of that circuit, 1000 switching cycles each: the bridge, a coil that saturates, the switch, the diode and a 1 mF bus. A control loop keeps the average current in the shape of the mains.
+
+| Quantity | Largest difference against ngspice |
+|---|---|
+| Highest current of the half cycle | 1 % from 18 turns up, 4 % at 12 turns |
+| Lowest and highest current in one switching cycle | 0.1 A and 2.5 % |
+| Flux density | 0.006 T |
+| RMS current of the worked example | 9.2 A in both |
+| Coil, switch and diode in the zoom | 0.7 A |
+| Connections in the drawing | the same as the netlist of `pfc`, tested there |
+
+Past the knee the current is very sensitive: with half the gap, the game says 25 A and ngspice 21 A at nearly the same flux. Both are over the limit of 20 A.
+
+The diode stops the current at zero, so with few turns, or near the zero crossing of the mains, the coil runs empty before the next cycle. `physics.ts` counts that in the peak and in both losses.
+
+What the game leaves out, besides the points under `magnetics`:
+
+- The input filter, the fuse, the control and its current limit, and the other half of the PFC.
+- Inrush. When the mains is switched on, it fills the empty bus capacitor through the coil before the switch works. The page says so.
+- Warming up takes 2.6 seconds instead of many minutes. Before 通电 the first two rounds show the settled state and call it 预演.
+- The zoom runs 250,000 times slower. The half cycle above it is a still picture: a thousand cycles make a band.
+- Temperature of the wire next to the gap, and switching loss.
 
 ## transformer-design
 

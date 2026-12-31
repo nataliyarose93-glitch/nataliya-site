@@ -71,6 +71,13 @@
   --c: var(--g-off);
 }
 
+.pfc-mark {
+  fill: var(--g-yellow);
+  fill-opacity: 0.3;
+  stroke: var(--g-yellow);
+  stroke-width: 2;
+}
+
 .pfc-wire {
   fill: none;
   stroke: var(--pfc-wire);

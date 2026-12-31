@@ -30,6 +30,10 @@ type Props = {
   /** The mains wiring runs hot. */
   hot?: boolean
   bang?: Part
+  /** What the bus feeds. */
+  loadName?: string
+  /** The part that the level is about. */
+  mark?: Part
 }
 
 const No = ({ at: [x, y], n }: { at: Point; n: number }) => (
@@ -43,7 +47,7 @@ const No = ({ at: [x, y], n }: { at: Point; n: number }) => (
  * The mains, a bridge and a boost converter, with the currents of one moment. Geometry and connections come
  * from `board.ts`, which the tests compare with the netlist.
  */
-export function Board({ now, gate, mood, read, hot, bang }: Props) {
+export function Board({ now, gate, mood, read, hot, bang, loadName = '音响', mark }: Props) {
   const [coilX, coilY] = middle('coil')
   const [mainsX, mainsY] = middle('mains')
   const [switchX, switchY] = middle('switch')
@@ -56,8 +60,9 @@ export function Board({ now, gate, mood, read, hot, bang }: Props) {
       className={`pfc-board${now ? ` is-${now.tone}` : ''}`}
       viewBox={`0 0 ${BOARD.width} ${BOARD.height}`}
       role="img"
-      aria-label="电网接在四个单向阀中间，后面是线圈、开关、单向阀、电容和音响"
+      aria-label={`电网接在四个单向阀中间，后面是线圈、开关、单向阀、电容和${loadName}`}
     >
+      {mark ? <Mark at={middle(mark)} /> : null}
       <path className="pfc-wire" d={WIRE} />
       {hot ? <path className="pfc-hot" d={pathsOf('in', 1).map(line).join('')} /> : null}
       {now ? ARMS.filter((arm) => now.amps[arm] !== 0).map((arm) => {
@@ -116,11 +121,14 @@ export function Board({ now, gate, mood, read, hot, bang }: Props) {
       <No at={[capacitorX - 20, 27]} n={3} />
       <text className="pfc-text" x={capacitorX - 8} y="32">母线</text>
       {read.bus ? <text className="pfc-read is-high" x={capacitorX + 23} y="32.5">{read.bus}</text> : null}
-      <text className="pfc-text" x={BOARD.width - 6} y={ground + 4} textAnchor="end">音响 {read.load}</text>
+      <text className="pfc-text" x={BOARD.width - 6} y={ground + 4} textAnchor="end">{loadName} {read.load}</text>
       {bang ? <Bang at={middle(bang)} /> : null}
     </svg>
   )
 }
+
+/** Behind a part and its label. */
+const Mark = ({ at: [x, y] }: { at: Point }) => <rect className="pfc-mark" x={x - 38} y={y - 46} width="76" height="72" rx="10" />
 
 const Bang = ({ at: [x, y] }: { at: Point }) => (
   <path

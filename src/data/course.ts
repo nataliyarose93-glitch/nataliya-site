@@ -482,15 +482,15 @@ export const COURSE: CoursePart[] = [
           mission: '绕一只 PFC 电感，装得下，不过热，也不饱和',
           teaches: ['wire'],
           rounds: [
-            { param: 'wire', task: '选一种线，装得进窗口，又不过热' },
+            { param: 'wire', task: '先猜加粗线会怎样，再选一种线，装得进窗口，又不过热' },
             {
               param: 'turns',
-              task: '匝数也归你选',
+              task: '先猜匝数减半会怎样，再把匝数和线径一起定下来',
               effect: '匝数少，电流起伏大；匝数多，线又长又细，更热',
             },
             {
               param: 'airGap',
-              task: '换一只矮磁芯，三样一起配',
+              task: '条件变了，看不到结果，三样一起想好再通电',
               effect: '气隙宽了更难饱和，电感量也更小',
             },
           ],
