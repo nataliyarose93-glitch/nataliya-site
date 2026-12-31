@@ -5,6 +5,7 @@ import { TANK_ROOM } from '../full-bridge/tank'
 import { useReducedMotion } from '../kit/hooks'
 import { Pause } from '../kit/Pause'
 import { Scope, type Lane, type Tone } from '../kit/Scope'
+import '../kit/snug.css'
 import { usePlayhead } from '../kit/usePlayhead'
 import { cycleOf, loadAmps, rectified, shorts, switching, type Cycle, type Setting } from './cycle'
 import { SOFT_VOLTS, TURNS } from './physics'
@@ -86,7 +87,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle, limit }: P
   const good = cycle.volts >= LOW && cycle.volts <= HIGH && kind === 'soft'
 
   return (
-    <div className="g-stage fb-scene llc-stage">
+    <div className="g-stage fb-scene llc-stage is-snug">
       <div className="llc-left">
         <div className="g-panel llc-bench">
           <p className={`llc-state is-${idle ? 'none' : bang ? 'bang' : isGap(phase) ? 'gap' : phase}`}>
