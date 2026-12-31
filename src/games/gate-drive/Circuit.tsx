@@ -71,7 +71,7 @@ export function Circuit({ now, wake, bus, ohms, below, shoves, short, bang, char
       <path className="fb-wire" d={WIRE} />
       {now && !bang ? (
         <>
-          {flow(flowOf.load, LOAD, tone(carrier))}
+          {flow(flowOf.load, LOAD, TONE[carrier])}
           {flow(flowOf.upper(!closed('upper')), upper, tone('upper'))}
           {flow(flowOf.lower(false), lower, tone('lower'), lengthOf(flowOf.load) % GAP)}
           {(['upper', 'lower'] as const).map((arm) => {
