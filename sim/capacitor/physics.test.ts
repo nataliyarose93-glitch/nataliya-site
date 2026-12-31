@@ -60,3 +60,13 @@ test('each new task follows from the last: scale the capacitor with the load or 
     assert.equal(troubleOf(((KNOWN.farads * site.off) / KNOWN.off) * (site.amps / KNOWN.amps), site), undefined)
   }
 })
+
+test('the worked example on the page: the formula, what is left, and with 20 % less capacitance', () => {
+  for (const [farads, drop, left] of [[2200e-6, 1.4, 4.2], [0.8 * 2200e-6, 1.7, 3.9]]) {
+    const { low, high } = settled(farads, FIRST)
+    assert.equal(high.toFixed(1), '5.6')
+    assert.equal(((FIRST.amps * FIRST.off) / farads).toFixed(1), drop.toFixed(1))
+    assert.equal((high - low).toFixed(1), drop.toFixed(1))
+    assert.equal(low.toFixed(1), left.toFixed(1))
+  }
+})
