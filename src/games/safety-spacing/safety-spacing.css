@@ -272,6 +272,12 @@
 }
 
 @media (max-width: 720px) {
+  /* Above the board, where the card of a lost try doesn't cover it. */
+  .ss-stage ~ .ss-note {
+    order: -1;
+    margin-top: 0;
+  }
+
   .ss-stage {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;

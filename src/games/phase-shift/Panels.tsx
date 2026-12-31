@@ -106,7 +106,7 @@ export function Needs({ plenty, degrees, short, name }: { plenty: number; degree
       />
       <Meter
         label="停电移相角" value={degrees - 90} max={90} goal={[0, LIMIT - 90]}
-        text={short ? '到头也不够' : `${degrees.toFixed(0)}°`} goalText={`本例最多 ${LIMIT}°`}
+        text={short ? '到头了' : `${degrees.toFixed(0)}°`} goalText={`本例最多 ${LIMIT}°`}
       />
     </div>
   )

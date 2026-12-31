@@ -95,7 +95,7 @@ export function Hill({ stops, view, chip, secret, idle }: Props) {
           ))}
           <text className="s-text" x={px(NATURAL)} y={height - 4} textAnchor="middle">谐振 {(NATURAL / 1e3).toFixed(0)}</text>
           <text className="s-text" x={width - SIDE} y={height - 4} textAnchor="end">kHz</text>
-          <text className="s-text is-limit" x={SIDE + 6} y={py(HIGH) - 5}>本例 {LOW}～{HIGH} V</text>
+          <text className="s-text is-limit" x={width - SIDE} y={16} textAnchor="end">本例 {LOW}～{HIGH} V</text>
           {warns ? <text className="llc-warn" x={SIDE + 6} y={floor - 8}>可能炸管子</text> : null}
           {legs.filter((leg) => leg !== view).map(mark)}
           {mark(view)}

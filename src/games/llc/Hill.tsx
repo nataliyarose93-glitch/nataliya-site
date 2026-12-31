@@ -52,7 +52,7 @@ export function Hill({ main, other, old, chip, limits, danger, idle }: Props) {
     const at = name && !idle && y + 22 > floor && s !== other?.setting ? { x: Math.max(x + 12, SIDE + 68), y: y - 7, textAnchor: 'start' as const }
       : name && !idle ? { x: Math.max(40, Math.min(width - 42, x)), y: s === other?.setting ? y - 13 : y + 22, textAnchor: 'middle' as const }
       : x > width - 90 ? { x: x - 12, y: y - 8, textAnchor: 'end' as const }
-      : { x: x + 12, y: y - 8, textAnchor: 'start' as const }
+      : { x: x + 12, y: y - 8 < top ? y + 14 : y - 8, textAnchor: 'start' as const }
     return (
       <g className={`llc-mark ${tone}`}>
         <circle cx={x} cy={y} r="7" />
@@ -90,7 +90,7 @@ export function Hill({ main, other, old, chip, limits, danger, idle }: Props) {
             <text key={k} className="s-text" x={px(k * 1e3)} y={height - 4} textAnchor="middle">{k}</text>
           ))}
           <text className="s-text" x={width - SIDE} y={height - 4} textAnchor="end">kHz</text>
-          <text className="s-text is-limit" x={SIDE + 6} y={py(LOW) + 13}>
+          <text className="s-text is-limit" x={limits ? width - SIDE : SIDE + 6} y={limits ? 16 : py(LOW) + 13} textAnchor={limits ? 'end' : 'start'}>
             {limits ? `本例 ${LOW}～${HIGH} V` : '要 48 V 左右'}
           </text>
           {danger && !idle && px(edge) > 78 ? <text className="llc-warn" x={SIDE + 6} y={floor - 8}>会炸管子</text> : null}
