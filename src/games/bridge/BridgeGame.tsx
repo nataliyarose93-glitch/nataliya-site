@@ -29,7 +29,7 @@ const ROUNDS: Round[] = [
   {
     id: 'decide',
     name: '自己定',
-    goals: ['频率高了，想好再通电', '换了母线和管子，再定一次'],
+    goals: ['频率高了，想好再启动', '换了母线和管子，再定一次'],
     View: Decide,
     won: {
       title: '频率越高，空档越占地方',

@@ -6,7 +6,7 @@ import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { useTrial } from '../kit/useTrial'
 import {
-  FEWEST, gap, HIGH, KNOWN, LONGEST, LONGEST_PLAIN, MOST, NEW_JOBS, outputVolts, PLAIN, RIGHT_TURNS, SHORTEST, shorts,
+  FEWEST, gap, HIGH, KNOWN, LONGEST, LONGEST_PLAIN, LOW, MOST, NEW_JOBS, outputVolts, PLAIN, RIGHT_TURNS, SHORTEST, shorts,
   troubleOf, type Setting, type Trouble,
 } from './physics'
 import { margin, nano, Scene, type Ghost } from './Scene'
@@ -87,7 +87,7 @@ export function Watch({ win, live }: RoundProps) {
 const reasons: Record<Trouble, (s: Setting, free?: boolean) => Failure> = {
   short: (s) => ({
     title: '上下同时通，短路了',
-    hint: `最慢的管子要 ${nano(s.slow)} ns 才关断，空档只有 ${nano(s.dead)} ns。真的 ${s.bus} V 母线这样短路，几微秒管子就会炸裂，碎片和电弧会伤人。空档要更长。`,
+    hint: `最慢的管子要 ${nano(s.slow)} ns 才关断，空档只有 ${nano(s.dead)} ns。真的 ${s.bus} V 母线上，每次换手都这样短路一下，管子很快就会炸裂，碎片和电弧会伤人。空档要更长。`,
   }),
   thin: (s) => ({
     title: '余量太薄',
@@ -199,6 +199,12 @@ function ChooseTurns(p: RoundProps) {
       button="就用它"
       seconds={1}
       last
+      note={
+        // Below the limit if the whole dead time is lost, which is how the page checks this design.
+        outputVolts({ ...setting, slow: 0 }) < LOW
+          ? `左边 ${turns} 圈，算出来 ${outputVolts(setting).toFixed(1)} V，只比下限多 1 V。真的管子换手更慢，可能就不够了。真机要再少绕一两圈，留出余量。`
+          : `左边 ${turns} 圈，算出来 ${outputVolts(setting).toFixed(1)} V。真的管子换手更慢，会再低一点，这里留了余量。`
+      }
       scene={(running) => (
         <Scene key={String(running)} setting={setting} live={p.live} load="mast" limits trial={running} ghost={{ ...KNOWN, turns: START_TURNS, name: '原来' }} />
       )}
@@ -233,11 +239,11 @@ export function Decide(p: RoundProps) {
     <Commit
       round={p}
       setting={setting}
-      button="通电"
+      button="启动"
       seconds={2.8}
       free
       last={step === NEW_JOBS.length - 1}
-      note={`这次是 ${kilo(job.f)} kHz，空档 ${nano(dead)} ns，匝比 ${turns} : ${RIGHT_TURNS}，输出 ${outputVolts(setting).toFixed(1)} V。`}
+      note={`这次是 ${kilo(job.f)} kHz，空档 ${nano(dead)} ns，匝比 ${turns} : ${RIGHT_TURNS}，算出来 ${outputVolts(setting).toFixed(1)} V，真的会再低一点。`}
       scene={(running) => (
         <Scene
           key={String(running)}

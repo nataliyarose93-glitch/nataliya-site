@@ -1,12 +1,14 @@
 /* The look-first pieces: Scope, Guess, Verdicts, Brief. */
 .g {
-  --g-on: var(--g-main);
-  --g-on-fill: var(--g-fill);
+  /* Not the colour of the course part: that can be the same green as the other state. */
+  --g-on: #1d5fd1;
+  --g-on-fill: #3b82f6;
   --g-off: #0b7a6f;
   --g-hot: #f97316;
 }
 
 :root[data-theme='dark'] .g {
+  --g-on: #7cb0ff;
   --g-off: #3fd8c5;
 }
 

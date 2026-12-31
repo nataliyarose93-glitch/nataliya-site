@@ -121,8 +121,8 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
   const rail = (arm: Arm) => (arm === 'upper' ? TOP : LOW)
 
   /**
-   * The way round the primary current takes. With different arms on it passes the bus and has one
-   * direction. With the same arm on in both legs it circles, and `reverse` says which way.
+   * The way round the primary current takes. With different arms it passes the bus, and `reverse` sends it
+   * back into the bus. With the same arm in both legs it circles, and `reverse` says which way.
    */
   const primaryLoop = (left: Arm, right: Arm, reverse = false, diodes: Leg[] = []): Place[] => {
     // In these legs it goes through the diode instead of the switch.
@@ -130,7 +130,7 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
     const around: Place[] =
       left === right ? [] : [[BUS, rail(right)], [BUS, rail(left)]]
     const loop: Place[] = [[l, rail(left)], [l, A], ...across.slice(1), [r, B], [r, rail(right)], ...around, [l, rail(left)]]
-    return (left === right ? reverse : left === 'lower') ? loop.reverse() : loop
+    return (left === right ? reverse : (left === 'lower') !== reverse) ? loop.reverse() : loop
   }
   /** Straight from bus to bus through one leg. */
   const shortLoop = (leg: Leg): Place[] => {

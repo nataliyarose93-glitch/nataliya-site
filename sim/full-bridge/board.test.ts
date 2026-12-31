@@ -106,6 +106,9 @@ for (const { name, netlist, b, coil } of drawings) {
     // The bus gives its current out of the first pin, so there it runs backwards.
     assert.deepEqual(loop('upper', 'lower'), { bus: false, s1: true, s4: true, ...across })
     assert.deepEqual(loop('lower', 'upper'), { bus: false, s2: true, s3: true, ...back })
+    // Back into the bus, as in the dead time of a resonant bridge.
+    assert.deepEqual(loop('upper', 'lower', true), { bus: true, s1: false, s4: false, ...back })
+    assert.deepEqual(loop('lower', 'upper', true), { bus: true, s2: false, s3: false, ...across })
     assert.deepEqual(loop('upper', 'upper'), { s1: true, s3: false, ...across })
     assert.deepEqual(loop('upper', 'upper', true), { s1: false, s3: true, ...back })
     assert.deepEqual(loop('lower', 'lower'), { s2: false, s4: true, ...across })

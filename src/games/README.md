@@ -23,12 +23,12 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
-| `kit/usePlayhead.ts` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held |
+| `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
-| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
-| `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
+| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. `bodies` draws the body diodes, for a level where current goes on while the switches are open, such as the LLC; `Tank` is its coil and capacitor. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
+| `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
 
@@ -48,6 +48,7 @@ What a copy also has to do:
 - Say on the loss card what the mistake does to a real supply.
 - Say on the page what the drawing leaves out, not only in `sim/README.md`.
 - Check that the takeaway holds for the circuit it is carried over to.
-- Dot size shows more or less current, not a measured value. The capacitor's dots and the main dots use different formulas, chosen for a 1 A lamp. With other currents, choose the numbers again and check that a larger current never gets clearly smaller dots.
+- Dot size shows more or less current, not a measured value. In level 4 the capacitor's dots and the main dots use different formulas, chosen for a 1 A lamp. With other currents, choose the numbers again and check that a larger current never gets clearly smaller dots. `dotSize` in `buck/board.ts` is one formula for every branch, tested from 0 to 19 A.
+- Check that the setting that solved the last round does not solve the new conditions as well.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.
