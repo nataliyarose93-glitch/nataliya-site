@@ -43,8 +43,11 @@ export type Steady = {
 const STEPS = 32
 const EPS = 1e-9
 
+/** Tank currents at a moment of the half cycle, per bus volt. */
+export type Moment = { t: number; ir: number; im: number }
+
 /** Runs one half cycle with +1 V on the tank. `vo` is the reflected output voltage. */
-function halfCycle(t: Tank, f: number, x: number[], vo: number) {
+function halfCycle(t: Tank, f: number, x: number[], vo: number, moments?: Moment[]) {
   const h = 0.5 / f / STEPS
   const loop = (l: number) => {
     const w = 1 / Math.sqrt(l * t.cr)
@@ -78,6 +81,7 @@ function halfCycle(t: Tank, f: number, x: number[], vo: number) {
     mode === 0 ? vo - Math.abs((1 - n.vc) * share) : mode * (n.ir - n.im)
 
   mode = pick()
+  moments?.push({ t: 0, ir, im })
   for (let k = 0; k < STEPS; k++) {
     let left = h
     for (let tries = 0; left > 0 && tries < 4; tries++) {
@@ -105,6 +109,7 @@ function halfCycle(t: Tank, f: number, x: number[], vo: number) {
         if (mode !== 0) ir = im = (ir + im) / 2
         mode = pick()
       }
+      moments?.push({ t: (k + 1) * h - left, ir, im })
     }
   }
   const time = STEPS * h
@@ -167,6 +172,13 @@ export function steadyState(t: Tank, f: number, load: number, near?: Steady): St
   }
   const { end, x } = now
   return { gain: x[3], ir: end.ir, im: end.im, vc: end.vc, rms: end.rms }
+}
+
+/** Both tank currents over the half cycle that ends in `s`. The other half is its mirror image. */
+export function halfWave(t: Tank, f: number, s: Steady): Moment[] {
+  const moments: Moment[] = []
+  halfCycle(t, f, [-s.ir, -s.im, -s.vc], s.gain, moments)
+  return moments
 }
 
 export type Curve = { f: number[]; at: Steady[] }

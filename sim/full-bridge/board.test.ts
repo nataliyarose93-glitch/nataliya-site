@@ -1,12 +1,23 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { board, dotWidth, type Arm, type Part, type Place } from '../../src/games/full-bridge/board.ts'
+import { board, dotWidth, type Arm, type Leg, type Place } from '../../src/games/full-bridge/board.ts'
+import { TANK_ROOM, tankIn } from '../../src/games/full-bridge/tank.ts'
 
-/** The netlist that `sim/bridge/run.py` simulates and checks against its own deck. */
-const { netlist }: { netlist: [Part, string, string][] } = JSON.parse(
-  readFileSync(new URL('../bridge/reference.json', import.meta.url), 'utf8'),
-)
+/** The netlists that `sim/bridge/run.py` and `sim/llc/run.py` simulate and check against their own decks. */
+const netlistOf = (folder: string): [string, string, string][] =>
+  JSON.parse(readFileSync(new URL(`../${folder}/reference.json`, import.meta.url), 'utf8')).netlist
+
+const withTank = () => {
+  const b = board(TANK_ROOM, { bodies: true, outputCoil: false })
+  const tank = tankIn(b.link)
+  return { ...b, pins: { ...b.pins, ...tank.pins }, wires: [...b.wires.filter((w) => w !== b.link), ...tank.wires] }
+}
+const drawings = [
+  { name: 'the bridge', netlist: netlistOf('bridge'), b: board(), coil: true },
+  { name: 'the bridge with 90 extra', netlist: netlistOf('bridge'), b: board(90), coil: true },
+  { name: 'the bridge with a tank', netlist: netlistOf('llc'), b: withTank(), coil: false },
+]
 
 const on = ([x, y]: Place, [[ax, ay], [bx, by]]: [Place, Place]) =>
   (bx - ax) * (y - ay) === (by - ay) * (x - ax) &&
@@ -17,9 +28,12 @@ const ends = (wire: Place[]) => [wire[0], wire[wire.length - 1]]
 const same = (a: Place, b: Place) => a[0] === b[0] && a[1] === b[1]
 const middle = ([[ax, ay], [bx, by]]: [Place, Place]): Place => [(ax + bx) / 2, (ay + by) / 2]
 
-for (const room of [0, 90]) {
-  const b = board(room)
-  const parts = Object.keys(b.pins) as Part[]
+for (const { name, netlist, b, coil } of drawings) {
+  const pins = b.pins as Record<string, [Place, Place]>
+  const parts = Object.keys(pins)
+  /** What the current runs through between the left leg and the right one. */
+  const tank = coil ? {} : { tankCoil: true, tankCapacitor: true }
+  const reversed = (found: Record<string, boolean>) => Object.fromEntries(Object.entries(found).map(([part, way]) => [part, !way]))
 
   /** The net at every wire, found by joining wires where an end touches another one. */
   const group = b.wires.map((_, i) => i)
@@ -34,11 +48,11 @@ for (const room of [0, 90]) {
   )
   const groupAt = (p: Place) => [...new Set(b.wires.flatMap((w, i) => (touches(p, w) ? [group[i]] : [])))]
 
-  test(`every connection in the bridge is the one simulated, dots and diodes included, with ${room} extra`, () => {
+  test(`every connection is the one simulated, dots and diodes included: ${name}`, () => {
     const net = new Map<number, string>()
     assert.deepEqual(netlist.map(([part]) => part).sort(), [...parts].sort())
     for (const [part, ...nets] of netlist)
-      b.pins[part].forEach((pin, k) => {
+      pins[part].forEach((pin, k) => {
         // The centre tap is where two windings meet a wire.
         const at = groupAt(pin)
         assert.equal(at.length, 1, `${part} pin ${k} touches one group of wires`)
@@ -47,10 +61,10 @@ for (const room of [0, 90]) {
       })
     assert.equal(new Set(group).size, net.size, 'no wire is left over')
     assert.equal(new Set(net.values()).size, net.size, 'one group of wires per node')
-    assert.deepEqual([...net.values()].sort(), ['0', 'a', 'b', 'bus', 'ct', 'out', 'r', 'x', 'y'])
+    assert.deepEqual([...net.values()].sort(), [...new Set(netlist.flatMap(([, ...nets]) => nets))].sort())
   })
 
-  test(`joined wires have a dot and crossing ones a hop, with ${room} extra`, () => {
+  test(`joined wires have a dot and crossing ones a hop: ${name}`, () => {
     const crossings: Place[] = []
     b.wires.forEach((wire, i) =>
       b.wires.slice(i + 1).forEach((other) => {
@@ -78,43 +92,53 @@ for (const room of [0, 90]) {
     const found: Record<string, boolean> = {}
     for (const part of parts)
       for (const [from, to] of steps(path)) {
-        if (!on(middle(b.pins[part]), [from, to])) continue
-        const [first, second] = b.pins[part]
+        if (!on(middle(pins[part]), [from, to])) continue
+        const [first, second] = pins[part]
         found[part] = (to[0] - from[0]) * (second[0] - first[0]) + (to[1] - from[1]) * (second[1] - first[1]) > 0
       }
     return found
   }
 
-  test(`current takes the switches that are on, the way ngspice has it, with ${room} extra`, () => {
-    const loop = (left: Arm, right: Arm, reverse?: boolean) => through(b.primaryLoop(left, right, reverse))
+  test(`current takes the switches that are on, the way ngspice has it: ${name}`, () => {
+    const loop = (left: Arm, right: Arm, reverse?: boolean, diodes?: Leg[]) => through(b.primaryLoop(left, right, reverse, diodes))
+    const across = { ...tank, primary: true }
+    const back = reversed(across)
     // The bus gives its current out of the first pin, so there it runs backwards.
-    assert.deepEqual(loop('upper', 'lower'), { bus: false, s1: true, s4: true, primary: true })
-    assert.deepEqual(loop('lower', 'upper'), { bus: false, s2: true, s3: true, primary: false })
-    assert.deepEqual(loop('upper', 'upper'), { s1: true, s3: false, primary: true })
-    assert.deepEqual(loop('upper', 'upper', true), { s1: false, s3: true, primary: false })
-    assert.deepEqual(loop('lower', 'lower'), { s2: false, s4: true, primary: true })
-    assert.deepEqual(loop('lower', 'lower', true), { s2: true, s4: false, primary: false })
+    assert.deepEqual(loop('upper', 'lower'), { bus: false, s1: true, s4: true, ...across })
+    assert.deepEqual(loop('lower', 'upper'), { bus: false, s2: true, s3: true, ...back })
+    assert.deepEqual(loop('upper', 'upper'), { s1: true, s3: false, ...across })
+    assert.deepEqual(loop('upper', 'upper', true), { s1: false, s3: true, ...back })
+    assert.deepEqual(loop('lower', 'lower'), { s2: false, s4: true, ...across })
+    assert.deepEqual(loop('lower', 'lower', true), { s2: true, s4: false, ...back })
+    if (pins.d1) {
+      // With every switch open the current can only go the way the diodes allow, back into the bus.
+      const both: Leg[] = ['left', 'right']
+      assert.deepEqual(loop('lower', 'upper', true, both), { bus: true, d2: true, d3: true, ...across })
+      assert.deepEqual(loop('upper', 'lower', true, both), { bus: true, d1: true, d4: true, ...back })
+      assert.deepEqual(loop('upper', 'upper', false, ['right']), { s1: true, d3: true, ...across })
+    }
     assert.deepEqual(through(b.shortLoop('left')), { bus: false, s1: true, s2: true })
     assert.deepEqual(through(b.shortLoop('right')), { bus: false, s3: true, s4: true })
   })
 
-  test(`the secondary half that conducts is the one its dot and diode allow, with ${room} extra`, () => {
+  test(`the secondary half that conducts is the one its dot and diode allow: ${name}`, () => {
     // Current into the primary's dot comes out of the secondary's dot, the first pin.
     assert.deepEqual(through(b.halfPath('upper')), { upperHalf: false, upperDiode: true })
     assert.deepEqual(through(b.halfPath('lower')), { lowerHalf: true, lowerDiode: true })
-    assert.deepEqual(through(b.outputFlows.coil), { coil: true })
+    assert.deepEqual(through(b.outputFlows.coil), coil ? { coil: true } : {})
     assert.deepEqual(through(b.outputFlows.back), {})
     assert.deepEqual(through(b.outputFlows.capacitor), { capacitor: true })
     assert.deepEqual(through(b.outputFlows.load), { load: true })
   })
 
-  test(`current is drawn only where there is a wire or a part, with ${room} extra`, () => {
+  test(`current is drawn only where there is a wire or a part: ${name}`, () => {
     const arms: Arm[] = ['upper', 'lower']
     const paths = [
       ...arms.flatMap((l) => arms.map((r) => b.primaryLoop(l, r))),
+      ...(pins.d1 ? arms.flatMap((l) => arms.map((r) => b.primaryLoop(l, r, false, ['left', 'right']))) : []),
       b.shortLoop('left'), b.shortLoop('right'), b.halfPath('upper'), b.halfPath('lower'), ...Object.values(b.outputFlows),
     ]
-    const drawn = [...b.wires.flatMap(steps), ...Object.values(b.pins)]
+    const drawn = [...b.wires.flatMap(steps), ...Object.values(pins)]
     for (const [[x, y], to] of paths.flatMap(steps)) {
       const [dx, dy] = [Math.sign(to[0] - x), Math.sign(to[1] - y)]
       for (let p: Place = [x, y]; !same(p, to); p = [p[0] + dx, p[1] + dy])
@@ -122,11 +146,15 @@ for (const room of [0, 90]) {
     }
   })
 
-  test(`the tank can take the place of one stretch of the wire from the left leg, with ${room} extra`, () => {
+}
+
+test('there is room for a tank wherever the bridge leaves some', () => {
+  for (const room of [0, 90]) {
+    const b = board(room)
     assert.ok(b.wires.some((w) => w === b.link))
     assert.ok(b.link[1][0] - b.link[0][0] >= room)
-  })
-}
+  }
+})
 
 test('a larger current never gets smaller dots', () => {
   for (let amps = 0; amps < 100; amps += 0.1) assert.ok(dotWidth(amps + 0.1) > dotWidth(amps))
