@@ -32,6 +32,8 @@ type Props = Options & {
   load?: 'lamp' | 'mast'
   /** Numbers of the waveforms that belong to the switches, the transformer and the rectifiers. */
   numbered?: boolean
+  /** Name of the coil behind the rectifier, where another one needs telling apart. */
+  coilName?: string
   room?: number
   /** Drawn on top, for example a resonant tank in the `room`. */
   children?: ReactNode
@@ -76,7 +78,7 @@ export const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
  * unless `bodies` is set.
  */
 export function FullBridge({
-  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, bodies, outputCoil = true, children, label,
+  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, bodies, outputCoil = true, coilName = '线圈', children, label,
 }: Props) {
   const b = board(room, { bodies, outputCoil })
   const { pins } = b
@@ -184,7 +186,7 @@ export function FullBridge({
         <>
           <path className="fb-back is-coil" d={line(pins.coil)} />
           <path className="fb-coil" d={`M${pins.coil[0].join(' ')}${'a4.5 9 0 0 1 9 0'.repeat(4)}`} />
-          <text className="fb-text" x={pins.coil[0][0] + 22} y="50" textAnchor="middle">线圈</text>
+          <text className="fb-text" x={pins.coil[0][0] + (coilName.length > 2 ? 28 : 22)} y="50" textAnchor="middle">{coilName}</text>
         </>
       ) : null}
       <text className="fb-text" x={pins.capacitor[0][0] - 4} y={pins.capacitor[0][1] + 34} textAnchor="end">电容</text>
@@ -197,7 +199,7 @@ export function FullBridge({
         </g>
       </g>
       {volts ? (
-        <text className="fb-volts" x={b.width - 2} y="42" textAnchor="end">{volts.toFixed(1)} V</text>
+        <text className="fb-volts" x={b.width - 2} y={coilName.length > 2 ? 24 : 42} textAnchor="end">{volts.toFixed(1)} V</text>
       ) : null}
       {short.length ? (
         <path className="fb-bang" transform={`translate(${(pins.s1[0][0] + pins.s3[0][0]) / 2} 113)`} d="M0 -34l8 18 18 -11 -7 20 21 7 -21 7 7 20 -18 -11 -8 18 -8 -18 -18 11 7 -20 -21 -7 21 -7 -7 -20 18 11z" />

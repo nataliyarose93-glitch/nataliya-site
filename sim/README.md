@@ -220,6 +220,28 @@ What the model leaves out: all losses, switch capacitance that changes with volt
 
 What the screen changes: the 250 ns gaps are drawn wider than they are and played slower, and it says so. While the voltage still falls, the current is in the capacitance of the switches, which lies in the same place as the body diodes; the drawing shows it in the diodes from the start, and the page says so. The curve is squeezed above 55 V so that the summit stays in sight.
 
+## phase-shift
+
+Phase-shifted full bridge, 10 µH in series with a 5:1 transformer, a centre-tapped rectifier, a 12 µH output coil, 100 kHz, 48 V, 3 kW. The bus runs from 305 to 400 V, the series coil from 3 to 40 µH and the dead time from 40 to 400 ns in the game. The 84 periods below cover shifts from 27 to 171 degrees, 25 to 100 % load, 5 to 26 µH and the whole dead time.
+
+`NETLIST` in `run.py` is the circuit as it is drawn, series coil and body diodes included, and `sim/full-bridge/board.test.ts` checks the drawing against it.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 0.15 V |
+| Voltage left on the left leg when it closes | 6 V |
+| Middle of the left leg over a whole period | 16 V |
+| Middle of the right leg over a whole period | 21 V |
+| Coil current over a whole period | 0.7 A at a peak of 19 A |
+
+The right leg moves 400 V in about 50 ns at full load, so its 21 V are a matter of 3 ns.
+
+What the model leaves out: all losses but a fixed drop of 0.9 V at the output, switch capacitance that changes with voltage, the capacitance of the rectifiers and its ringing with the series coil, a coil current that stops at light load, and what happens between two operating points. The game jumps from one to the next.
+
+What the game simplifies: below 8 V a switch counts as closed without loss. All of the bus voltage back on the switch counts as a short, because the diode of the other switch conducts by then; anything in between is heat. The game shows no current for the short. The spare 20 ns, 10 % and 165 degrees are values of this example.
+
+What the screen changes: gaps are drawn wider than they are and played slower, and it says so. While the voltage still moves, the current is in the capacitance of the switches, which lies in the same place as the body diodes; the drawing shows it in the diodes from the start, and the page says so.
+
 ## spec
 
 Two events on the circuit of level 6 with its 2.4 mF bus: the mains sinks from 220 to 176 V over eight half cycles while the supply gives less below a chosen voltage, and the mains disappears for 10 to 20 ms. `run.py` reuses the netlist of `sim/pfc/run.py`, so the drawing is checked there.
