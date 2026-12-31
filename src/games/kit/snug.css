@@ -1,0 +1,171 @@
+/*
+ * For a stage with a drawing, a plot and a `Scope`: put `is-snug` on it. A phone then shows all three and the
+ * controls at once, so that a game of 390 px width stays below 844 px. Wider screens are not touched.
+ */
+@media (max-width: 720px) {
+  .g:has(.is-snug) .g-head {
+    gap: 0.25rem;
+    padding: 0.3rem 0.75rem 0.25rem;
+  }
+
+  /* These only show progress. Nobody has to hit them. */
+  .g:has(.is-snug) .g-round {
+    min-height: 32px;
+  }
+
+  .g:has(.is-snug) .g-goal {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .g:has(.is-snug) .g-steps {
+    flex: none;
+  }
+
+  .g-stage.is-snug {
+    gap: 5px;
+  }
+
+  .g:has(.is-snug) .g-dock {
+    padding: 0.35rem 0.75rem 0.45rem;
+  }
+
+  .g:has(.is-snug) :is(.s-dock, .g-dock-row) {
+    gap: 0.35rem;
+  }
+
+  .g:has(.is-snug) .g-dock .g-btn {
+    min-height: 44px;
+  }
+
+  .g:has(.is-snug) .s-guess > p {
+    gap: 0.2rem 0.4rem;
+    margin-bottom: 0.35rem;
+    line-height: 1.4;
+  }
+
+  .g:has(.is-snug) .s-guess > div {
+    gap: 0.4rem;
+  }
+
+  .g:has(.is-snug) .s-option {
+    min-height: 46px;
+  }
+
+  .g:has(.is-snug) .s-verdicts {
+    gap: 0.15rem;
+    font-size: 0.88rem;
+  }
+
+  .g:has(.is-snug) .s-verdicts li {
+    gap: 0.4rem;
+    line-height: 1.35;
+  }
+
+  .g:has(.is-snug) .s-verdicts .s-no {
+    margin-top: 1px;
+  }
+
+  /* Name and value stand before their slider. */
+  .g:has(.is-snug) .g-slider {
+    display: grid;
+    grid-template-columns: 5.2rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .g:has(.is-snug) .g-sliders {
+    gap: 0.2rem;
+  }
+
+  .g:has(.is-snug) .g-slider-head {
+    display: block;
+    line-height: 1.2;
+  }
+
+  .g:has(.is-snug) .g-slider-label {
+    font-size: 0.95rem;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .g:has(.is-snug) .g-slider .g-slider-value {
+    display: block;
+    font-size: 1.2rem;
+  }
+
+  .g:has(.is-snug) .g-slider .g-slider-row {
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .g:has(.is-snug) :is(.g-nudge, .g-slider input) {
+    height: 44px;
+  }
+
+  .g:has(.is-snug) .g-nudge {
+    width: 44px;
+  }
+
+  /* Conditions, or the buttons that choose what to look at, stand beside the main button, under the slider. */
+  .g:has(.is-snug) .s-dock:has(> :is(.s-brief, [role='group'])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .g:has(.is-snug) .s-dock:has(> :is(.s-brief, [role='group'])) > .g-dock-row {
+    display: contents;
+  }
+
+  .g:has(.is-snug) .s-dock:has(> :is(.s-brief, [role='group'])) > * {
+    grid-column: 1 / -1;
+  }
+
+  .g:has(.is-snug) .s-dock:has(> :is(.s-brief, [role='group'])) > .g-dock-row > :first-child {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .g:has(.is-snug) .s-dock > :is(.s-brief, [role='group']) {
+    grid-column: 1;
+    order: 2;
+  }
+
+  .g:has(.is-snug) .s-dock:has(> :is(.s-brief, [role='group'])) > .g-dock-row > .g-btn {
+    order: 3;
+  }
+
+  .g:has(.is-snug) .s-dock:has(> :is(.s-brief, [role='group'])) > .g-dock-row ~ * {
+    order: 4;
+  }
+
+  .g:has(.is-snug) .s-dock > .s-brief {
+    gap: 3px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .g:has(.is-snug) .s-brief > div {
+    padding-block: 0.05rem;
+  }
+
+  .g:has(.is-snug) .s-dock > [role='group'] {
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+
+  .g:has(.is-snug) .s-dock > [role='group'] button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+}

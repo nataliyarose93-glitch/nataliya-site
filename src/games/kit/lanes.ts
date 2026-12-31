@@ -7,7 +7,7 @@ export type Point = [number, number]
 export type Lane = {
   id: string
   /** Same number as on the part of the drawing that causes this waveform. */
-  no: number
+  no?: number
   title: ReactNode
   /** Cause and effect in numbers, such as 接通 2.8 µs → 升 1.6 A. */
   note?: ReactNode

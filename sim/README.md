@@ -203,15 +203,61 @@ What the game leaves out:
 
 ## llc
 
-Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 268 to 420 V and the resonant capacitor from 33 to 330 nF in the game; the comparison covers 47 to 220 nF.
+Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 235 to 420 V and the resonant capacitor from 47 to 220 nF in the game, and the comparison covers both.
+
+`NETLIST` in `run.py` is the circuit as it is drawn, tank and body diodes included. `sim/full-bridge/board.test.ts` checks the drawing against it, and the 23 periods below come from it.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Output voltage, 268 to 420 V in, 10 to 130 % load, 46 to 160 kHz | 2 % |
 | Tank current, rms | 3.5 % |
 | Time for the switch voltage to reach zero in one dead time | 40 ns |
+| Coil current over a whole period | 2.6 A at a peak of 62 A; below 1.9 A in every period that is safe |
+| Magnetising current over a whole period | 1 A |
+| Voltage across a lower switch over a whole period | 9 V, and 26 V in the one case where the current runs out half way |
 
-What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
+What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game jumps from one to the next.
+
+What the screen changes: the 250 ns gaps are drawn wider than they are and played slower, and it says so. While the voltage still falls, the current is in the capacitance of the switches, which lies in the same place as the body diodes; the drawing shows it in the diodes from the start, and the page says so. The curve is squeezed above 55 V so that the summit stays in sight.
+
+## phase-shift
+
+Phase-shifted full bridge, 10 µH in series with a 5:1 transformer, a centre-tapped rectifier, a 12 µH output coil, 100 kHz, 48 V, 3 kW. The bus runs from 305 to 400 V, the series coil from 3 to 40 µH and the dead time from 40 to 400 ns in the game. The 84 periods below cover shifts from 27 to 171 degrees, 25 to 100 % load, 5 to 26 µH and the whole dead time.
+
+`NETLIST` in `run.py` is the circuit as it is drawn, series coil and body diodes included, and `sim/full-bridge/board.test.ts` checks the drawing against it.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 0.15 V |
+| Voltage left on the left leg when it closes | 6 V |
+| Middle of the left leg over a whole period | 16 V |
+| Middle of the right leg over a whole period | 21 V |
+| Coil current over a whole period | 0.7 A at a peak of 19 A |
+
+The right leg moves 400 V in about 50 ns at full load, so its 21 V are a matter of 3 ns.
+
+What the model leaves out: all losses but a fixed drop of 0.9 V at the output, switch capacitance that changes with voltage, the capacitance of the rectifiers and its ringing with the series coil, a coil current that stops at light load, and what happens between two operating points. The game jumps from one to the next.
+
+What the game simplifies: below 8 V a switch counts as closed without loss. All of the bus voltage back on the switch counts as a short, because the diode of the other switch conducts by then; anything in between is heat. The game shows no current for the short. The spare 20 ns, 10 % and 165 degrees are values of this example.
+
+What the screen changes: gaps are drawn wider than they are and played slower, and it says so. While the voltage still moves, the current is in the capacitance of the switches, which lies in the same place as the body diodes; the drawing shows it in the diodes from the start, and the page says so.
+
+## power-stage
+
+The bridge of level 9 with other turns and another magnetising inductance: 6:1 to 12:1 and 50 to 400 µH, resonant coil and capacitor fixed at 25 µH and 100 nF, a chip that runs from 50 to 150 kHz. The bus runs from 252 to 420 V. The 27 periods cover right and wrong choices of all three rounds.
+
+The netlist is that of `llc`, with the magnetising inductance and the winding of the ideal transformer as two parts, as this level draws them. `sim/full-bridge/board.test.ts` checks the drawing against it, including how the current splits between the two.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 1 V |
+| Coil current over a whole period | 2.6 A at a peak of 39 A |
+| Magnetising current over a whole period | 1 A |
+| Voltage across a switch over a whole period | 18 V |
+
+What the model leaves out is the same as for `llc`. Its curve is worked out in steps, so the danger line is good to about 50 Hz.
+
+What the game simplifies: below 20 V a switch counts as closed without loss. More than 98 % of the bus counts as a short, anything in between is heat. The lowest frequency of the chip stays at 50 kHz, which is below the danger line of every good answer; the last card and the page say where it belongs. The spare 12 %, 9 A and 5 A are values of this example.
 
 ## spec
 
@@ -233,6 +279,40 @@ What the game leaves out:
 - The outage begins at the lowest point of the bus, a quarter of a half cycle after a zero crossing, which is the worst moment. Its ripple at twice the mains frequency is included. The supply then recharges with at most 15.5 A, from the instant the mains is back; a real loop needs a few milliseconds more.
 - A real capacitor also comes with a tolerance, often 20 %, on top of ageing. The game counts only 20 % for ageing.
 - The stop at 350 V, the room for the capacitor, the 3 V below the lowest rush-hour reading and the 15.5 A are game values. A normal 220 V supply in China may fall to 198 V, where every winning design of round 1 gives less than 3 kW. The page says so.
+
+## safety-spacing
+
+**Round 1, voltages against earth.** `earth.py` runs the 3 kW supply of level 6 in ngspice with its neutral on earth and an isolated 48 V output whose negative wire is on earth, and writes `earth.json`. `earth.test.ts` joins up the drawn wires, compares them with that netlist, and checks that only the border in the middle of the transformer has no copper through it.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Bottom wire and bus against earth, every twentieth of a half cycle | 4 V |
+| Their RMS values, 156 V and 324 V | 3 V |
+
+**Rounds 2 and 3, distances.** Shortest paths between copper areas on a flat board. `run.py` lets a wave spread from the mains copper over a 0.05 mm grid (fast marching) and times its arrival; it needs only Python, no ngspice, and takes about 10 s on eight cores and a minute on one. The game traces corners instead. 28 random boards with a bump, a track, loose metal or a slot.
+
+| Quantity | Largest error against the solver |
+|---|---|
+| Shortest way through the air | 0.05 mm |
+| Shortest way along the surface, round a slot | 0.27 mm of 10.5 mm; the solver is always the longer one, and halving its grid halves the gap |
+
+Where the distances come from. The numbers of the standard were taken from public secondary sources, not read in the standard itself, and the page says so. GB 4943.1-2022 is IEC 62368-1:2018 with changes.
+
+| Number | Source and conditions |
+|---|---|
+| 8 mm along the surface | Table 17: 400 V RMS, up to 30 kHz, pollution degree 2, material group III: 4.0 mm basic, doubled for reinforced. The RMS value of the bus against earth is 324 V; the game takes the 400 V row |
+| 5 mm through air | Game value. The standard gives 3 to 4 mm by its different procedures: overvoltage category II, mains up to 300 V, so 2500 V transients, pollution degree 2, reinforced, up to 2000 m |
+| 6.5 mm at 4000 m | 5 mm times the altitude factor of IEC 62368-1 for 4000 m, 1.29, rounded up. GB 4943.1-2022 changes this: it assumes 5000 m unless the product says otherwise, and anything used above 2000 m takes the 5000 m factor, 1.48. That would be 7.4 mm. The page says so |
+| 1 mm for a slot that counts | Table O.1: pollution degree 2 |
+| 0.5 mm to spare, 0.5 mm between slot and copper | Game values; the board maker gives the real one |
+
+What the game leaves out:
+
+- The isolated stage is two closed boxes. Its switching voltage on the transformer is above 30 kHz, which needs a look at Table 18 as well. The page says so.
+- Filter, fuse, protective earth, Y capacitors, the optocoupler of the feedback and the auxiliary supply. The last three cross the border too.
+- The neutral is taken to be at earth voltage. A real one is a few volts off, and a socket may have live and neutral swapped.
+- The board has one side. Inner layers, the other side, vias, component bodies and the inside of an optocoupler all have distances of their own.
+- A spark or a leak in the game reaches the other side at once. A real board may work for years on too little distance before it breaks down.
 
 ## power-devices
 
@@ -258,6 +338,37 @@ What the game leaves out:
 - 8 W and 80 % of the rated voltage are values of this example. So are all device values: generic, typical of public data sheets, and scaled with the size of the chip.
 - A three-phase PFC does not look like this. The 830 and 880 V rounds borrow the boost stage to show one switch on such a bus.
 
+## gate-drive
+
+One hard-switched leg of a 400 V bridge: two silicon carbide switches with body diodes, a driver and a gate resistor each, 20 A of load, and 10, 12 or 20 nH of wiring. The lower switch takes the current over and gives it back. `physics.ts` solves both change-overs step by step. `run.py` has 89 settings, two of them at 440 V, and also writes the list of connections that `sim/gate-drive/board.test.ts` compares with the drawing, after checking it against its own deck.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Highest voltage, spike included | 3.3 % |
+| Highest voltage on the gate that is off | 0.10 V |
+| Lowest gate voltage | 0.02 V |
+| Gap between one switch shut and the other one open | 0.9 ns, and 1.6 ns the other way round |
+| Heat of both change-overs | 8.2 % from 6 Ω up, 12.2 % at 4 Ω |
+| Waveforms, within 1.6 ns | 10 V, 1 A, 0.15 V on the gates |
+
+The game nearly always has the lower heat and spike. So settings right at a limit can win in the game and just miss it in ngspice. The runs have eight of these, all within 4 %, and others in between are likely:
+
+- 9 Ω in round 2 has 528 V against 520 V.
+- 14 Ω in round 2 has 20.1 W against 20 W.
+- In round 3, 7 Ω at −2 V, 8 Ω at −3 V and 9 Ω at −4 V (200 kHz), and 8 Ω at −1.5 V, 10 Ω at −3 V and 11 Ω at −4 V (180 kHz) have 20.5 to 20.8 W. At −1.5 V the lifted gate is also 0.05 V past its margin.
+
+The page says that the results are approximate. It also says that the choice gets smaller at 440 V, the highest bus of level 14: 9 Ω then has 539 V in the game and 548 V in ngspice, and 14 Ω has 22.1 W and 22.7 W.
+
+What the game leaves out:
+
+- What a false turn-on really does. In the model it adds a moderate current and some heat, because the gate stays above the threshold for at most about 25 ns. A real part has a wider spread, a hotter spot and inductance in the gate path, and it can stay open. The game treats every false turn-on as the short that it can become.
+- Inductance in the gate and source leads. In ngspice 10 to 20 nH in the gate path raise the bump by up to 0.22 V, and 1 to 5 nH in the source lead can deepen the dip by about 0.9 V. The page says that the gate rings.
+- The highest positive gate voltage, which the game doesn't check, and how the threshold drifts under a negative gate.
+- Heat while a switch is on, and the heating itself: "hot" is a lower threshold and nothing else.
+- Both drivers and both switches are the same. Real ones differ, and the gap has to hold for the worst pair.
+- The drawing shows only paths that conduct. Current that charges the capacitance of a blocked switch or diode is in the waveform.
+- 520 V, 20 W, 60 to 100 ns, 1 V below the threshold and −6 V are values of this example, and so are all device values.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.
@@ -265,8 +376,8 @@ Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1
 | Quantity | Largest difference |
 |---|---|
 | Peak current, saturated or not | 1.3 % |
-| Copper loss | 0.35 % |
-| Core loss, against the improved Steinmetz equation | 6.3 %, always too high |
+| Copper loss | 0.5 %, and 1.9 % with a core that is nearly full |
+| Core loss, against the improved Steinmetz equation | 7 %, always too high |
 
 What the games leave out:
 
@@ -297,6 +408,31 @@ What the game leaves out:
 - A burnt switch stops the current. A real one often fails as a short circuit, and the loss card says so.
 - The dots show more or less current with one formula for all paths, 9·√(current ÷ limit), so a larger current never has smaller dots.
 
+## inductor-design
+
+The coil of one 1.5 kW half of the PFC, in the circuit that `pfc` draws. `run.py` simulates half a mains cycle with every part of that circuit, 1000 switching cycles each: the bridge, a coil that saturates, the switch, the diode and a 1 mF bus. A control loop keeps the average current in the shape of the mains.
+
+| Quantity | Largest difference against ngspice |
+|---|---|
+| Highest current of the half cycle | 1 % from 18 turns up, 4 % at 12 turns |
+| Lowest and highest current in one switching cycle | 0.1 A and 2.5 % |
+| Flux density | 0.006 T |
+| RMS current of the worked example | 9.2 A in both |
+| Coil, switch and diode in the zoom | 0.7 A |
+| Connections in the drawing | the same as the netlist of `pfc`, tested there |
+
+Past the knee the current is very sensitive: with half the gap, the game says 25 A and ngspice 21 A at nearly the same flux. Both are over the limit of 20 A.
+
+The diode stops the current at zero, so with few turns, or near the zero crossing of the mains, the coil runs empty before the next cycle. `physics.ts` counts that in the peak and in both losses.
+
+What the game leaves out, besides the points under `magnetics`:
+
+- The input filter, the fuse, the control and its current limit, and the other half of the PFC.
+- Inrush. When the mains is switched on, it fills the empty bus capacitor through the coil before the switch works. The page says so.
+- Warming up takes 2.6 seconds instead of many minutes. Before 通电 the first two rounds show the settled state and call it 预演.
+- The zoom runs 250,000 times slower. The half cycle above it is a still picture: a thousand cycles make a band.
+- Temperature of the wire next to the gap, and switching loss.
+
 ## transformer-design
 
 The LLC transformer of level 9 on a core about the size of an ETD49: 8:1, 100 kHz, 3 kW, litz primary, 0.3 mm foil secondary, copper at 100 °C. Core loss, saturation, gap and inductance come from `src/games/magnetics/physics.ts`; this folder checks the winding. Its `run.py` also needs scipy.
@@ -307,12 +443,18 @@ The LLC transformer of level 9 on a core about the size of an ETD49: 8:1, 100 kH
 | Leakage inductance against ngspice, one dimension | 2 % |
 | Foil loss against a field solver in two dimensions | 16 %, mostly too high |
 | Leakage inductance against the same solver | 17 %, too high |
-| Primary current against the converter in ngspice | 7 %, too low |
+| Primary current against the converter in ngspice | 7 % rms, too low; drawn waveform within 0.5 A of a 14.5 A peak |
+| Flux in the core against the same circuit, at any moment | 0.006 T |
+
+The scene shows the full bridge of level 9 with its tank. The waveforms are the converter at resonance with 25 µH in all: a square wave on the winding, a straight-line flux, the magnetising current that `src/games/magnetics/physics.ts` gives for that flux, and a primary current that is one sine wave, late by the magnetising part. The order of the layers does not change them. A leakage that is off target would make a real controller move its frequency; the picture does not follow, and the page says so.
+
+**The rule to learn, and the last step.** Heat and leakage follow the height of the field hill, counted in layers that push the same way. Half the height leaves about 30 % of the leakage. The last step hides hill, heat and leakage until the part is sent in, and asks for the leakage of a hill of three layers (4 + 4 layers, coil of 19 µH) or, on the next try, of two (3 + 3 layers, coil of 22 µH). Of the orders with that height that fit, 6 of 7 and 4 of 5 win with 0.5 mm; every other height fails, and the card says in which direction. No order that solved an earlier step solves the job that follows. All of this is tested.
 
 What the game leaves out:
 
 - The bare margins at both ends let the field spread, so real leakage is lower than the game says. The game's target bands are narrower than this error: they make a puzzle, not a tolerance. A real design measures the leakage and corrects it.
-- Heat from the fringing field at the gap, in the leads and in the turns' ends. The magnetising current heats the primary as an even current. It is not in the field, which costs about 0.5 W in one dimension. Near the gap it is much worse: for the arrangements that meet the heat and leakage of a task, `fringe` in `run.py` adds 6 to 21 W with a primary layer next to the centre leg and 21 to 38 W with a foil there, up to more than the whole loss the game shows. It is a flat estimate, for the size of the problem only. The inspection therefore turns down a foil next to the gap. The watts on screen still leave out the rest, and it can change which of the remaining arrangements is coolest, so the winning order is not a recommendation.
+- Heat from the fringing field at the gap, in the leads and in the turns' ends. The magnetising current heats the primary as an even current. It is not in the field, which costs about 0.5 W in one dimension. Near the gap it is much worse: for the arrangements that meet the heat and leakage of a task, `fringe` in `run.py` adds 4 to 21 W with a primary layer next to the centre leg and 21 to 38 W with a foil there, up to more than the whole loss the game shows. With it, every design that wins rounds 2 and 3 is over the limit it was held to; a test checks that, and the page and the cards say it. It is a flat estimate, for the size of the problem only. The inspection therefore turns down a foil next to the gap. The watts on screen still leave out the rest, and it can change which of the remaining arrangements is coolest, so a winning order is not a recommendation.
 - Harmonics, winding temperature and its feedback on resistance, and cooling: a hot spot inside the winding can matter more than total watts. In still air a core this size rises about 8 to 11 °C per watt, so every winning design needs a fan or a heat sink. The page says so.
 - Capacitance between the windings, which grows with every place they meet and carries common-mode noise. The page says so.
+- The dead time, the switch capacitance and the output filter. The page names the dead time.
 - The insulation rule is one number, 0.4 mm, for this example only. It is also the least thickness IEC 62368-1 allows for a single layer of reinforced insulation, so the page says that thickness is only one part. Several thin layers and frequencies above 30 kHz have other rules. The game accepts a design from 0.5 mm, so that nobody wins on the bare minimum; the extra 0.1 mm is a game value. The 8.5 mm for the winding is what the window leaves after the former and some slack. The margins stand for creepage and cannot be changed. Insulation to the core, leads, layer counts and the withstand test are named on the page and not modelled. Every task fails on thin insulation before anything else is looked at, and a test covers all arrangements.
