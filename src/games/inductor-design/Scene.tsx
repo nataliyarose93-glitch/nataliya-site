@@ -96,11 +96,11 @@ export function Scene({ job, choice, celsius, live, limits, preview, before, gho
         <p className="choke-head">
           <b className="s-no">2</b>
           线圈切开看
-          {limits ? <small>右边是本例的上限</small> : null}
+          <small>右边是本例的上限</small>
         </p>
         <CutOpen core={job.core} {...choice} fill={known && !burnt ? own.fill : 0} celsius={known ? celsius : undefined} />
         <dl className="choke-facts">
-          <Fact name="温度" value={!known ? '?' : `${celsius > 199 ? '>200' : celsius.toFixed(0)} °C`} most={limits ? `${HOT} °C` : undefined} bad={known && hot} />
+          <Fact name="温度" value={!known ? '?' : `${celsius > 199 ? '>200' : celsius.toFixed(0)} °C`} most={`${HOT} °C`} bad={known && hot} />
           <Fact name="磁芯多满" value={!known ? '?' : `${Math.round(own.fill * 100)}%`} most={limits ? `${SAFE_FILL * 100}%` : undefined} bad={known && own.fill > SAFE_FILL} />
           <Fact name="线绕了" value={`${layers} 层`} most={`${room} 层`} bad={!fits} />
           <div className="choke-heat">

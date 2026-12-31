@@ -106,7 +106,7 @@ function failure(job: Job, choice: Choice, trouble: Trouble, celsius: number, ad
   if (trouble === 'ripple') return { title: '电流起伏太大，管子烧了', hint: `${amps}电感量太小。${advice.ripple}${BLAST}` }
   if (trouble === 'full') return { title: '磁芯饱和，电流猛冲', hint: `${amps}磁芯满了。${advice.full}${BLAST}` }
   if (trouble === 'warm') return { title: '越来越热，磁芯饱和了', hint: `刚开机没事，热了才饱和：铁氧体越热越容易满。${advice.full}${BLAST}` }
-  if (trouble === 'hot') return { title: '线圈过热，绝缘撑不久', hint: `超过了 ${HOT} °C，这是本例的上限。线的电阻大，铜损太高。${advice.hot}${AGES}` }
+  if (trouble === 'hot') return { title: '线圈过热，绝缘撑不久', hint: `到了 ${celsius > 199 ? '200 °C 以上' : `${celsius.toFixed(0)} °C`}，超过本例的上限 ${HOT} °C。线的电阻大，铜损太高。${advice.hot}${AGES}` }
   if (l.fill > 1) return { title: '撑住了，可磁芯已经满了', hint: `${most}电流已经在往上冲。启动、过载，或者再热一点，管子就会烧。${advice.full}` }
   return { title: '撑住了，可磁芯没留余量', hint: `${most}启动、过载，或者再热一点，它就会饱和。${advice.full}${BLAST}` }
 }
