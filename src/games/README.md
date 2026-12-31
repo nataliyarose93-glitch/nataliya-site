@@ -36,6 +36,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/drawing.tsx` | Pieces of a circuit: `Wires`, `Flow`, `Lit`, `Switch`, `Battery`, `No`, and `Bench` around it. Positions come from the level's `board.ts`; `sim/wires.ts` checks those against the netlist |
 | `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. Body diodes are not drawn: a level where current goes on while the switches are open, such as the LLC, has to add them. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
 | `flyback/board.ts`, `flyback/Circuit.tsx` | The flyback with its core and air gap. `sim/flyback` checks the drawing. Clamp and leakage are not drawn |
+| `power-devices/board.ts`, `power-devices/Circuit.tsx` | A boost stage with one switch and its chip. `sim/power-devices` checks the drawing |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. All timing goes through `useSim`: a round has no timer of its own. `misses` lets it go easier on somebody who is struggling.
