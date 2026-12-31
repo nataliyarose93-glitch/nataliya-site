@@ -1,5 +1,4 @@
 import { Explain, type ExplainStep } from '../kit/Explain'
-import { digits } from '../kit/problem'
 import { Span, Tag } from '../kit/Tag'
 import type { Term } from '../kit/Terms'
 import { AT, PINS } from './board'
@@ -135,20 +134,19 @@ export function WhyHot({ f, live, onDone }: { f: number; live: boolean; onDone: 
   const { part, hold } = heatParts(f)
   const total = part + hold
   const steps: ExplainStep[] = [
-    { text: `管子切换要花一点时间。这一小会儿，它扛着电压，又流着电流，所以发热。第 1 关讲过：热 = 电压 × 电流。` },
+    { text: '管子切换要花一点时间。这一小会儿，它扛着电压，又流着电流。热 = 电压 × 电流，第 1 关讲过。' },
     {
-      text: `热的样子是三角形，面积要打对折。一开一关共 14 ns：½ × ${SUPPLY} V × ${AMPS} A × 14 ns = ${(OVERLAP_ENERGY * MICRO).toFixed(3)} µJ。再加上零碎的，每个周期约 ${CYCLE} µJ。`,
-      fine: '零碎的：给管子自带的小电容充放电，还有换手那一下，约 0.04 µJ。',
+      text: `热是三角形，面积打对折。一开一关共 14 ns：½ × ${SUPPLY} V × ${AMPS} A × 14 ns = ${(OVERLAP_ENERGY * MICRO).toFixed(3)} µJ。加上零碎的，每个周期约 ${CYCLE} µJ。`,
+      fine: '零碎的：主要是给管子自带的小电容充放电。',
       adds: ['E'],
     },
     {
-      text: `你选了 ${speed} kHz，每秒 ${digits(f / 1e4)} 万个周期，每个都热一份：${CYCLE} × ${speed} ≈ ${part} mW。工程师叫它“开关损耗”。`,
-      fine: '单位：焦 × 每秒几次 = 瓦，微焦 × 千赫 = 毫瓦。切换时电压和电流都在，才成立。',
+      text: `你选了 ${speed} kHz，每个周期都热一份：${CYCLE} × ${speed} ≈ ${part} mW。工程师叫它“开关损耗”。`,
+      fine: '瓦，就是每秒多少焦，所以微焦 × 千赫 = 毫瓦。切换时电压和电流都在，才成立。',
       adds: ['f', 'P'],
     },
     {
       text: `管子通着，也有 ${hold} mW，跟快慢无关。一共 ${total} mW，本例每 10 mW 升 2 °C。机箱里 ${FIRST.room} °C，管子就到了 ${celsius(f, FIRST).toFixed(0)} °C。`,
-      fine: '通着的热 = 电流² × 导通电阻，本例约 0.033 Ω。',
     },
   ]
   return (
