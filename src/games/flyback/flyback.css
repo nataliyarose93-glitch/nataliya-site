@@ -1,12 +1,65 @@
-.puff-scene.is-hold {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: pointer;
+.fy-store {
+  fill: #ffb547;
 }
 
-.puff-hold {
-  width: 100%;
+/* While the core stores, the capacitor feeds the load. That is not the current of the lit loop. */
+.fy-kept {
+  --c: var(--fb-idle);
+}
+
+.fy-limit {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 7 4;
+}
+
+.fy-limit.is-volts {
+  stroke: #d92d20;
+}
+
+.fy-limit.is-amps {
+  stroke: #d97706;
+}
+
+.fy-limit.is-full {
+  stroke: #d97706;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.fy-name.is-volts {
+  fill: #b42318;
+}
+
+.fy-name.is-amps,
+.fy-name.is-full {
+  fill: #9a4b00;
+}
+
+:root[data-theme='dark'] .fy-name.is-volts {
+  fill: #ff9a8f;
+}
+
+:root[data-theme='dark'] .fy-name.is-amps,
+:root[data-theme='dark'] .fy-name.is-full {
+  fill: #ffb547;
+}
+
+.fy-rush {
+  fill: none;
+  stroke: #ea580c;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.fy-output {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.fy-hold {
   min-height: 64px;
   touch-action: none;
   user-select: none;
@@ -14,213 +67,18 @@
   -webkit-touch-callout: none;
 }
 
-.puff-hold.is-down {
+.fy-hold.is-down {
   box-shadow: 0 1px 0 var(--g-yellow-deep);
   transform: translateY(3px);
 }
 
-.g-dock-row > .puff-hold {
+.g-dock-row > .fy-hold {
   flex: 0 1 360px;
-  width: auto;
   margin-inline: auto;
 }
 
-.puff-water {
-  fill: #7cc8f5;
-  opacity: 0.55;
-}
-
-.puff-wave {
-  fill: none;
-  stroke: #2f8fd0;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.puff-bank {
-  fill: color-mix(in srgb, var(--g-ok-fill) 42%, var(--g-surface));
-  stroke: var(--g-ink-2);
-  stroke-width: 2;
-}
-
-.puff-tower {
-  fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.puff-hv rect {
-  fill: #d92d20;
-}
-
-.puff-hv text {
-  font-size: 13px;
-  font-weight: 700;
-  fill: #ffffff;
-}
-
-.puff-hose {
-  fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
-.puff-flow {
-  fill: none;
-  stroke: #ffc62e;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 2 11;
-  animation: puff-flow 0.35s linear infinite;
-}
-
-.puff-jet {
-  fill: none;
-  stroke: #f59e0b;
-  stroke-linecap: round;
-  stroke-dasharray: 3 15;
-  animation: puff-flow 0.4s linear infinite;
-}
-
-.puff-jet.is-off {
-  display: none;
-}
-
-@keyframes puff-flow {
-  to {
-    stroke-dashoffset: -36;
-  }
-}
-
-.puff-spikes {
-  fill: #ffc62e;
-  stroke: #13233c;
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.puff-coil {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.puff-coil.is-left {
-  stroke: #0b756c;
-  stroke-width: 2.4;
-}
-
-.puff-coil.is-right {
-  stroke: #d9660b;
-}
-
-.puff-bang {
-  fill: #ffc62e;
-  stroke: #d97706;
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.puff-body {
-  fill: var(--g-fill);
-  stroke: #13233c;
-  stroke-width: 3;
-}
-
-.puff-body.is-dead {
-  fill: #8fa0b5;
-}
-
-.puff-face-ink .g-face {
-  stroke: var(--g-ink);
-}
-
-.puff-face-ink .g-face-dot {
-  fill: var(--g-ink);
-}
-
-.puff-gate-text {
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--g-ink);
-}
-
-.puff-gate-text.is-on {
-  fill: #13233c;
-}
-
-.puff-area {
-  fill: var(--c);
-  opacity: 0.22;
-}
-
-.puff-note {
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--g-ink);
-  stroke: var(--g-surface);
-  stroke-width: 4;
-  paint-order: stroke;
-}
-
-.puff-note.is-big {
-  font-size: 15px;
-}
-
-.puff-note.is-quiet {
-  font-weight: 600;
-  fill: var(--g-ink-2);
-}
-
-.puff-note.is-main {
-  fill: var(--g-main);
-}
-
-.puff-note.is-warn,
-.puff-note.is-second {
-  fill: var(--g-second);
-}
-
-.puff-note.is-ok {
-  fill: var(--g-ok);
-}
-
-.puff-tick {
-  font-size: 12px;
-  fill: var(--g-ink-2);
-}
-
-.puff-load {
-  stroke: #13233c;
-  stroke-width: 2;
-}
-
-.puff-load.is-bus {
-  fill: #d92d20;
-}
-
-.puff-load.is-back {
-  fill: #ffb066;
-}
-
-.puff-load.is-spike {
-  fill: #ffc62e;
-}
-
-.puff-load-text {
-  font-size: 12px;
-  font-weight: 700;
-  fill: #13233c;
-}
-
-.puff-load-text.is-bus {
-  fill: #ffffff;
-}
-
 @media (max-width: 720px) {
-  .g-dock-row > .puff-hold {
+  .g-dock-row > .fy-hold {
     flex: none;
     width: 100%;
     height: 84px;

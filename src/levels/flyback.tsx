@@ -2,7 +2,7 @@ import { lazy } from 'react'
 import type { LevelContent } from './types'
 
 export const FLYBACK: LevelContent = {
-  Game: lazy(() => import('../games/flyback/PufferGame')),
+  Game: lazy(() => import('../games/flyback/FlybackGame')),
   found: (
     <div className="prose">
       <ol>

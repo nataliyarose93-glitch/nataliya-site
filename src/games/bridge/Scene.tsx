@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { FullBridge, type SwitchState } from '../full-bridge/FullBridge'
+import { Bench } from '../kit/Bench'
 import { useReducedMotion } from '../kit/hooks'
 import { Scope, type Lane } from '../kit/Scope'
 import {
@@ -76,17 +77,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
 
   return (
     <div className="g-stage fb-scene br-stage">
-      <div className="g-panel br-bench">
-        <p className={`br-state is-${powered ? now.push : 'none'}`}>
-          <span>{state}</span>
-          {powered ? (
-            <button type="button" className="s-pause" aria-label={head.paused ? '继续放' : '停住'} onClick={head.toggle}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={head.paused ? 'M7 4l13 8 -13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'} />
-              </svg>
-            </button>
-          ) : null}
-        </p>
+      <Bench state={state} tone={powered ? now.push : 'none'} playhead={powered ? head : undefined}>
         <FullBridge
           switches={powered ? { s1: pairs.a, s4: pairs.a, s2: pairs.b, s3: pairs.b } : all('off')}
           push={push}
@@ -103,8 +94,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
           numbered
           label={`全桥电路，母线 ${s.bus} 伏。${state}`}
         />
-        <small className="br-colours">颜色只表示电流走哪条路，不是电线的颜色</small>
-      </div>
+      </Bench>
       <Scope
         span={SPAN}
         lanes={lanes.map((l) => ({ ...l, note: notes[l.id] }))}
