@@ -132,6 +132,8 @@ export type Currents = Record<Spot | 'capacitor' | 'load', number>
 export function currentsOf(flow: Flow, coil: number, volts: number): Currents {
   const arm = (s: Spot) => (flow[s] ?? 0) * coil
   const load = volts / LOAD_OHMS
+  // The battery feeds the coil and, through the valve, the load at the same time.
+  if (flow.in && flow.out && flow.low) return { in: coil + load, out: load, low: -coil, load, capacitor: 0 }
   return { in: arm('in'), out: arm('out'), low: arm('low'), load, capacitor: arm('out') - load }
 }
 

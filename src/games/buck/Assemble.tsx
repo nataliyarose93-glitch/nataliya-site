@@ -46,10 +46,10 @@ const GHOSTS = JOBS.map((j) => ({ ...madeOf(codeOf(LAYOUT_OF[j.want]), j.want ==
 function whyNot(result: Result, parts: Layout, want: Kind): Failure {
   if (result === 'short')
     return parts.low === 'coil'
-      ? { title: '电流停不下来，保险丝断了', hint: '看波形 2：线圈一直接在电池两端，开关管不到它，电流只升不降。没有保险丝，真的会起火。让开关守在电池这边。' }
+      ? { title: '电流停不下来，保险丝断了', hint: '看波形 2：线圈一直接在电池两端，开关管不到它，电流只升不降，几毫秒就冲到上百安。没有保险丝，真的会起火。让开关守在电池这边。' }
       : { title: '短路，保险丝断了', hint: '开关一通，电就从电池正极直接流回负极。这条路上得有线圈。真的电池要是没接保险丝，电线会烧红，电池会起火。' }
   if (result === 'spark' && parts.low === 'coil')
-    return { title: '啪！开关打坏了', hint: '线圈里的电流往下走。开关断了，它要绕过小船，再回到线圈上头。看看单向阀的箭头，挡没挡路。' }
+    return { title: '啪！开关打坏了', hint: '线圈里的电流往下走。开关断了，它要从下面流过小船和电容，再回到线圈上头。看看单向阀的箭头，挡没挡路。' }
   if (result === 'spark')
     return { title: '啪！开关打坏了', hint: '开关一断，线圈里的电流没路走，波形 1 瞬间冲出屏幕，这么高的电压会把开关打坏。它走的那条路上，要有单向阀来接班。' }
   if (result === 'dead') return { title: '没有动静', hint: '单向阀的箭头，正好挡住了电池的电。换个位置，或者掉个头。' }

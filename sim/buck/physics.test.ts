@@ -92,6 +92,9 @@ for (const a of ref.starts) {
       near(at.volts, s.volts, 0.05, 'output')
       if (at.node !== undefined) near(at.node, s.node, 0.05, 'node')
       if (at.coil !== undefined) near(at.coil, s.coil, 0.03, 'coil')
+      if (result !== 'spark') continue
+      const amps = currentsOf(flowOf(layoutOf(a), a.turned).on, at.coil!, at.volts)
+      for (const arm of SPOTS) near(amps[arm], s[arm], 0.08, arm)
     }
   })
 }

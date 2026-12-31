@@ -132,8 +132,8 @@ export function Scene({ setting, live, powered, shown = SPAN, target, range, amp
   if (powered && !(result === 'spark' && !on)) {
     const fault = kind ? undefined : faultAt(parts, turned, at)
     const coil = kind ? coilAmpsAt(kind, vin, duty, at) : fault?.coil
-    // Some hundred amps through nothing but wire. The dots stop at their largest size anyway.
-    const through = result === 'short' ? 100 : (coil ?? 0)
+    // Without the coil in the way, some hundred amps. The dots stop at their largest size anyway.
+    const through = coil ?? (result === 'short' ? 100 : 0)
     now = {
       on,
       amps: currentsOf(on || result === 'short' ? flow.on : flow.off, through, result === 'short' ? 0 : out),
@@ -290,7 +290,7 @@ function lanesOf({ fresh, waves, old, vin, target, range, amps }: LaneProps): La
           {range[1] > RATED * 0.95 ? (
             <>
               <path className="buck-rated" d={`M${px(0)} ${py(RATED)}H${px(SPAN)}`} />
-              <text className="s-text" x={px(0) + 4} y={py(RATED) + 13}>本例电容最多 {RATED} V</text>
+              <text className="s-text" x={px(0) + 94} y={py(RATED) + 13}>本例电容最多 {RATED} V</text>
             </>
           ) : null}
           {waves ? <path className="buck-out" d={waves.out.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t)} ${py(v)}`).join('')} /> : null}
