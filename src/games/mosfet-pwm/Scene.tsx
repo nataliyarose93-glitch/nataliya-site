@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { ease, useSim } from '../kit/hooks'
+import { Pause } from '../kit/Pause'
 import { Scope, type Lane } from '../kit/Scope'
 import { usePlayhead } from '../kit/usePlayhead'
 import { Circuit } from './Circuit'
@@ -87,13 +88,7 @@ export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
       <div className="g-panel pwm-bench">
         <p className={`pwm-state${powered ? (on ? ' is-on' : ' is-off') : ''}`}>
           <span>{state}</span>
-          {powered ? (
-            <button type="button" className="s-pause" aria-label={head.paused ? '继续放' : '停住'} onClick={head.toggle}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={head.paused ? 'M7 4l13 8 -13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'} />
-              </svg>
-            </button>
-          ) : null}
+          {powered ? <Pause head={head} /> : null}
         </p>
         <Circuit
           on={powered ? on : undefined}
