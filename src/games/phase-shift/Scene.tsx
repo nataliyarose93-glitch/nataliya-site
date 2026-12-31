@@ -6,6 +6,7 @@ import { SeriesCoil } from '../full-bridge/Tank'
 import { useReducedMotion } from '../kit/hooks'
 import { Pause } from '../kit/Pause'
 import { Scope, type Lane, type Tone } from '../kit/Scope'
+import '../kit/snug.css'
 import { usePlayhead } from '../kit/usePlayhead'
 import { FULL_LOAD_OHMS, HALF, RATIO, shorts, type Cycle, type Moment } from './physics'
 import { SOFT_VOLTS } from './tasks'
@@ -130,7 +131,7 @@ export function Scene({ cycle, view, live, load, happy, panel, trial, half, idle
       : { lane: 'current', value: now.i }
 
   return (
-    <div className="g-stage fb-scene ps-stage">
+    <div className="g-stage fb-scene ps-stage is-snug">
       <div className="ps-left">
         <div className="g-panel ps-bench">
           <p className={`ps-state is-${idle ? 'none' : spark ? 'spark' : pushing ? phase : 'idle'}`}>

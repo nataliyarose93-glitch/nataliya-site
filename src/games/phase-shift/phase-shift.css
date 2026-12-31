@@ -256,8 +256,12 @@
   }
 
   .ps-left {
+    grid-template-rows: auto 112px;
+    gap: 5px;
+  }
+
+  .ps-left:has(.ps-needs) {
     grid-template-rows: auto 138px;
-    gap: 0.5rem;
   }
 
   .ps-bench {
@@ -283,11 +287,12 @@
   }
 
   .ps-stage .s-scope {
-    height: 262px;
+    height: 232px;
   }
 
   .ps-fact {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.4;
   }
 }
 
