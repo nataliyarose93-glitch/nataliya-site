@@ -21,8 +21,8 @@ function whyNot(trouble: Trouble, kind: Kind, vin: number, duty: number, { volts
     return { title: '电容爆开了', hint: `断开的时间只剩 ${pct(1 - duty)}，输出冲到 ${out}，本例的电容最多承受 ${RATED} V。真的电容爆开，会喷出滚烫的液体，可能伤到眼睛。` }
   if (trouble === 'never')
     return kind === 'buck'
-      ? { title: '这样接，升不上去', hint: `中间点最高就是输入的 ${vin} V，平均下来只会更低，到不了 ${want} V。线圈得换到电池那边。` }
-      : { title: '这样接，降不下来', hint: `就算开关不动，电也会从线圈和单向阀流过去，输出至少接近 ${vin} V。要降到 ${want} V，线圈得换到小船那边。` }
+      ? { title: '这样接，升不上去', hint: `中间点最高就是输入的 ${vin} V，平均下来只会更低，到不了 ${want} V，真的设备会关机或反复重启。线圈得换到电池那边。` }
+      : { title: '这样接，降不下来', hint: `就算开关不动，电也会从线圈和单向阀流过去，输出至少接近 ${vin} V，真的 ${want} V 设备可能会烧坏。要降到 ${want} V，线圈得换到小船那边。` }
   if (kind === 'buck')
     return trouble === 'low'
       ? { title: '电压不够', hint: `中间点有 ${vin} V，可只占了 ${pct(duty)} 的时间，平均才 ${out}。接通再久一点。真的设备电压不够，会关机或反复重启。` }
@@ -220,7 +220,7 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
               <p className="buck-tip is-why" role="status">
                 {kind === 'buck'
                   ? `方波高 ${vin} V，占 ${pct(duty)} 的时间，平均下来就是 ${volts(out)}。`
-                  : `开关一断，线圈和电池一起推，从 ${vin} V 跳到 ${volts(out)}。`}
+                  : `开关一断，线圈和电池一起推，把 ${vin} V 的输入推到 ${volts(out)}。`}
               </p>
               <button type="button" className="g-btn" data-main-control onClick={next}>
                 {step === NEW_INPUTS.length - 1 ? '完成' : '下一块电池'}

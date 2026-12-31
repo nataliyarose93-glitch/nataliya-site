@@ -224,7 +224,7 @@ export function Board({ parts, turned, battery, mood, now, hot, bang, locked = [
       <No at={coilAt === 'low' ? [coilX + 48, coilY - 17] : [coilX + side - 28, 13]} n={2} />
       {now?.coil === undefined ? null : (
         <text className="board-read" x={coilAt === 'low' ? coilX + 41 : coilX + side - 15} y={coilAt === 'low' ? coilY + 26 : 18.5}>
-          {now.coil.toFixed(1)} A {now.coil < 0.02 ? '' : now.on ? '↗' : '↘'}
+          {now.coil.toFixed(1)} A {now.coil < 0.02 ? '' : now.on || hot ? '↗' : '↘'}
         </text>
       )}
       {bang ? <Bang at={bang === 'battery' ? [PINS.battery[0][0], 96] : bang === 'capacitor' ? [PINS.capacitor[0][0], 130] : SPOT_AT[bang]} /> : null}
