@@ -18,7 +18,7 @@ import {
 } from '../../src/games/llc/physics.ts'
 import { cycleOf, loadAmps, rectified, shorts, switching } from '../../src/games/llc/cycle.ts'
 import {
-  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, LOW, NEW_JOBS, outcomeOf, slipOf, tooLow, voltsAt,
+  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, lineAbove, LOW, NEW_JOBS, outcomeOf, slipOf, tooLow, voltsAt,
 } from '../../src/games/llc/tasks.ts'
 import { isGap, PARTS, partAt, timeAt } from '../../src/games/llc/timeline.ts'
 
@@ -170,6 +170,22 @@ test('round 3: every step can be solved, and what solved the one before never do
 
 test('round 3: the smallest capacitor ends past the summit, not merely short of power', () => {
   for (const job of NEW_JOBS[1]) assert.equal(outcomeOf(FARADS[0], job).trouble, 'over')
+})
+
+test('round 2: the card never gives the number that the slider shows', () => {
+  let close = 0
+  for (const { world } of CALLS)
+    for (const f of steps(HERTZ)) {
+      const s = { ...world, f, cr: FALLEN.cr }
+      if (slipOf(s) !== 'hard') continue
+      const [slider, line] = [f, edgeOf(s)].map((v) => (v / 1e3).toFixed(0))
+      if (!shorts(cycleOf(s), s.vbus)) assert.notEqual(line, slider)
+      else {
+        assert.notEqual(Number(lineAbove(f, edgeOf(s))), Number(slider))
+        if (line === slider) close++
+      }
+    }
+  assert.ok(close > 0)
 })
 
 test('round 3: the card never gives the same number for the danger line and for the chip', () => {

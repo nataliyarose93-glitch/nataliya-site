@@ -87,3 +87,9 @@ export function tooLow(f: number, edge: number): string {
   const pair = [whole, tenths].find(([a, b]) => a !== b)
   return pair ? `低于 ${pair[0]} kHz 就危险，芯片却降到了 ${pair[1]} kHz` : `低于 ${tenths[0]} kHz 就危险，芯片还是低了一点点`
 }
+
+/** The danger line in kHz, for a card under a slider that shows `f` in whole numbers. */
+export const lineAbove = (f: number, edge: number) => {
+  const whole = (edge / 1e3).toFixed(0)
+  return whole === (f / 1e3).toFixed(0) ? (edge / 1e3).toFixed(1) : whole
+}
