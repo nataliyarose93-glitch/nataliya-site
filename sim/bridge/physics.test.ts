@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  FEWEST, gap, HIGH, KNOWN, loadAmps, LONGEST, LONGEST_PLAIN, LOW, MARGIN, MOST, NEW_JOBS, openings, outputVolts, PLAIN, pulse,
+  FEWEST, gap, HIGH, KNOWN, loadAmps, LONGEST, LONGEST_PLAIN, lost, LOW, MARGIN, MOST, NEW_JOBS, openings, outputVolts, PLAIN, pulse,
   ratio, RIGHT_TURNS, SHORTEST, shorts, SPAN, stretches, swing, troubleOf, type Setting,
 } from '../../src/games/bridge/physics.ts'
 import { dotWidth } from '../../src/games/full-bridge/board.ts'
@@ -129,8 +129,19 @@ test('each cause is named right', () => {
 })
 
 test('the numbers on the page', () => {
-  assert.equal(outputVolts(KNOWN).toFixed(1), '47.0')
-  assert.equal(outputVolts({ ...KNOWN, f: 400e3 }).toFixed(1), '45.0')
-  assert.equal(outputVolts({ ...KNOWN, f: 400e3, turns: 30 }).toFixed(1), '48.1')
-  assert.equal(outputVolts({ ...KNOWN, slow: 0 }).toFixed(1), '44.6')
+  const volts = (change: Partial<Setting> = {}) => outputVolts({ ...KNOWN, ...change }).toFixed(1)
+  assert.deepEqual([KNOWN.bus, KNOWN.turns, RIGHT_TURNS, KNOWN.f, KNOWN.slow], [400, 32, 4, 200e3, 120e-9])
+  assert.equal(ns(KNOWN.dead), '220 ns')
+  assert.equal((KNOWN.bus / KNOWN.turns) * RIGHT_TURNS, 50)
+  assert.equal(ns(gap(KNOWN)), '100 ns')
+  assert.equal(ns(MARGIN), '50 ns')
+  assert.deepEqual([LOW, HIGH], [46, 52])
+  assert.equal(lost(KNOWN).toFixed(4), '0.0400')
+  assert.equal(lost({ ...KNOWN, f: 400e3 }).toFixed(4), '0.0800')
+  assert.equal(volts(), '47.0')
+  assert.equal(volts({ f: 400e3 }), '45.0')
+  // The careful estimate counts the whole dead time as lost.
+  assert.equal(volts({ slow: 0 }), '44.6')
+  assert.equal(volts({ turns: 30 }), '50.2')
+  assert.equal(volts({ turns: 30, slow: 0 }), '47.6')
 })
