@@ -44,6 +44,10 @@ const RUNAWAY = (slices: number[], amps: number): Failure => ({
   hint: `第 ${slices.join('、')} 段接通太久，线圈来不及放空，电流一轮轮往上堆，到了 ${amp(amps)}。真的开关管会瞬间烧穿，碎片可能飞出来。`,
 })
 
+/** Slices whose on-time leaves the coil too little time to run empty. */
+const tooLong = (cycles: Cycle[], slices: number[]) =>
+  slices.filter((k) => cycles.some((c, n) => Math.floor((n * SLICES) / cycles.length) === k && c.duty > 1 - c.volts / BUS)).map((k) => k + 1)
+
 /** The slice whose current is farthest from the dashed line. */
 const farthest = (shape: Shape, slices: number[]) =>
   slices.reduce((a, b) => (Math.abs(shape.slices[b] - aimOf(b)) > Math.abs(shape.slices[a] - aimOf(a)) ? b : a))
@@ -51,14 +55,14 @@ const farthest = (shape: Shape, slices: number[]) =>
 /** Step 1: only the two slices in the middle, against the dashed line. */
 function missed(shape: Shape, cycles: Cycle[]): Failure | undefined {
   const top = Math.max(...cycles.map((c) => c.top))
-  if (shape.amps > PILED) return RUNAWAY([3, 4].filter((k) => offBy(shape, k) > 1).map((k) => k + 1), top)
+  if (shape.amps > PILED) return RUNAWAY(tooLong(cycles, [3, 4]), top)
   for (const k of [3, 4]) {
     const off = offBy(shape, k)
     if (Math.abs(off) <= NEAR) continue
     const numbers = `第 ${k + 1} 段平均 ${amp(shape.slices[k])}，虚线要 ${amp(aimOf(k))}。`
     return off < 0
       ? { title: '还没够到虚线', hint: `${numbers}接通再久一点，让电流冲得更高。真的电源进来的电不够，母线会往下掉，最后停机。` }
-      : { title: '冲过虚线了', hint: `${numbers}接通短一点。真的电源进来的电用不完，母线会一直往上涨，要停机保护。` }
+      : { title: '冲过虚线了', hint: `${numbers}接通短一点。要是整条都冲过虚线，真的电源进来的电就用不完，母线会一直往上涨，要停机保护。` }
   }
 }
 
@@ -69,7 +73,7 @@ function misshaped(shape: Shape, cycles: Cycle[]): Failure | undefined {
   const kw = `${((shape.watts * EFFICIENCY) / 1000).toFixed(1)}\u00a0kW`
   const slices = Array.from({ length: SLICES }, (_, k) => k)
   if (why === 'piled')
-    return RUNAWAY(slices.filter((k) => offBy(shape, k) > 1.5).map((k) => k + 1), Math.max(...cycles.map((c) => c.top)))
+    return RUNAWAY(tooLong(cycles, slices), Math.max(...cycles.map((c) => c.top)))
   if (why === 'overload')
     return {
       title: `${amp(shape.amps)}，超过了 16 A 插座`,

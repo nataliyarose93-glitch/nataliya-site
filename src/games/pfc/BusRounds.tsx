@@ -68,8 +68,8 @@ function Scene({ event, run, live, shown, waiting = false, ghost, until = SPAN, 
   const filling = flows.capacitor > 0
   const state = waiting ? '换了条件，还没开始'
     : stopped ? `停机了，母线上还有 ${run.stop!.volts} V`
-    : filling ? '进来的比用掉的多：电容在充'
-    : '进来的比用掉的少：电容在放'
+    : filling ? '这一刻进来的多：电容在充'
+    : '这一刻进来的少：电容在放'
   const steady = moment.bus > STEADY[0] && moment.bus < STEADY[1]
   const mood: Mood = waiting || stopped ? 'sleepy' : steady ? 'happy' : 'worried'
 
@@ -235,7 +235,7 @@ export function HoldTheBus({ win, fail, live, kept }: RoundProps) {
   const trial = useTrial(live, 0.9, () => {
     const failure = whyNot(event, amps, run)
     if (failure) return fail(failure)
-    win(`220 V × ${amp(amps)}，扣掉损耗，正好送进 ${kw(delivered(MAINS, amps))} 左右。`)
+    win(`220 V × ${amp(amps)}，扣掉损耗，送进 ${kw(delivered(MAINS, amps))}，用掉 ${kw(event.watts[1])}。两边越接近，母线越稳。`)
   })
   const locked = trial.running || !drawn
   const dock = useHandOver(`${picked} ${drawn}`)
@@ -329,8 +329,8 @@ function Deciding({ step, nextStep, win, fail, live, misses, kept }: RoundProps)
             <div className="g-dock-row">
               <p className="pfc-tip is-why" role="status">
                 {isLoad(event)
-                  ? `用得少了，进来的也要少。220 V × ${amp(amps)}，扣掉损耗，差不多就是 ${kw(watts)}。`
-                  : `电压低了，电流补上。${mains} V × ${amp(amps)}，扣掉损耗，还是 ${kw(watts)} 左右。`}
+                  ? `用得少了，进来的也要少。220 V × ${amp(amps)}，扣掉损耗，送进 ${kw(delivered(mains, amps))}，用掉 ${kw(watts)}。两边越接近，母线越稳。`
+                  : `电压低了，电流补上。${mains} V × ${amp(amps)}，扣掉损耗，送进 ${kw(delivered(mains, amps))}，用掉 ${kw(watts)}。两边越接近，母线越稳。`}
               </p>
               <button type="button" className="g-btn" data-main-control onClick={() => (last ? win() : nextStep())}>
                 {last ? '完成' : '下一个'}

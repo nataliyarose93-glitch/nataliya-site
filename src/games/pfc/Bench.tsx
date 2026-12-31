@@ -20,7 +20,7 @@ export const Bench = ({ state, head, colours, ...board }: Props) => (
     <Board {...board} />
     <p className="pfc-note">
       <em className="hazard-tag">高压 · 碰到会致命</em>
-      <span>{colours}，不是电线的颜色</span>
+      <span>{colours}。蓝的不是零线，绿的不是地线</span>
     </p>
   </div>
 )
