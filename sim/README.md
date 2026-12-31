@@ -135,7 +135,7 @@ A flyback from a 310 to 430 V bus: 60 primary turns, 6 mH, 65 kHz, 1.5 % leakage
 | Voltage on the switch while the core gives | 0.7 % |
 | Ripple at the output | 0.03 V |
 
-The game is nearly always the higher one, so a real output is a little lower than drawn. For the example on the page it is 11.8 V instead of 12.0 V.
+The game is nearly always the higher one, so a real output is a little lower than drawn. For the example on the page it is 11.8 V instead of 12.0 V. The voltage on the switch, spike included, is the other way round: for what the rounds show, the game is 0.3 to 1.4 % too low, 556 V instead of 561 V in the example.
 
 What the game leaves out:
 
