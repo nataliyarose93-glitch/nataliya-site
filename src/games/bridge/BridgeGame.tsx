@@ -1,7 +1,6 @@
 import type { GameProps } from '../../levels/types'
 import { Game, type Round } from '../kit/Game'
 import { Choose, Decide, Watch } from './rounds'
-import './bridge.css'
 
 const ROUNDS: Round[] = [
   {

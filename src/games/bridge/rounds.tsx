@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Brief } from '../kit/Brief'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts, type Verdict } from '../kit/Guess'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
-import { useTrial } from '../kit/useTrial'
+import { Trial } from '../kit/Trial'
+import { useHandOn } from '../kit/useHandOn'
 import {
   FEWEST, gap, HIGH, KNOWN, LONGEST, LONGEST_PLAIN, LOW, MOST, NEW_JOBS, outputVolts, PLAIN, RIGHT_TURNS, SHORTEST, shorts,
   troubleOf, type Setting, type Trouble,
@@ -20,15 +21,6 @@ const DeadTime = ({ min = SHORTEST, max = LONGEST, label = '空档', ...rest }: 
 const Turns = (p: ControlProps) => (
   <Slider label="左边线圈" hint={`右边每半边 ${RIGHT_TURNS} 圈`} unit="圈" min={FEWEST} max={MOST} step={1} format={(v) => v.toFixed(0)} compact {...p} />
 )
-
-/** The button just pressed is gone, so hand the keyboard on to what replaced it. */
-function useHandOn(stage: number) {
-  const dock = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (stage > 0) dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
-  }, [stage])
-  return dock
-}
 
 /* —— Round 1: guess, then watch —— */
 
@@ -107,49 +99,11 @@ const reasons: Record<Trouble, (s: Setting, free?: boolean) => Failure> = {
   }),
 }
 
-type CommitProps = {
-  round: RoundProps
-  setting: Setting
-  button: string
-  /** Seconds the result is shown before it is judged. A short always gets time to be seen. */
-  seconds: number
-  last: boolean
-  /** Both dead time and turns are the player's. */
-  free?: boolean
-  note?: string
-  scene: (running: boolean) => ReactNode
-  /** Something to answer before the controls appear. */
-  guess?: ReactNode
-  children: (locked: boolean) => ReactNode
-}
-
-function Commit({ round: { win, fail, nextStep, live }, setting, button, seconds, last, free, note, scene, guess, children }: CommitProps) {
-  const trial = useTrial(live, shorts(setting) ? 2.3 : seconds, () => {
-    const trouble = troubleOf(setting)
-    if (trouble) return fail(reasons[trouble](setting, free))
-    if (last) return win(note)
-    nextStep()
-  })
-  const locked = trial.running
-  const dock = useHandOn(guess === undefined ? 0 : guess ? -1 : 1)
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && e.target instanceof HTMLInputElement && !locked) trial.start()
-  }
-  return (
-    <>
-      {scene(locked || !live)}
-      <Dock>
-        <div ref={dock} className="br-dock" onKeyDown={onKeyDown}>
-          {guess || (
-            <>
-              {children(locked)}
-              <button type="button" className="g-btn" disabled={locked} onClick={trial.start}>{button}</button>
-            </>
-          )}
-        </div>
-      </Dock>
-    </>
-  )
+/** A short always gets time to be seen. */
+const secondsFor = (s: Setting, seconds: number) => (shorts(s) ? 2.3 : seconds)
+const judge = (s: Setting, free?: boolean) => {
+  const trouble = troubleOf(s)
+  return trouble && reasons[trouble](s, free)
 }
 
 type Lower = 'primary' | 'output' | 'both'
@@ -169,11 +123,11 @@ function ChooseDead(p: RoundProps) {
   const [dead, setDead] = useKept(p.kept, 'dead', LONGEST - 40e-9)
   const setting = { ...KNOWN, dead }
   return (
-    <Commit
+    <Trial
       round={p}
-      setting={setting}
+      judge={() => judge(setting)}
       button="就用它"
-      seconds={1}
+      seconds={secondsFor(setting, 1)}
       last={false}
       scene={(running) => <Scene key={String(running)} setting={setting} live={p.live} load="lamp" limits trial={running} />}
     >
@@ -183,7 +137,7 @@ function ChooseDead(p: RoundProps) {
           <DeadTime value={dead} onChange={setDead} disabled={locked} />
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }
 
@@ -193,11 +147,11 @@ function ChooseTurns(p: RoundProps) {
   const guess = LOWERS[picked]?.id
   const setting = { ...KNOWN, turns }
   return (
-    <Commit
+    <Trial
       round={p}
-      setting={setting}
+      judge={() => judge(setting)}
       button="就用它"
-      seconds={1}
+      seconds={secondsFor(setting, 1)}
       last
       note={
         // Below the limit if the whole dead time is lost, which is how the page checks this design.
@@ -218,7 +172,7 @@ function ChooseTurns(p: RoundProps) {
           {turns !== START_TURNS && guess ? <Verdicts items={[verdictOf(guess)]} /> : null}
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }
 
@@ -236,12 +190,11 @@ export function Decide(p: RoundProps) {
     { what: '关断', from: nano(KNOWN.slow), to: `${nano(job.slow)} ns` },
   ].filter((c) => !c.to.startsWith(`${c.from} `))
   return (
-    <Commit
+    <Trial
       round={p}
-      setting={setting}
+      judge={() => judge(setting, true)}
       button="启动"
-      seconds={2.8}
-      free
+      seconds={secondsFor(setting, 2.8)}
       last={step === NEW_JOBS.length - 1}
       note={`这次是 ${kilo(job.f)} kHz，空档 ${nano(dead)} ns，匝比 ${turns} : ${RIGHT_TURNS}，算出来 ${outputVolts(setting).toFixed(1)} V，真的会再低一点。`}
       scene={(running) => (
@@ -266,6 +219,6 @@ export function Decide(p: RoundProps) {
           </div>
         </>
       )}
-    </Commit>
+    </Trial>
   )
 }

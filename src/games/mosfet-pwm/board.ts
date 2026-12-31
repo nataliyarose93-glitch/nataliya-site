@@ -2,7 +2,8 @@
  * Where everything in the circuit sits. `sim/mosfet-pwm/physics.test.ts` joins these wires up and checks
  * that every pin ends on the node it has in the ngspice netlist.
  */
-export type Point = [number, number]
+import type { Point } from '../kit/board.ts'
+
 type Part = 'battery' | 'upper' | 'lower' | 'coil' | 'capacitor' | 'load'
 
 export const BOARD = { width: 384, height: 190 }
