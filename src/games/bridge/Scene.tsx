@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { FullBridge, type SwitchState } from '../full-bridge/FullBridge'
-import { Bench } from '../kit/Bench'
+import { Panel } from '../kit/Panel'
 import { useReducedMotion } from '../kit/hooks'
 import { Scope, type Lane } from '../kit/Scope'
 import {
@@ -77,7 +77,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
 
   return (
     <div className="g-stage fb-scene br-stage">
-      <Bench state={state} tone={powered ? now.push : 'none'} playhead={powered ? head : undefined}>
+      <Panel state={state} tone={powered ? now.push : 'none'} playhead={powered ? head : undefined}>
         <FullBridge
           switches={powered ? { s1: pairs.a, s4: pairs.a, s2: pairs.b, s3: pairs.b } : all('off')}
           push={push}
@@ -94,7 +94,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
           numbered
           label={`全桥电路，母线 ${s.bus} 伏。${state}`}
         />
-      </Bench>
+      </Panel>
       <Scope
         span={SPAN}
         lanes={lanes.map((l) => ({ ...l, note: notes[l.id] }))}

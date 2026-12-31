@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Pause } from './Pause'
 import type { Playhead } from './usePlayhead'
-import './bench.css'
+import './panel.css'
 
 type Props = {
   /** What happens at this moment, and the colour that goes with it. */
@@ -12,7 +12,7 @@ type Props = {
 }
 
 /** A drawing that follows a `Scope`, with what it does in words and a button to stop it. */
-export const Bench = ({ state, tone, playhead, children }: Props) => (
+export const Panel = ({ state, tone, playhead, children }: Props) => (
   <div className="g-panel br-bench">
     <p className={`br-state is-${tone}`}>
       <span>{state}</span>

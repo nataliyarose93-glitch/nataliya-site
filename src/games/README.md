@@ -27,7 +27,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
 | `kit/Trial.tsx` | A round of see, guess, use: scene, guess, controls, commit button. `useHandOn.ts` keeps the keyboard in the dock when a button is replaced |
-| `kit/Bench.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
+| `kit/Panel.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. Body diodes are not drawn: a level where current goes on while the switches are open, such as the LLC, has to add them. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
 | `flyback/board.ts`, `flyback/Circuit.tsx` | The flyback with its core and air gap. `sim/flyback` checks the drawing. Clamp and leakage are not drawn |

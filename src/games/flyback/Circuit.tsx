@@ -1,6 +1,6 @@
 import { Face, type Mood } from '../how-smps-works/art'
 import { dotWidth, lengthOf, type Place } from '../full-bridge/board'
-import { winding } from '../full-bridge/winding'
+import { winding } from '../full-bridge/FullBridge'
 import { BOARD, FLOWS, JOINTS, PINS, WIRES } from './board'
 import { FULL_AMPS, PRIMARY_TURNS, type State } from './physics'
 

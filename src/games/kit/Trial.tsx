@@ -2,7 +2,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { Dock, type Failure, type RoundProps } from './Game'
 import { useHandOn } from './useHandOn'
 import { useTrial } from './useTrial'
-import './bench.css'
+import './panel.css'
 
 type Props = {
   round: RoundProps

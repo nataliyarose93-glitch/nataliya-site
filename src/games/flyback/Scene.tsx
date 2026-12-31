@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { Bench } from '../kit/Bench'
+import { Panel } from '../kit/Panel'
 import { useReducedMotion } from '../kit/hooks'
 import { Scope } from '../kit/Scope'
 import { useBeats, type Beat } from '../kit/useBeats'
@@ -82,7 +82,7 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
 
   return (
     <div className="g-stage fb-scene br-stage">
-      <Bench state={powered ? words.state : '开关没动，母线已带电'} tone={powered ? words.art : 'none'} playhead={powered ? head : undefined}>
+      <Panel state={powered ? words.state : '开关没动，母线已带电'} tone={powered ? words.art : 'none'} playhead={powered ? head : undefined}>
         <Circuit
           state={!powered ? undefined : burst ? 'store' : now.part.state}
           burst={burst}
@@ -95,7 +95,7 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
           mood={!powered ? 'sleepy' : burst || wrong || over.amps || over.volts ? 'worried' : 'happy'}
           name={name}
         />
-      </Bench>
+      </Panel>
       <Scope
         span={span}
         lanes={lanes.map((l) => ({ ...l, note: notes[l.id] }))}

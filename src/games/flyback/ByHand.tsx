@@ -1,4 +1,4 @@
-import { Bench } from '../kit/Bench'
+import { Panel } from '../kit/Panel'
 import { Dock, type RoundProps } from '../kit/Game'
 import { useSim } from '../kit/hooks'
 import { Scope } from '../kit/Scope'
@@ -77,7 +77,7 @@ export function ByHand({ win, fail, live, misses }: RoundProps) {
   return (
     <>
       <div className="g-stage fb-scene br-stage">
-        <Bench state={state} tone={burst ? 'short' : on ? 'a' : giving ? 'b' : 'none'}>
+        <Panel state={state} tone={burst ? 'short' : on ? 'a' : giving ? 'b' : 'none'}>
           <Circuit
             state={on || burst ? 'store' : giving ? 'release' : 'empty'}
             burst={burst}
@@ -90,7 +90,7 @@ export function ByHand({ win, fail, live, misses }: RoundProps) {
             mood={s.end === 'burnt' ? 'dead' : burst ? 'worried' : s.end === 'done' ? 'happy' : 'sleepy'}
             name="控制板"
           />
-        </Bench>
+        </Panel>
         <Scope
           span={SPAN}
           lanes={lanes.map((l) => ({
