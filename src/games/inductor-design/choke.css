@@ -1,75 +1,88 @@
 .choke-stage {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.8fr) minmax(0, 1.12fr);
 }
 
-.choke-scene {
-  height: 372px;
-  padding: 0.6rem 0.8rem;
+.choke-stage > .pfc-bench,
+.choke-cut,
+.choke-waves {
+  height: 384px;
 }
 
-.choke-side {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  height: 372px;
+/* —— The coil, cut open —— */
+.choke-cut {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
 }
 
-.choke-side .g-plot {
-  height: auto;
+.choke-cut .g-art {
+  flex: 1;
+  width: 100%;
   min-height: 0;
 }
 
-.choke-meters {
+.choke-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.choke-head small {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--g-ink-2);
+}
+
+.choke-facts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem 1rem;
-  padding: 0.6rem 0.9rem;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 0.9rem;
 }
 
-/* With the core's own meter there are five; heat takes the space of two. */
-.is-tight .choke-meters {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.is-tight .choke-meters > :last-child {
-  grid-column: span 2;
-}
-
-.choke-heat {
+.choke-facts > div {
   display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
 }
 
-.choke-heat i {
-  position: static;
-  flex: none;
+.choke-facts dt {
+  color: var(--g-ink-2);
 }
 
-.choke-heat .is-copper {
-  background: #ea8a2f;
-}
-
-.choke-heat .is-iron {
-  background: #7f93ab;
-}
-
-.g-meter .choke-split {
+.choke-facts dd {
   display: flex;
-  gap: 0.7rem;
+  flex: 1;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.choke-split span::before {
-  content: '';
-  display: inline-block;
-  width: 0.65em;
-  height: 0.65em;
-  margin-right: 0.25em;
-  border-radius: 2px;
-  background: #ea8a2f;
+.choke-facts em {
+  font-style: normal;
 }
 
-.choke-split span + span::before {
-  background: #7f93ab;
+.choke-facts em.is-bad {
+  padding: 0 0.35em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.choke-facts small {
+  min-width: 4.3em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--g-ok);
 }
 
 .choke-case {
@@ -86,19 +99,13 @@
   stroke-dasharray: 8 5;
 }
 
-.choke-band {
-  fill: var(--g-fill);
-  opacity: 0.35;
-}
-
 .choke-spill {
   fill: var(--g-warn-fill);
-  opacity: 0.55;
 }
 
 .choke-note,
 .choke-note text {
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 700;
   fill: var(--g-ink);
 }
@@ -110,70 +117,173 @@
   paint-order: stroke;
 }
 
+/* —— The current —— */
+.choke-waves {
+  display: grid;
+  grid-template-rows: 146px 232px;
+  gap: 6px;
+}
+
+.choke-waves .s-scope {
+  height: auto;
+}
+
+.choke-half {
+  position: relative;
+  overflow: hidden;
+}
+
+.choke-half svg {
+  position: absolute;
+  inset: 0;
+}
+
+.choke-half.is-faded svg {
+  opacity: 0.5;
+}
+
+.choke-title {
+  top: 3px;
+}
+
+.choke-lens {
+  fill: var(--g-ink-2);
+  opacity: 0.16;
+}
+
+.choke-band {
+  fill: var(--g-fill);
+  fill-opacity: 0.45;
+  stroke: var(--g-fill);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.choke-band.is-over {
+  fill: var(--g-hot);
+  stroke: var(--g-hot);
+}
+
+.choke-mean {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+}
+
+.choke-old {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+/* —— Controls —— */
+.choke-dock {
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (min-width: 900px) {
+  .choke-sliders:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  .choke-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .choke-cut {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: center;
+    height: 190px;
+  }
+
+  .choke-cut .g-art {
+    grid-row: 1 / -1;
+    height: 100%;
+  }
+
+  .choke-head {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: wrap;
+  }
+
+  .choke-head small {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .choke-facts {
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 720px) {
   .choke-stage {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .g-scene.choke-scene {
-    height: 160px;
-    padding: 0.3rem 0.5rem;
-  }
-
-  .choke-side {
-    grid-template-rows: 88px auto;
-    gap: 0.5rem;
+  .choke-stage > .pfc-bench,
+  .choke-waves {
     height: auto;
   }
 
-  .choke-meters {
-    gap: 0.2rem 0.8rem;
-    padding: 0.35rem 0.7rem 0.45rem;
+  /* Next to the sliders: that is what they change. */
+  .choke-cut {
+    grid-row: 3;
+    height: 152px;
+    padding: 0.35rem 0.6rem;
   }
 
-  .choke-meters .g-meter-head {
-    font-size: 0.78rem;
-    white-space: nowrap;
+  .choke-facts {
+    font-size: 0.82rem;
   }
 
-  .choke-meters .g-meter-head strong {
-    font-size: 1rem;
+  .choke-facts > div {
+    gap: 0.25rem;
   }
 
-  .choke-meters .g-meter-bar {
-    height: 13px;
+  .choke-facts dd {
+    gap: 0.3rem;
   }
 
-  .choke-meters small {
-    font-size: 0.72rem;
+  .choke-facts small {
+    min-width: 4em;
+    font-size: 0.75rem;
+  }
+
+  .choke-waves {
+    grid-template-rows: 96px 156px;
   }
 
   /* Three sliders have to fit above a phone browser's toolbars. */
-  .is-tight .g-scene.choke-scene {
-    height: 128px;
-  }
-
-  .is-tight .choke-side {
-    grid-template-rows: 74px auto;
-  }
-
-  .is-tight .choke-meters small:not(.choke-split) {
-    display: none;
-  }
-
   .choke-sliders:has(> :nth-child(3)) {
     gap: 0.35rem;
   }
 
   .choke-sliders:has(> :nth-child(3)) .g-slider {
     display: grid;
-    grid-template-columns: 4.2rem minmax(0, 1fr);
+    grid-template-columns: 5rem minmax(0, 1fr);
     align-items: center;
   }
 
   .choke-sliders:has(> :nth-child(3)) .g-slider-head {
     display: block;
     line-height: 1.2;
+  }
+
+  .choke-sliders:has(> :nth-child(3)) .g-slider-label small {
+    display: inline;
+    margin-left: 0.35em;
+    font-size: 0.72rem;
   }
 
   .choke-sliders:has(> :nth-child(3)) .g-slider-value {
@@ -184,15 +294,5 @@
   .choke-sliders:has(> :nth-child(3)) .g-slider-row {
     gap: 0.4rem;
     margin: 0;
-  }
-}
-
-@media (min-width: 900px) {
-  .choke-sliders:has(> :nth-child(3)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .choke-sliders:has(> :nth-child(3)) .g-slider-row {
-    gap: 0.35rem;
   }
 }
