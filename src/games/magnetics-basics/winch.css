@@ -149,3 +149,10 @@
     font-size: 15px;
   }
 }
+
+/* The longest line takes two rows here. Its place is kept, so that the drawing below does not jump. */
+@media (max-width: 380px) {
+  .winch-stage .s-state {
+    min-height: 46px;
+  }
+}

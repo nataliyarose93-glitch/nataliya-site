@@ -96,7 +96,7 @@ function Look({ live, nextStep, job, from, control, enough, ask, answer }: LookP
 
 /* —— What goes wrong —— */
 
-const BURNT = '真的管子会这样烧坏，还可能变成短路。'
+const BURNT = '真的管子会这样烧坏，还可能变成短路，12 V 就直接通到 5 V 的电机上。'
 type Advice = Record<Trouble, string>
 
 function failure(rig: Rig, limit: number, trouble: Trouble, advice: Advice): Failure {
@@ -104,6 +104,10 @@ function failure(rig: Rig, limit: number, trouble: Trouble, advice: Advice): Fai
   const most = `${Math.round(fill * 100)}%`
   if (trouble === 'ripple') return { title: '电流起伏太大，管子烧了', hint: `电流冲到 ${showAmps(peak, limit)}。${BURNT}${advice.ripple}` }
   if (trouble === 'full') return { title: '磁芯满了，电流猛冲', hint: `磁芯装到 ${most}，线圈拦不住电流，管子烧了。${BURNT}${advice.full}` }
+  if (fill > 1) return {
+    title: '吊起来了，可磁芯已经满了',
+    hint: `磁芯装到 ${most}，本例最多 ${SAFE_FILL * 100}%。电流已经在往上冲，东西再重一两成，管子就会烧。${advice.margin}`,
+  }
   return {
     title: '吊起来了，可磁芯没留余量',
     hint: `磁芯装到 ${most}，本例最多 ${SAFE_FILL * 100}%。东西再重一点，磁芯再热一点，电流就会猛冲。${advice.margin}`,

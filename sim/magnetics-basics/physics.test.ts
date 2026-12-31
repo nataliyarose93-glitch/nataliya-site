@@ -107,6 +107,16 @@ test('nothing that passes fills the hot core beyond the margin', () => {
   }
 })
 
+test('a full core that still lifts burns the switch with one or two tenths more load', () => {
+  const rigs: [Rig, number][] = [
+    ...turns.map((n): [Rig, number] => [{ turns: n, gap: 0, amps: MELON.amps }, MELON.limit]),
+    ...gaps.flatMap((gap) => [{ turns: PIANO_TURNS, ...PIANO }, ...NEW_JOBS].map((j): [Rig, number] => [{ turns: j.turns, gap, amps: j.amps }, j.limit])),
+  ]
+  const full = rigs.filter(([rig, limit]) => troubleOf(rig, limit) === 'margin' && view(rig).fill > 1)
+  assert.ok(full.length > 5)
+  for (const [rig, limit] of full) assert.ok(view({ ...rig, amps: rig.amps * 1.2 }).peak > limit, nameOf(rig))
+})
+
 test('the last round follows from the one before: scale the gap with current times turns', () => {
   assert.equal(piano(KNOWN.gap), undefined)
   for (const { turns: n, amps, limit, cargo } of NEW_JOBS) {
@@ -129,6 +139,7 @@ test('the worked example on the page', () => {
   assert.equal(((11.3 * 5.3) / (12 * 20)).toFixed(2), '0.25')
   assert.equal(pull({ turns: n, gap: gap / 1e3 }, amps).flux.toFixed(2), '0.25')
   assert.equal(fullAt(CORE, gap / 1e3).toFixed(2), '0.36')
+  assert.equal(fullAt(CORE, 0).toFixed(2), '0.32')
   assert.equal((view(KNOWN).fill * 100).toFixed(0), '70')
   const heavier = view({ ...KNOWN, amps: 4.4 })
   assert.deepEqual([heavier.peak.toFixed(1), (heavier.fill * 100).toFixed(0)], ['5.7', '75'])

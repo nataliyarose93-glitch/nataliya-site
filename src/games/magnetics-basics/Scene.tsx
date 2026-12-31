@@ -51,11 +51,10 @@ export function Scene({ job, turns, gap, live, limits, ghost, before, burnt = fa
     [seen, limit, limits, ghost, title, spike],
   )
 
-  const state = burnt ? '电流太大，上管烧了'
-    : before ? '还没通电'
-    : moment.fill > 1 ? '磁芯满了：线圈拦不住，电流猛冲'
+  const doing = moment.fill > 1 ? (on ? '磁芯满了：线圈拦不住，电流猛冲' : '磁芯还满着：电流掉得很快')
     : on ? '上管通：电池送电，电流往上爬'
     : '上管断：电流绕小圈，往下滑'
+  const state = burnt ? '电流太大，上管烧了' : before ? '还没通电' : preview ? `预演｜${doing}` : doing
   const text = `线圈电流最高 ${showAmps(seen.peak, limit)}，磁芯最满 ${Math.round(seen.fill * 100)}%`
 
   return (
