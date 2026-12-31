@@ -10,6 +10,8 @@ const VOLTS: [number, number] = [18, 74]
 const SQUEEZE = 55
 const squeeze = (v: number) => (v < SQUEEZE ? v : SQUEEZE + (VOLTS[1] - SQUEEZE) * (1 - Math.exp((SQUEEZE - v) / 22)))
 const SIDE = 14
+/** Where the words at the lower left end that say the switches may burst. */
+const WARNING = SIDE + 76
 
 export type Stops = Partial<Record<Leg, Setting>>
 type Props = {
@@ -37,6 +39,7 @@ export function Hill({ stops, view, chip, secret, idle }: Props) {
   // Only in an outage does the chip come near the summit.
   const danger = chip && !idle && view === 'outage'
   const edge = useMemo(() => (danger ? edgeOf({ cr, lm, ratio, load, vbus }) : 0), [danger, cr, lm, ratio, load, vbus])
+  const warns = danger && px(edge) > 90
   const path = line.map(([f, v], i) => `${i ? 'L' : 'M'}${px(f).toFixed(1)} ${py(v).toFixed(1)}`).join('')
 
   const mark = (leg: Leg) => {
@@ -52,10 +55,12 @@ export function Hill({ stops, view, chip, secret, idle }: Props) {
     const aside = leg === 'day' && stops.night && Math.abs(px(stops.night.f) - x) < 24 ? 26 : 0
     const text = `${NAMES[leg]}${good && chip ? '' : ` ${volts.toFixed(1)} V`}`
     const half = text.length > 2 ? 40 : 15
+    // Its name must not cover that warning.
+    const warned = leg === 'outage' && !up && warns && y + 23 > floor - 22
     return (
       <g key={leg} className={`llc-mark ${idle ? 'is-old' : failing || !good ? 'is-bad' : leg === view ? 'is-good' : 'is-other'}`}>
         <circle cx={x} cy={y} r={leg === view ? 7 : 5.5} />
-        <text x={Math.max(half + 4, Math.min(width - half - 4, x - aside))} y={up ? y - 13 : y + 23} textAnchor="middle">{text}</text>
+        <text x={Math.max(half + 4, Math.min(width - half - 4, warned ? Math.max(x, WARNING + half) : x - aside))} y={up ? y - 13 : y + 23} textAnchor="middle">{text}</text>
       </g>
     )
   }
@@ -91,7 +96,7 @@ export function Hill({ stops, view, chip, secret, idle }: Props) {
           <text className="s-text" x={px(NATURAL)} y={height - 4} textAnchor="middle">谐振 {(NATURAL / 1e3).toFixed(0)}</text>
           <text className="s-text" x={width - SIDE} y={height - 4} textAnchor="end">kHz</text>
           <text className="s-text is-limit" x={SIDE + 6} y={py(HIGH) - 5}>本例 {LOW}～{HIGH} V</text>
-          {danger && px(edge) > 90 ? <text className="llc-warn" x={SIDE + 6} y={floor - 8}>可能炸管子</text> : null}
+          {warns ? <text className="llc-warn" x={SIDE + 6} y={floor - 8}>可能炸管子</text> : null}
           {legs.filter((leg) => leg !== view).map(mark)}
           {mark(view)}
         </svg>
