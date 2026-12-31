@@ -48,12 +48,14 @@ export function Hill({ stops, view, chip, secret, idle }: Props) {
     const [x, y] = [px(s.f), py(volts)]
     // The normal day is named above its point and the other two below, where they never meet.
     const up = leg === 'day' || y + 24 > floor
+    // At the end of the range the night can sit right above the day, so its name steps aside.
+    const aside = leg === 'day' && stops.night && Math.abs(px(stops.night.f) - x) < 24 ? 26 : 0
     const text = `${NAMES[leg]}${good && chip ? '' : ` ${volts.toFixed(1)} V`}`
     const half = text.length > 2 ? 40 : 15
     return (
       <g key={leg} className={`llc-mark ${idle ? 'is-old' : failing || !good ? 'is-bad' : leg === view ? 'is-good' : 'is-other'}`}>
         <circle cx={x} cy={y} r={leg === view ? 7 : 5.5} />
-        <text x={Math.max(half + 4, Math.min(width - half - 4, x))} y={up ? y - 13 : y + 23} textAnchor="middle">{text}</text>
+        <text x={Math.max(half + 4, Math.min(width - half - 4, x - aside))} y={up ? y - 13 : y + 23} textAnchor="middle">{text}</text>
       </g>
     )
   }
