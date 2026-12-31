@@ -1,166 +1,92 @@
-/* —— Sea —— */
-.sea-panel {
-  position: relative;
-  height: 330px;
-  overflow: hidden;
+.buck-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
 }
 
-.sea-panel > svg:not(.board) {
-  position: absolute;
-  inset: 0;
+.g:has(.buck-bench) .g-card p {
+  margin-inline: auto;
 }
 
-.sea-water {
-  fill: color-mix(in srgb, #3a9be0 48%, var(--g-tint));
+.buck-bench {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 350px;
+  padding: 0.6rem 0.7rem;
 }
 
-.sea-line {
-  fill: none;
-  stroke: #2b7fc4;
-  stroke-width: 3;
-}
-
-.sea-bed {
-  fill: #e8c57f;
-}
-
-.sea-sun {
-  fill: var(--g-yellow);
-}
-
-.sea-tick {
-  fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 2;
-}
-
-.sea-text {
-  font-size: 13px;
+.buck-state {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
   font-weight: 700;
-  fill: var(--g-ink);
-  stroke: var(--g-surface);
-  stroke-width: 4;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font-variant-numeric: tabular-nums;
 }
 
-.sea-text.is-target {
-  font-size: 16px;
+.buck-state.is-on {
+  color: var(--g-on);
 }
 
-.sea-text.is-now {
-  font-size: 16px;
-  fill: var(--g-second);
-}
-
-.sea-text.is-sea {
-  fill: color-mix(in srgb, #1a63a3 70%, var(--g-ink));
-}
-
-.sea-aim {
-  fill: none;
-  stroke: var(--g-ink);
-  stroke-width: 2;
-  stroke-dasharray: 3 6;
-}
-
-.sea-wait {
-  fill: var(--g-warn-fill);
-}
-
-.sea-flash {
-  fill: #ffffff;
-}
-
-.sea-print {
-  fill: var(--g-surface);
-  stroke: var(--g-border-2);
-  stroke-width: 2;
-  stroke-dasharray: 4 3;
-}
-
-.sea-print.is-taken {
-  fill: #ffffff;
-  stroke: #13233c;
-  stroke-dasharray: none;
-}
-
-.sea-notice {
-  position: absolute;
-  left: 50%;
-  bottom: 0.6rem;
-  padding: 0.3rem 0.9rem;
-  border: 2px solid #13233c;
-  border-radius: 999px;
-  background: var(--g-yellow);
-  font-size: 0.95rem;
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--g-on-art);
-  transform: translateX(-50%);
-}
-
-.sea-cable {
-  fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 4;
-}
-
-.sea-cable.is-lit {
-  stroke: #ffb700;
-}
-
-.sea-track {
-  fill: var(--g-surface);
-  stroke: var(--g-ink-2);
-}
-
-.sea-done {
-  fill: var(--g-ok-fill);
+.buck-state.is-off {
+  color: var(--g-off);
 }
 
 /* —— Board —— */
 .board {
+  --c: var(--g-on);
+  --board-wire: var(--g-ink-2);
   display: block;
+  flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
+}
+
+:root[data-theme='dark'] .board {
+  --board-wire: #64748b;
+}
+
+.board.is-off {
+  --c: var(--g-off);
+}
+
+.board.is-loose {
   touch-action: none;
 }
 
 .board-wire {
   fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 3.5;
+  stroke: var(--board-wire);
+  stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .board-joint {
-  fill: var(--g-ink-2);
+  fill: var(--board-wire);
+}
+
+.board-lit,
+.board-flow {
+  fill: none;
+  stroke: var(--c);
+  stroke-linejoin: round;
+}
+
+.board-lit {
+  stroke-width: 13;
+  stroke-opacity: 0.22;
 }
 
 .board-flow {
-  fill: none;
-  stroke: var(--g-warn-fill);
-  stroke-width: 7;
   stroke-linecap: round;
-  stroke-dasharray: 1 13;
-  animation: board-flow 0.4s linear infinite;
+  stroke-dasharray: 0.1 13.9;
 }
 
-.board-flow.is-back {
-  animation-direction: reverse;
+.is-hot .board-lit,
+.is-hot .board-flow {
+  stroke: #ef6c00;
 }
 
-.board-flow.is-hot {
-  stroke-width: 11;
-  animation-duration: 0.12s;
-}
-
-@keyframes board-flow {
-  to {
-    stroke-dashoffset: -14;
-  }
+.is-hot .board-lit {
+  stroke-opacity: 0.5;
 }
 
 .board-part {
@@ -182,21 +108,62 @@
   paint-order: stroke;
 }
 
+.board-text.is-big {
+  font-size: 15px;
+}
+
+.board-read {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--c);
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.board-read.is-out {
+  fill: var(--g-ink);
+}
+
+.board-no circle {
+  fill: var(--g-ink);
+}
+
+.board-no text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-surface);
+}
+
+.board-load > circle {
+  fill: #cfd8e3;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.board-load.is-lit > circle {
+  fill: #ffd35c;
+}
+
 .board-tile {
-  cursor: grab;
   outline: none;
   transition: transform 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
-.board-tile.is-moving {
+.board .board-tile.is-moving {
   cursor: grabbing;
   transition: none;
 }
 
 .board-tile rect {
-  fill: var(--g-yellow);
+  fill: #ffffff;
   stroke: #13233c;
   stroke-width: 3;
+}
+
+.board.is-loose .board-tile rect {
+  fill: var(--g-yellow);
 }
 
 .board-tile .board-name {
@@ -210,7 +177,7 @@
   paint-order: stroke;
 }
 
-.board-tile.is-picked rect {
+.board.is-loose .board-tile.is-picked rect {
   fill: #ffffff;
   stroke: var(--g-main);
   stroke-width: 6;
@@ -221,14 +188,16 @@
   stroke-width: 7;
 }
 
-.board-tile.is-fixed,
-.board-tile.is-busy {
+.board.is-loose .board-tile {
+  cursor: grab;
+}
+
+.board.is-loose .board-tile.is-fixed {
   cursor: default;
 }
 
-.board-tile.is-fixed rect {
+.board.is-loose .board-tile.is-fixed rect {
   fill: #dbe4ee;
-  stroke-dasharray: none;
 }
 
 .board-symbol {
@@ -254,15 +223,64 @@
   animation: g-pop 0.25s backwards;
 }
 
-.board-tip {
+/* —— Waveforms —— */
+.buck-level {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 1.5;
+}
+
+.buck-sea {
+  fill: #3a9be0;
+  opacity: 0.16;
+}
+
+.buck-goal {
+  fill: var(--g-ok-fill);
+  fill-opacity: 0.32;
+  stroke: var(--g-ok);
+  stroke-width: 1;
+}
+
+.buck-rated {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 2.5;
+}
+
+.buck-spike {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.buck-out {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* —— Controls —— */
+.buck-rows {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.buck-tip {
   flex: 1;
   margin: 0;
-  font-size: 1rem;
   line-height: 1.5;
   color: var(--g-ink-2);
 }
 
-.board-flip {
+.buck-tip.is-why {
+  color: var(--g-ink);
+}
+
+.buck-flip {
   min-height: 50px;
   padding: 0 1rem;
   border: 2px solid var(--g-main);
@@ -272,134 +290,84 @@
   touch-action: manipulation;
 }
 
-.board-flip[aria-pressed='true'] {
+.buck-flip[aria-pressed='true'] {
   background: var(--g-tint);
 }
 
-/* —— Wiring and duty —— */
-.drive {
+.buck-plan {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.6rem 1.5rem;
+  gap: 0.6rem 1rem;
 }
 
-.drive-ways {
+.buck-ways {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
 }
 
-.drive-way {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 62px;
-  padding: 0.2rem 0.6rem;
+.buck-way {
+  min-height: 48px;
   border: 2px solid var(--g-border-2);
   border-radius: 14px;
   background: var(--g-surface);
   line-height: 1.25;
-  text-align: left;
   touch-action: manipulation;
 }
 
-.drive-way b,
-.drive-way small {
+.buck-way b,
+.buck-way small {
   display: block;
 }
 
-.drive-way small {
+.buck-way small {
   font-size: 0.8rem;
   color: var(--g-ink-2);
 }
 
-.drive-way[aria-pressed='true'] {
+.buck-way[aria-pressed='true'] {
   border-color: #13233c;
   background: var(--g-yellow);
   color: var(--g-on-art);
 }
 
-.drive-way[aria-pressed='true'] small {
+.buck-way[aria-pressed='true'] small {
   color: var(--g-on-art);
 }
 
-.board-mini {
-  flex: none;
-  width: 78px;
-  height: 42px;
-}
-
-.board-mini .board-gap {
-  fill: var(--g-surface);
-  stroke: none;
-}
-
-.board-mini .board-symbol {
-  stroke: currentColor;
-  stroke-width: 4;
-}
-
-.board-mini .board-wire {
-  stroke: currentColor;
-}
-
-.board-mini .board-joint,
-.board-mini .board-dot,
-.board-mini .board-arrow {
-  fill: currentColor;
-}
-
-.drive-way[aria-pressed='true'] .board-gap {
-  fill: var(--g-yellow);
-}
-
 @media (max-width: 720px) {
-  .sea-panel {
-    height: 172px;
-  }
-
-  .sea-panel.board-panel {
-    height: 212px;
-  }
-
-  .sea-scope {
-    height: 330px;
-  }
-
-  .board-dock {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .board-dock > .board-tip {
-    grid-column: 1 / -1;
-    font-size: 0.9rem;
-  }
-
-  .board-dock > .g-btn:nth-child(2) {
-    grid-column: 1 / -1;
-  }
-
-  .drive {
+  .buck-stage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.3rem;
   }
 
-  .drive-way {
-    min-height: 50px;
-    gap: 0.4rem;
-    padding: 0 0.3rem;
-    font-size: 0.9rem;
+  .buck-bench {
+    height: auto;
+    padding: 0.2rem 0.6rem 0.4rem;
   }
 
-  .drive-way small {
-    font-size: 0.72rem;
+  .buck-stage .s-scope {
+    height: 236px;
   }
 
-  .board-mini {
-    width: 62px;
-    height: 34px;
+  .board {
+    flex: none;
+  }
+
+  .buck-state {
+    font-size: 0.95rem;
+  }
+
+  .buck-dock {
+    flex-wrap: wrap;
+  }
+
+  .buck-tip {
+    flex: 1 1 100%;
+    font-size: 0.92rem;
+  }
+
+  .buck-dock > button {
+    flex: 1;
   }
 }

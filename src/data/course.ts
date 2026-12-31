@@ -190,9 +190,9 @@ export const COURSE: CoursePart[] = [
           teaches: ['connection'],
           rounds: [
             { param: 'connection', task: '给三个零件换位置，先把电压降下去，再升上来' },
-            { param: 'duty', task: '输入一直在变，选好接法，再把输出稳住' },
+            { param: 'duty', task: '看着电路和波形，弄清接通更久会怎样；再换一块电池，想好了才通电' },
           ],
-          win: '输入比目标高或低，输出都稳得住',
+          win: '输入比目标高或低，都能选对接法，调到 12 V',
           fail: 'Boost 的占空比推得太高，输出电压一路冲上去',
         },
         outline: {
