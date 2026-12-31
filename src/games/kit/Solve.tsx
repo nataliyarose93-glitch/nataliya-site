@@ -77,7 +77,6 @@ export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, c
     dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
   }, [turn, view])
 
-
   // Two numbers need the room for each other.
   const hints = asks.flatMap((a) => a.help.slice(0, help[a.id] ?? 0).slice(asks.length > 1 ? -1 : -2).map((line) => line(task)))
   return (
