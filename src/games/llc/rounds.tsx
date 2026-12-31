@@ -9,7 +9,7 @@ import { cycleOf, shorts, switching, type Setting } from './cycle'
 import { Hill } from './Hill'
 import { Scene } from './Scene'
 import {
-  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, NEW_JOBS, outcomeOf, slipOf, voltsAt,
+  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, NEW_JOBS, outcomeOf, slipOf, tooLow, voltsAt,
   type Job, type Outcome, type Slip, type Trouble,
 } from './tasks'
 
@@ -170,7 +170,7 @@ function SteadyStep({ step, nextStep, win, fail, live, kept }: RoundProps) {
 const troubles: Record<Trouble, (o: Outcome, job: Job) => Failure> = {
   over: ({ outage: s, edge }) => !shorts(cycleOf(s), s.vbus) ? {
     title: '太靠近山顶，电压没拉到 0',
-    hint: `这颗电容把山搬到了右边，低于 ${kilo(edge)} kHz 就危险，芯片却降到了 ${kilo(s.f)} kHz。还有 ${cycleOf(s).left.toFixed(0)} V 就接通，每次都白白发热。再往左一点就翻过山顶，真机上管子可能当场炸裂伤人。换大一点的电容。`,
+    hint: `这颗电容把山搬到了右边，${tooLow(s.f, edge)}。还有 ${cycleOf(s).left.toFixed(0)} V 就接通，每次都白白发热。再往左一点就翻过山顶，真机上管子可能当场炸裂伤人。换大一点的电容。`,
   } : ({
     title: '翻过山顶，管子炸了',
     hint: `这颗电容把山搬到了右边，低于 ${kilo(edge)} kHz 就危险，芯片却降到了 ${kilo(s.f)} kHz。真机上，上下两只管子像短路一样，可能当场炸裂伤人。换大一点的电容。`,

@@ -18,7 +18,7 @@ import {
 } from '../../src/games/llc/physics.ts'
 import { cycleOf, loadAmps, rectified, shorts, switching } from '../../src/games/llc/cycle.ts'
 import {
-  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, LOW, NEW_JOBS, outcomeOf, slipOf, voltsAt,
+  CALLS, CLEAR, edgeOf, FALLEN, FARADS, FIRST_JOB, HERTZ, HIGH, LOW, NEW_JOBS, outcomeOf, slipOf, tooLow, voltsAt,
 } from '../../src/games/llc/tasks.ts'
 import { isGap, PARTS, partAt, timeAt } from '../../src/games/llc/timeline.ts'
 
@@ -170,6 +170,24 @@ test('round 3: every step can be solved, and what solved the one before never do
 
 test('round 3: the smallest capacitor ends past the summit, not merely short of power', () => {
   for (const job of NEW_JOBS[1]) assert.equal(outcomeOf(FARADS[0], job).trouble, 'over')
+})
+
+test('round 3: the card never gives the same number for the danger line and for the chip', () => {
+  let close = 0
+  for (const job of [FIRST_JOB, ...NEW_JOBS.flat()])
+    for (const cr of steps(FARADS)) {
+      const { trouble, edge, outage } = outcomeOf(cr, job)
+      if (trouble !== 'over') continue
+      const whole = [edge, outage.f].map((f) => (f / 1e3).toFixed(0))
+      if (shorts(cycleOf(outage), outage.vbus)) {
+        assert.notEqual(whole[0], whole[1])
+        continue
+      }
+      const said = tooLow(outage.f, edge).match(/[\d.]+/g)!
+      assert.equal(new Set(said).size, said.length)
+      if (whole[0] === whole[1]) close++
+    }
+  assert.ok(close > 0)
 })
 
 test('the worked examples on the page', () => {
