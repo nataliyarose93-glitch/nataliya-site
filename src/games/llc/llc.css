@@ -235,10 +235,6 @@
   gap: 0.5rem;
 }
 
-.llc-dock > .g-btn {
-  justify-self: center;
-}
-
 .llc-fact {
   margin: 0;
 }
@@ -277,10 +273,6 @@
 
   .llc-stage .s-scope {
     height: 262px;
-  }
-
-  .llc-dock > .g-btn {
-    justify-self: stretch;
   }
 
   .llc-fact {
