@@ -1,5 +1,5 @@
 import { Face, mixHex, Smoke, type Mood } from '../how-smps-works/art'
-import type { Layout } from './layout'
+import { hillNote, type Layout } from './layout'
 import { DESIGN_MM, type Coil } from './physics'
 import { NAMES, ROOM_MM } from './tasks'
 
@@ -43,15 +43,15 @@ export function Section({ L, coil, core, paper, gap, mood, flux, current, hidden
         d={`M${L.left - L.leg} ${L.top + 10}q0 -10 10 -10H${L.right + L.leg - 10}q10 0 10 10V${L.foot}H${L.left - L.leg}ZM${L.left} ${L.inside}V${L.end}H${L.right}V${L.inside}Z`} />
       <g className="sand-flux" opacity={Math.min(1, Math.abs(flux))}>
         {[0.3, 0.7].map((k) => {
-          const [l, t, r, f] = [L.left - L.leg * k, L.inside - 12 * k - 2, L.right + L.leg * k, L.end + 14 * k]
+          const [l, t, r, f] = [L.left - L.leg * k, L.inside - 12 * k - 2, L.right + L.leg * k, L.end + (L.foot - L.end) * k]
           return <path key={k} d={`M${l} ${t}H${r}V${f}H${l}Z`} />
         })}
         <path className="sand-tip" d={`M${L.right + L.leg / 2 - 7} ${mid - Math.sign(flux) * 5}h14l-7 ${Math.sign(flux) * 11}z`} />
       </g>
       <rect className="sand-gap" x={L.left - L.leg - 2} y={mid - hole / 2} width={L.leg + 2} height={hole} />
-      <g className="sand-face"><Face mood={mood} x={face} y={L.top + 21} /></g>
-      <text className={`sand-read${thin ? ' is-bad' : ''}`} x={L.left - L.leg + 9} y={L.top + 27}>{`绝缘 ${paper.toFixed(1)} mm`}</text>
-      <text className={`sand-read${tooThick ? ' is-bad' : ''}`} x={L.right + L.leg - 9} y={L.top + 27} textAnchor="end">
+      {L.low ? null : <g className="sand-face"><Face mood={mood} x={face} y={L.top + 21} /></g>}
+      <text className={`sand-read${thin ? ' is-bad' : ''}`} x={L.left - L.leg + 9} y={L.read}>{`绝缘 ${paper.toFixed(1)} mm`}</text>
+      <text className={`sand-read${tooThick ? ' is-bad' : ''}`} x={L.right + L.leg - 9} y={L.read} textAnchor="end">
         {`厚 ${(coil.depth * 1000).toFixed(1)}，最多 ${ROOM_MM} mm`}
       </text>
 
@@ -76,17 +76,17 @@ export function Section({ L, coil, core, paper, gap, mood, flux, current, hidden
         )
       })}
       <path className={`sand-fringe${beside ? ' is-bad' : ''}`} d={[0.9, 1.7].map((k) => `M${L.left} ${mid - (hole / 2) * k}q${reach * k} ${(hole / 2) * k} 0 ${hole * k}`).join('')} />
-      {spark && breach ? <Bolt x={x((breach.from + breach.to) / 2)} y={mid} /> : null}
+      {spark && breach ? <Bolt x={x((breach.from + breach.to) / 2)} y={mid} size={L.low ? 0.65 : 1} /> : null}
       {smoke === 'gap' ? <Smoke x={x((coil.slices[0].from + coil.slices[0].to) / 2)} y={mid - hole / 2 - 6} /> : null}
       {smoke === 'copper' ? <Smoke x={x((hottest.from + hottest.to) / 2)} y={L.inside + 26} /> : null}
       {smoke === 'core' ? <Smoke x={face + 46} y={L.top + 34} /> : null}
-      <Hill L={L} coil={hidden ? undefined : coil} old={old} current={current} x={x} />
+      {L.hill ? <Hill L={L} coil={hidden ? undefined : coil} old={old} current={current} x={x} /> : null}
     </g>
   )
 }
 
-const Bolt = ({ x, y }: { x: number; y: number }) => (
-  <path className="sand-bolt" d={`M${x - 26} ${y - 34}l22 24 -9 5 34 34 -15 -30 10 -5z`} />
+const Bolt = ({ x, y, size }: { x: number; y: number; size: number }) => (
+  <path className="sand-bolt" transform={`translate(${x} ${y}) scale(${size})`} d="M-26 -34l22 24 -9 5 34 34 -15 -30 10 -5z" />
 )
 
 const HIGHEST = 4
@@ -111,7 +111,7 @@ function Hill({ L, coil, old, current, x }: { L: Layout; coil?: Coil; old?: Coil
       {coil ? <path className="sand-hill" d={`${line(coil, Math.abs(current))}Z`} /> : null}
       {coil ? <path className="sand-edge" d={line(coil)} /> : null}
       <path className="sand-ground" d={`M${L.left - L.leg} ${L.base}H${L.right + L.leg}`} />
-      <text className="sand-note" x={L.left - L.leg} y={L.foot + 19}>{coil ? '挤在绕组里的磁场：山越高，铜越烫' : '山有几层高？送检才看得到'}</text>
+      {L.low ? null : <text className="sand-note" x={L.left - L.leg} y={L.foot + 19}>{hillNote(!coil)}</text>}
     </g>
   )
 }

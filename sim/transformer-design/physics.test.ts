@@ -7,7 +7,7 @@ import {
   wind, type Coil, type Layer,
 } from '../../src/games/transformer-design/physics.ts'
 import {
-  COOL_JOB, faultOf, foilAtGap, GAP_JOB, GAP_RANGE, GAPS, inspect, LAST_JOBS, layers, LEAK_JOB, leakGoal, measure, mixed, orders, PAPER_JOB, passes, plain,
+  COOL_JOB, faultOf, foilAtGap, GAP_JOB, GAP_RANGE, GAPS, LAST_JOBS, layers, LEAK_JOB, leakGoal, measure, mixed, orders, PAPER_JOB, passes, plain,
   ROOM_MM, tooThick, TURNS_JOB, type Design, type Job,
 } from '../../src/games/transformer-design/tasks.ts'
 

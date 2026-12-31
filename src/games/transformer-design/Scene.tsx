@@ -11,7 +11,7 @@ import { Scope, type Lane } from '../kit/Scope'
 import { usePlayhead } from '../kit/usePlayhead'
 import { saturation } from '../magnetics/physics'
 import { Section } from './art'
-import { layout } from './layout'
+import { hillNote, layout } from './layout'
 import { LOAD_AMPS, momentAt, mostSent, peakFlux, RATIO, type Moment } from './physics'
 import { faultOf, leakGoal, measure, TANK_SLACK, TANK_UH, turnsOf, type Check, type Design, type Fault, type Task } from './tasks'
 
@@ -49,7 +49,11 @@ export function Scene({ design, task, live, waves, checking, hidden, old, said, 
   const { gap } = design
   const { left } = task
   const turns = turnsOf(design)
-  const lanes = useMemo(() => wavesOf(turns, gap, waves, left), [turns, gap, waves, left])
+  const L = layout(width, height, waves === 'winding')
+  /** Then the winding rounds say it beside the title instead of in a line below. */
+  const flat = width > 0 && L.low && waves === 'winding'
+  const foot = waves === 'core' ? '一个周期 10 µs，慢放 80 万倍 · 按住能停' : hidden ? '排法不改波形，只改切开图里的山' : '涂色越高，山越高 · 排法不改波形'
+  const lanes = useMemo(() => wavesOf(turns, gap, waves, left, flat ? foot : undefined), [turns, gap, waves, left, flat, foot])
   const head = usePlayhead(live && !hidden, 1, SECONDS, 0.06)
   const at = Math.min(head.at, 1 - 1e-6)
   const now = momentAt(turns, gap, at)
@@ -67,7 +71,6 @@ export function Scene({ design, task, live, waves, checking, hidden, old, said, 
   const mood: Mood = hidden ? 'sleepy' : fault === 'slim' ? 'worried' : fault ? 'dead' : checking?.party ? 'happy' : wrong ? 'worried' : 'happy'
   const sent = Math.abs(now.sent) * RATIO
   const closed = { a: now.push === 'a' && !hidden, b: now.push === 'b' && !hidden }
-  const L = layout(width, height)
   const goal = task.outside === undefined ? undefined : leakGoal(task.outside)
   const unknown = (text: string) => (hidden ? '?' : text)
 
@@ -118,7 +121,7 @@ export function Scene({ design, task, live, waves, checking, hidden, old, said, 
         dot={waves === 'core' ? { lane: 'flux', value: now.flux } : { lane: 'current', value: amps }}
         lit={now.push === 'a' ? { from: 0, to: 0.5 } : { from: 0.5, to: 1 }}
         summary={`${state}，磁密 ${now.flux.toFixed(2)} 特斯拉，原边 ${amps.toFixed(0)} 安`}
-        foot={waves === 'core' ? '一个周期 10 µs，慢放 80 万倍 · 按住能停' : hidden ? '排法不改波形，只改切开图里的山' : '涂色越高，山越高 · 排法不改波形'}
+        foot={flat ? undefined : foot}
         faded={hidden}
       />
 
@@ -129,6 +132,7 @@ export function Scene({ design, task, live, waves, checking, hidden, old, said, 
           {checking?.checks.map((c, i) => (
             <i key={c.name} className={i >= checking.done ? '' : c.fault ? 'is-bad' : 'is-ok'}>{`${c.name}${i >= checking.done ? '' : c.fault ? ' ✗' : ' ✓'}`}</i>
           ))}
+          {flat && !checking && !said ? <small>{hillNote(hidden)}</small> : null}
         </p>
         <div className="sand-scene" ref={ref}>
           {width > 0 ? (
@@ -163,7 +167,7 @@ type Dot = [number, number]
 /** Above this the core is full, and the real current ends in a broken switch. */
 const TALLEST = 40
 
-function wavesOf(turns: number, gap: number, waves: Props['waves'], left?: [number, number]): Lane[] {
+function wavesOf(turns: number, gap: number, waves: Props['waves'], left?: [number, number], note?: string): Lane[] {
   const curve = (push: Moment['push'], y: (now: Moment) => number): Dot[] =>
     Array.from({ length: STEPS + 1 }, (_, i) => {
       const u = (push === 'a' ? 0 : 0.5) + (0.5 * Math.min(i, STEPS - 1e-3)) / STEPS
@@ -185,7 +189,7 @@ function wavesOf(turns: number, gap: number, waves: Props['waves'], left?: [numb
     id: 'current',
     no: 1,
     title: '左边的电流',
-    note: most > TALLEST ? <>最高 <em className="is-bad">{most > 99 ? '>99' : most.toFixed(0)} A</em></> : '涂色送到右边，虚线留在左边',
+    note: most > TALLEST ? <>最高 <em className="is-bad">{most > 99 ? '>99' : most.toFixed(0)} A</em></> : note ?? '涂色送到右边，虚线留在左边',
     share: 1.25,
     y: [-tall, tall],
     traces: [zero, ...both((n) => n.stays + n.sent), { tone: 'guide', dashed: true, lines: [curve('a', (n) => n.stays), curve('b', (n) => n.stays)] }],

@@ -29,7 +29,7 @@ function failureOf(fault: Exclude<Fault, 'slim'>, design: Design, task: Task, by
     case 'full':
       return { title: '塞不进去，磁芯合不上', hint: `原边和副边挨着 ${m.meets} 处，每一处都要多垫一层绝缘。让它们少挨几处。绝缘可以不加那么厚，但本例至少要垫 ${DESIGN_MM} mm。` }
     case 'saturated':
-      return { title: '磁芯饱和，电流冲上去了', hint: '圈数太少，每一圈分到的电压太高，磁芯装不下。多绕一圈。真的电路里，开关管会当场炸裂。' }
+      return { title: '磁芯饱和，电流冲上去了', hint: '圈数太少，每一圈分到的电压太高，磁芯装不下。多绕一圈。真的电路里，开关管会当场炸裂，碎片会伤人。' }
     case 'core':
       return { title: '磁芯太烫了', hint: `${heat}圈数少，磁芯里的磁场来回晃得厉害。多绕一圈。${AGES}` }
     case 'copper':
@@ -50,7 +50,7 @@ function failureOf(fault: Exclude<Fault, 'slim'>, design: Design, task: Task, by
     case 'leakHigh':
       return {
         title: '漏感太大',
-        hint: `${sum}${m.top > hill ? `山有 ${m.top} 层高，要 ${hill} 层：再错开一点。` : `山的高度对了，可是太宽。换一种也是 ${hill} 层高的排法。`}${off}`,
+        hint: `${sum}${m.top > hill ? `山有 ${m.top} 层高，要 ${hill} 层：再错开一点。` : design.paper > DESIGN_MM + 1e-9 ? `山的高度对了，可是绝缘垫得太厚，山变宽了。垫薄一点，但本例至少要 ${DESIGN_MM} mm。` : `山的高度对了，可是太宽。换一种也是 ${hill} 层高的排法。`}${off}`,
       }
   }
 }

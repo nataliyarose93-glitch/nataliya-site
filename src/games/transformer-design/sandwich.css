@@ -364,23 +364,73 @@
   margin: 0;
 }
 
+/* A phone shows the circuit, the waveforms, the section and the controls at once: 844 px have to be enough. */
 @media (max-width: 720px) {
+  .g:has(.sand-stage) .g-head {
+    gap: 0.3rem;
+    padding: 0.45rem 0.7rem 0.4rem;
+  }
+
+  .g:has(.sand-stage) .g-goal {
+    flex-wrap: nowrap;
+    font-size: 1rem;
+  }
+
+  .g:has(.sand-stage) .g-dock {
+    padding: 0.35rem 0.7rem 0.6rem;
+  }
+
   .sand-stage {
     grid-template: 'bench' auto 'waves' auto 'cut' auto / minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: 5px;
   }
 
   .sand-bench {
-    padding: 0.2rem 0.4rem 0.35rem;
+    padding: 0.1rem 0.4rem 0.2rem;
   }
 
   .sand-bench .fb {
     flex: none;
   }
 
-  .sand-state,
-  .sand-title {
+  .sand-state {
+    min-height: 28px;
     font-size: 0.9rem;
+  }
+
+  .sand-state .s-pause {
+    margin-block: -8px;
+  }
+
+  .sand-title {
+    flex-wrap: nowrap;
+    min-height: 22px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .sand-title i {
+    font-size: 0.8rem;
+  }
+
+  .sand-title small {
+    margin-left: auto;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--g-ink-2);
+  }
+
+  .sand-safe {
+    gap: 0 0.4rem;
+    line-height: 1.4;
+  }
+
+  .sand-safe strong {
+    font-size: 0.72rem;
+  }
+
+  .sand-safe small {
+    font-size: 0.72rem;
   }
 
   .sand-bench .fb-text,
@@ -389,30 +439,202 @@
   }
 
   .sand-stage .s-scope {
-    height: 262px;
+    height: 208px;
   }
 
   .sand-stage.is-winding .s-scope {
-    height: 150px;
+    height: 94px;
   }
 
   .sand-scene {
     flex: none;
-    height: 264px;
+    height: 80px;
+  }
+
+  .sand-stage.is-winding .sand-scene {
+    height: 156px;
   }
 
   .sand-cut {
-    padding: 0.3rem 0.5rem 0.5rem;
+    padding: 0.1rem 0.5rem 0.25rem;
+  }
+
+  .sand-name,
+  .sand-read {
+    font-size: 12px;
+  }
+
+  .sand-count {
+    font-size: 11px;
   }
 
   .sand-meters.has-leak {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Name, bar and value on one line. */
+  .sand-meters > .g-meter {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 0.7rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 0.4rem;
+  }
+
+  .sand-meters .g-meter-head {
+    display: contents;
+    font-size: 0.8rem;
+  }
+
+  .sand-meters .g-meter-head span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--g-ink-2);
+  }
+
+  .sand-meters .g-meter-head strong {
+    order: 1;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .sand-meters .g-meter-bar {
+    height: 14px;
+  }
+
+  .sand-meters .g-meter small {
+    order: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .sand-meters.has-leak > .g-meter {
+    grid-template-columns: auto minmax(0, 1fr) 3.6rem 9.2rem;
+  }
+
+  .sand-meters.has-leak small {
+    grid-column: auto;
+  }
+
+  .sand-meters.has-leak strong {
+    font-size: 0.92rem;
+    text-align: right;
+  }
+
+  .sand-dock,
+  .sand-stage ~ .g-dock .g-dock-row,
+  .sand-controls {
+    gap: 0.3rem;
+  }
+
+  .sand-stage ~ .g-dock .g-btn {
+    min-height: 46px;
+  }
+
+  .sand-stage ~ .g-dock .s-verdicts {
+    font-size: 0.86rem;
+  }
+
+  .sand-tile {
+    height: 44px;
+  }
+
+  .sand-ends {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
   }
 
   .sand-tried {
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  /* The new conditions beside the button. */
+  .sand-dock:has(.s-brief) {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    align-items: center;
+  }
+
+  .sand-dock:has(.s-brief) .g-dock-row {
+    display: contents;
+  }
+
+  .sand-dock > .sand-tried,
+  .sand-dock:has(.s-brief) .sand-controls {
+    grid-column: 1 / -1;
+  }
+
+  .sand-dock .s-brief {
+    grid-row: 3;
+    gap: 3px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .sand-dock .s-brief > div {
+    gap: 0.3rem;
+    padding: 0.05rem 0.4rem;
+  }
+
+  .sand-dock:has(.s-brief) .g-btn {
+    grid-row: 3;
+    padding: 0;
+  }
+
+  /* One line for the slider once the button is there. */
+  .sand-dock:has(.s-verdicts, .s-brief) .g-slider {
+    display: grid;
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .sand-dock:has(.s-verdicts, .s-brief) .g-slider-head {
+    display: block;
+    line-height: 1.2;
+  }
+
+  .sand-dock:has(.s-verdicts, .s-brief) .g-slider-label {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .sand-dock:has(.s-verdicts, .s-brief) .g-slider-value {
+    display: block;
+    font-size: 1.15rem;
+  }
+
+  .sand-stage ~ .g-dock .g-slider-row {
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .sand-stage ~ .g-dock :is(.g-nudge, .g-slider input) {
+    height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .g:has(.sand-stage) .g-goal {
     font-size: 0.9rem;
+  }
+
+  .sand-title small {
+    font-size: 0.68rem;
+  }
+
+  .sand-stage .s-title {
+    font-size: 0.7rem;
+  }
+
+  .sand-title i {
+    font-size: 0.74rem;
+  }
+
+  .sand-stage.is-winding .sand-scene {
+    height: 144px;
   }
 }
 

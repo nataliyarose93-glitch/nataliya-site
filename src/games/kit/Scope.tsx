@@ -11,7 +11,7 @@ export type Lane = {
   id: string
   /** Same number as on the part of the drawing that causes this waveform. */
   no: number
-  title: string
+  title: ReactNode
   /** Cause and effect in numbers, such as 接通 2.8 µs → 升 1.6 A. */
   note?: ReactNode
   /** Share of the height. */
@@ -51,8 +51,8 @@ const FLAG = 24
 const HEAD = 21
 const FOOT = 20
 
-function layout(lanes: Lane[], height: number) {
-  const room = height - FLAG - FOOT - HEAD * lanes.length
+function layout(lanes: Lane[], height: number, foot: number) {
+  const room = height - FLAG - foot - HEAD * lanes.length
   const total = lanes.reduce((sum, l) => sum + l.share, 0)
   let top = FLAG
   return lanes.map((lane) => {
@@ -65,18 +65,18 @@ function layout(lanes: Lane[], height: number) {
 const scale = ({ lane, from, to }: ReturnType<typeof layout>[number]) => (v: number) =>
   to - 4 - ((v - lane.y[0]) / (lane.y[1] - lane.y[0])) * (to - from - 8)
 
-type StillProps = Pick<Props, 'span' | 'lanes' | 'columns'> & { width: number; height: number }
+type StillProps = Pick<Props, 'span' | 'lanes' | 'columns'> & { width: number; height: number; under: number }
 
 /** Everything but the playhead. Redrawn only when a setting changes, not on every frame. */
-const Still = memo(function Still({ span, lanes, columns, width, height }: StillProps) {
+const Still = memo(function Still({ span, lanes, columns, width, height, under }: StillProps) {
   const id = useId()
   const px = (t: number) => SIDE + (t / span) * (width - 2 * SIDE)
   return (
     <>
       {columns.map((c) => (
-        <rect key={c.from} className="s-column" x={px(c.from)} width={px(c.to) - px(c.from)} y={FLAG} height={height - FLAG - FOOT} />
+        <rect key={c.from} className="s-column" x={px(c.from)} width={px(c.to) - px(c.from)} y={FLAG} height={height - FLAG - under} />
       ))}
-      {layout(lanes, height).map((row) => {
+      {layout(lanes, height, under).map((row) => {
         const py = scale(row)
         const path = (line: Point[]) => line.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t).toFixed(1)} ${py(v).toFixed(1)}`).join('')
         return (
@@ -112,7 +112,9 @@ const Still = memo(function Still({ span, lanes, columns, width, height }: Still
  */
 export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit, pulse, foot, faded, overlay }: Props) {
   const [ref, { width, height }] = useSize<HTMLDivElement>()
-  const rows = layout(lanes, height)
+  /** Without a line below, the waveforms get its place. */
+  const under = foot ? FOOT : 4
+  const rows = layout(lanes, height, under)
   const inner = width - 2 * SIDE
   const px = (t: number) => SIDE + (t / span) * inner
   const x = playhead ? px(playhead.at) : 0
@@ -164,9 +166,9 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
       {width > 0 ? (
         <>
           <svg width={width} height={height} aria-hidden="true">
-            <Still span={span} lanes={lanes} columns={columns} width={width} height={height} />
+            <Still span={span} lanes={lanes} columns={columns} width={width} height={height} under={under} />
             {playhead && lit ? (
-              <rect className={`s-column is-lit is-${flag?.tone}`} x={px(lit.from)} width={px(lit.to) - px(lit.from)} y={FLAG} height={height - FLAG - FOOT} />
+              <rect className={`s-column is-lit is-${flag?.tone}`} x={px(lit.from)} width={px(lit.to) - px(lit.from)} y={FLAG} height={height - FLAG - under} />
             ) : null}
             {playhead && pulse && pulseRow ? (
               <circle className="s-pulse" cx={px(pulse.at)} cy={(pulseRow.from + pulseRow.to) / 2} r={8 + 12 * pulse.age} opacity={1 - pulse.age} />
@@ -179,7 +181,7 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
             ) : null}
             {playhead && flag ? (
               <g className={`s-head is-${flag.tone}`} transform={`translate(${x.toFixed(1)} 0)`}>
-                <path d={`M0 ${FLAG - 4}V${height - FOOT}`} />
+                <path d={`M0 ${FLAG - 4}V${height - under}`} />
                 {dot && dotRow ? <circle cy={dotY(dot.value)} r="6.5" /> : null}
                 <g transform={`translate(${Math.max(20 - x, Math.min(width - 20 - x, 0)).toFixed(1)} 0)`}>
                   <rect x="-17" y="2" width="34" height="19" rx="9.5" />
