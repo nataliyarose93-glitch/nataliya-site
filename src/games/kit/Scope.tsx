@@ -44,6 +44,8 @@ type Props = {
   pulse?: { lane: string; at: number; age: number }
   foot?: string
   faded?: boolean
+  /** Extra SVG in pixels that moves by itself, over the waveforms. Use `draw` of a lane for what stands still. */
+  overlay?: (px: (t: number) => number, py: (lane: string, v: number) => number) => ReactNode
 }
 
 const SIDE = 12
@@ -110,7 +112,7 @@ const Still = memo(function Still({ span, lanes, columns, width, height }: Still
  * Waveforms under each other on one time axis, with a playhead the drawing beside them follows. Hold the
  * screen to stop at a moment, or focus it and use the arrow keys and Space.
  */
-export function Scope({ span, lanes, columns, summary, playhead, at = playhead?.at, flag, dot, lit, pulse, foot, faded }: Props) {
+export function Scope({ span, lanes, columns, summary, playhead, at = playhead?.at, flag, dot, lit, pulse, foot, faded, overlay }: Props) {
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const rows = layout(lanes, height)
   const inner = width - 2 * SIDE
@@ -187,6 +189,7 @@ export function Scope({ span, lanes, columns, summary, playhead, at = playhead?.
                 </g>
               </g>
             ) : null}
+            {overlay?.(px, (lane, v) => scale(rows.find((r) => r.lane.id === lane)!)(v))}
           </svg>
           {rows.map(({ lane, from }) => (
             <p key={lane.id} className="s-title" style={{ top: from - HEAD }}>
