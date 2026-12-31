@@ -9,7 +9,7 @@ Netlist, checked pin by pin (a dot marks the pin named first in each winding):
   Co  out 0          output capacitor, with the load across it
   D2  sw c           clamp diode, anode at the switch; Cc and Rc from c back to bus
 Primary and secondary share node 0 only because ngspice needs a reference. The real thing is isolated.
-All values are generic.
+All values are generic. `NETLIST` below is the same list for the drawing, without the clamp.
 """
 import json
 import subprocess
@@ -20,6 +20,25 @@ import numpy as np
 
 HERE = Path(__file__).parent
 LP, NP, FSW = 6e-3, 60, 65e3
+
+# What the drawing has to show: part, then the nodes at its two pins. The first pin of a winding has the dot,
+# the first pin of the diode is its anode. `sim/flyback/board.test.ts` compares the drawing with this.
+NETLIST = [
+    ["bus", "bus", "0"], ["primary", "bus", "sw"], ["switch", "sw", "0"], ["secondary", "r", "a"],
+    ["diode", "a", "out"], ["capacitor", "out", "r"], ["load", "out", "r"],
+]
+
+
+def check_netlist(deck):
+    """NETLIST is what the deck says, with two things put back: the leakage inductance is part of the primary, and
+    the output side has its own return `r`, which the deck ties to node 0 because ngspice needs a reference."""
+    names = dict(bus="Vb", primary="Lp", switch="S1", secondary="Ls", diode="D1", capacitor="Co", load="Rl")
+    lines = {l.split()[0]: l.split()[1:3] for l in deck.splitlines() if len(l.split()) > 2}
+    assert lines["Vm"] == ["bus", "p"] and lines["Lk"] == ["x", "sw"]
+    for part, *nets in NETLIST:
+        right = part in ("secondary", "diode", "capacitor", "load")
+        found = [{"p": "bus", "x": "sw", "0": "r" if right else "0"}.get(n, n) for n in lines[names[part]]]
+        assert found == nets, (part, found)
 
 
 def run(turns, bus, gate, load, cap, start, tstop, tstep, leak, tstart=0.0):
@@ -54,6 +73,8 @@ quit
 .endc
 .end
 """
+    if load.startswith("Rl"):
+        check_netlist(deck)
     with tempfile.TemporaryDirectory() as d:
         Path(d, "deck.cir").write_text(deck)
         r = subprocess.run(["ngspice", "-b", "deck.cir"], cwd=d, capture_output=True, text=True, check=False)
@@ -83,8 +104,14 @@ def settled(turns, duty, ohms, bus=400):
     t, vo, ip, isec, sw = run(turns, bus, f"PULSE(0 1 0 20n 20n {duty * T} {T})", f"Rl out 0 {ohms}",
                               22e-6 * 10 / ohms + 10e-6, tau_start, 9e-3, 4e-8, 0.015, 8.5e-3)
     core = ip + np.abs(isec) * turns / NP
+    x = (t % T) - duty * T
+    # Across the switch while the core stores, while it gives, once the spike is over, and while it is empty.
+    empty = (x > 0) & (core < 0.004)
+    parts = [(x < -0.3e-6) & (x > 0.3e-6 - duty * T), (x > 2.5e-6) & (core > 0.02), empty]
+    across = [float(np.median(sw[m])) if m.sum() > 50 else None for m in parts]
     return dict(turns=turns, duty=duty, ohms=ohms, bus=bus, volts=float(vo.mean()), peak=float(ip.max()),
-                valley=float(core.min()), stress=float(sw.max()))
+                valley=float(core.min()), stress=float(sw.max()), across=across, empty=float(empty.mean()),
+                ripple=float(vo.max() - vo.min()))
 
 
 if __name__ == "__main__":
@@ -105,7 +132,15 @@ if __name__ == "__main__":
             (3, 0.39, 6, 400), (4, 0.325, 6, 400), (7, 0.214, 6, 400), (12, 0.137, 6, 400),
             (4, 0.32, 4, 420), (5, 0.27, 4, 420), (7, 0.206, 4, 420), (5, 0.325, 4, 320), (7, 0.255, 4, 320), (8, 0.23, 4, 320), (11, 0.18, 4, 320),
         ]],
+        # What the rounds show: turns, on-time in us, rated volts, watts, bus.
+        screen=[dict(on=on * us, rated=v, watts=w, **settled(n, on * us * FSW, v * v / w, b)) for n, on, v, w, b in [
+            (4, 3.3, 12, 24, 400), (5, 3.3, 12, 24, 400), (6, 3.3, 12, 24, 400), (7, 3.3, 12, 24, 400), (8, 3.3, 12, 24, 400), (9, 3.3, 12, 24, 400),
+            (7, 2.4, 15, 24, 400), (7, 3.3, 15, 24, 400), (7, 3.8, 15, 24, 400), (7, 4.5, 15, 24, 400), (7, 5.2, 15, 24, 400),
+            (7, 3.3, 24, 24, 430), (12, 3.4, 24, 24, 430), (16, 2.7, 24, 24, 430), (13, 3.7, 28, 24, 420), (9, 4.6, 28, 24, 420),
+            (3, 4, 5, 15, 320), (5, 2.7, 5, 15, 320), (2, 5.4, 5, 12, 310), (7, 2.1, 5, 12, 310),
+        ]],
+        netlist=NETLIST,
     )
     Path(HERE, "reference.json").write_text(json.dumps(out) + "\n")
-    for s in out["steady"]:
-        print({k: round(v, 3) for k, v in s.items()})
+    for s in out["steady"] + out["screen"]:
+        print({k: round(v, 3) if isinstance(v, float) else v for k, v in s.items()})

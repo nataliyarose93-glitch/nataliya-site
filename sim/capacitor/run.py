@@ -1,7 +1,7 @@
 """ngspice reference for the capacitor lesson game: `python3 sim/capacitor/run.py`.
 
-A constant-current load on a capacitor. The rail charges it through a switch, a resistor and an
-almost ideal diode. All values are generic.
+A 6 V supply that fails for a moment, over and over, a charging resistor, and a capacitor in parallel with a
+constant-current load. All values are generic.
 """
 import json
 import subprocess
@@ -11,25 +11,30 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent
+# Node names: plus = supply plus, a = between switch and resistor, out = capacitor and computer, 0 = supply minus.
+# What the drawing in the game has to match. The end towards supply plus comes first.
+NETLIST = [("supply", "plus", "0"), ("switch", "plus", "a"), ("resistor", "a", "out"), ("capacitor", "out", "0"), ("computer", "out", "0")]
+PINS = {part: " ".join(ends) for part, *ends in NETLIST}
+ON = 0.1
 
 
-def run(volts, ohms, amps, c, gate, v0, tstop, step):
-    deck = f"""* rail -> switch -> resistor -> diode -> capacitor, load across the capacitor
-Vrail rail 0 {volts}
-S1 rail a g 0 smod
-Rs a b {ohms}
-D1 b cap dmod
-C1 cap 0 {c} IC={v0}
-Iload cap 0 {amps}
-Vg g 0 {gate}
+def run(c, amps, off, cycles=30):
+    period = ON + off
+    deck = f"""* supply -> switch -> resistor -> capacitor, computer across the capacitor
+Vs {PINS['supply']} 6
+S1 {PINS['switch']} g 0 smod
+Rc {PINS['resistor']} 8
+Vc out x 0
+C1 x 0 {c} IC=5
+Iload {PINS['computer']} {amps}
+Vg g 0 PULSE(0 1 0 1u 1u {ON - 1e-6} {period})
 .model smod SW(Ron=1m Roff=1g Vt=0.5 Vh=0.01)
-.model dmod D(Is=1e-9 N=0.02 Rs=1m)
 .options reltol=1e-5
-.tran {step} {tstop} 0 {step} UIC
+.tran 50u {cycles * period} {(cycles - 2) * period} 50u UIC
 .control
 run
-linearize v(cap)
-wrdata out.txt v(cap)
+linearize v(out) i(Vc)
+wrdata out.txt v(out) i(Vc)
 quit
 .endc
 .end
@@ -37,26 +42,22 @@ quit
     with tempfile.TemporaryDirectory() as d:
         Path(d, "deck.cir").write_text(deck)
         subprocess.run(["ngspice", "-b", "deck.cir"], cwd=d, capture_output=True, check=False)
-        return np.loadtxt(Path(d, "out.txt")).T
-
-
-def gap(c, start, stop):
-    t, v = run(5, 1, 0.05, c, f"PWL(0 1 {start} 1 {start + 1e-7} 0 {stop} 0 {stop + 1e-7} 1)", 4.95, 0.24, 2e-5)
-    at = np.arange(0, 0.2401, 0.01)
-    return dict(c=c, start=start, stop=stop, t=at.round(3).tolist(), v=np.interp(at, t, v).round(4).tolist(), low=float(v.min()))
-
-
-def stripes(c, duty, amps):
-    T = 0.02
-    t, v = run(9, 36, amps, c, f"PULSE(0 1 0 1u 1u {duty * T - 1e-6} {T})", 4.5, 1.6, 2e-5)
-    last = t > 1.6 - T
-    return dict(c=c, duty=duty, amps=amps, low=float(v[last].min()), high=float(v[last].max()))
+        m = np.loadtxt(Path(d, "out.txt"))
+    t = m[:, 0] - (cycles - 2) * period
+    # Away from the edges, where a sample could fall on either side.
+    at = (np.arange(0, 40) + 0.4) * period / 20
+    return dict(
+        c=c, amps=amps, off=off, t=at.round(6).tolist(),
+        v=np.interp(at, t, m[:, 1]).round(4).tolist(), i=np.interp(at, t, m[:, 3]).round(5).tolist(),
+        low=float(m[:, 1].min()), high=float(m[:, 1].max()),
+    )
 
 
 if __name__ == "__main__":
-    out = dict(
-        gaps=[gap(c * 1e-6, 0.06, 0.06 + g) for c in (470, 1000, 2200, 4700) for g in (0.03, 0.06, 0.12)],
-        stripes=[stripes(c * 1e-6, d, a) for c in (470, 1500, 3300) for d, a in ((0.4, 0.05), (0.6, 0.05), (0.8, 0.1))],
-    )
+    # Only capacitors that never run empty: ngspice would pull the voltage below zero.
+    cases = [(1000, 50, 60), (1800, 50, 60), (2400, 50, 60), (10000, 50, 60), (3600, 100, 60), (4700, 100, 60),
+             (1800, 50, 120), (3600, 50, 120), (3000, 50, 100), (900, 50, 30), (1200, 50, 40)]
+    out = dict(netlist=NETLIST, runs=[run(c * 1e-6, a * 1e-3, off * 1e-3) for c, a, off in cases])
     Path(HERE, "reference.json").write_text(json.dumps(out) + "\n")
-    print(out["stripes"], [g["low"] for g in out["gaps"]])
+    for r in out["runs"]:
+        print(r["c"], r["amps"], r["off"], round(r["low"], 3), round(r["high"], 3))
