@@ -1,28 +1,10 @@
 import { memo, useId, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useSize } from './hooks'
+import { FLAG, FOOT, HEAD, layout, scale, SIDE, type Lane, type Point, type Tone } from './lanes'
 import type { Playhead } from './usePlayhead'
 import './see.css'
 
-/** `on` and `off` are the two states of a switch, `heat` is what it costs, `guide` is for comparison. */
-export type Tone = 'on' | 'off' | 'heat' | 'guide'
-type Point = [number, number]
-
-export type Lane = {
-  id: string
-  /** Same number as on the part of the drawing that causes this waveform. */
-  no?: number
-  title: ReactNode
-  /** Cause and effect in numbers, such as 接通 2.8 µs → 升 1.6 A. */
-  note?: ReactNode
-  /** Share of the height. */
-  share: number
-  y: [number, number]
-  bands?: { from: number; to: number }[]
-  /** Each trace is a set of separate lines. `fill` closes them down to that value. */
-  traces: { tone: Tone; lines: Point[][]; fill?: number; dashed?: boolean }[]
-  /** Extra SVG in pixels. */
-  draw?: (px: (t: number) => number, py: (v: number) => number) => ReactNode
-}
+export type { Lane, Tone }
 
 type Props = {
   span: number
@@ -33,9 +15,11 @@ type Props = {
   summary: string
   /** Without a playhead the screen is a still picture. */
   playhead?: Playhead
+  /** The moment to show when the round itself moves it, such as while the player works the switch. */
+  at?: number
   flag?: { text: string; tone: Tone }
-  /** A dot on a lane at the playhead, and where the stretch it is on began: so long, so high. */
-  dot?: { lane: string; value: number; since?: { at: number; value: number } }
+  /** A dot on a lane at the playhead, and where the stretch it is on began: so long, so high. `toLeft` leads its height to a drawing beside the screen. */
+  dot?: { lane: string; value: number; since?: { at: number; value: number }; toLeft?: boolean }
   /** The stretch around the playhead, lit up in every lane. */
   lit?: { from: number; to: number }
   /** Something that has just happened on a lane. `age` runs from 0 to 1. */
@@ -45,25 +29,6 @@ type Props = {
   /** Extra SVG in pixels that moves by itself, over the waveforms. Use `draw` of a lane for what stands still. */
   overlay?: (px: (t: number) => number, py: (lane: string, v: number) => number) => ReactNode
 }
-
-const SIDE = 12
-const FLAG = 24
-const HEAD = 21
-const FOOT = 20
-
-function layout(lanes: Lane[], height: number, foot: number) {
-  const room = height - FLAG - foot - HEAD * lanes.length
-  const total = lanes.reduce((sum, l) => sum + l.share, 0)
-  let top = FLAG
-  return lanes.map((lane) => {
-    const from = top + HEAD
-    const to = from + (room * lane.share) / total
-    top = to
-    return { lane, from, to }
-  })
-}
-const scale = ({ lane, from, to }: ReturnType<typeof layout>[number]) => (v: number) =>
-  to - 4 - ((v - lane.y[0]) / (lane.y[1] - lane.y[0])) * (to - from - 8)
 
 type StillProps = Pick<Props, 'span' | 'lanes' | 'columns'> & { width: number; height: number; under: number }
 
@@ -110,14 +75,14 @@ const Still = memo(function Still({ span, lanes, columns, width, height, under }
  * Waveforms under each other on one time axis, with a playhead the drawing beside them follows. Hold the
  * screen to stop at a moment, or focus it and use the arrow keys and Space.
  */
-export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit, pulse, foot, faded, overlay }: Props) {
+export function Scope({ span, lanes, columns, summary, playhead, at = playhead?.at, flag, dot, lit, pulse, foot, faded, overlay }: Props) {
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   /** Without a line below, the waveforms get its place. */
   const under = foot ? FOOT : 4
   const rows = layout(lanes, height, under)
   const inner = width - 2 * SIDE
   const px = (t: number) => SIDE + (t / span) * inner
-  const x = playhead ? px(playhead.at) : 0
+  const x = at === undefined ? 0 : px(at)
   const dotRow = rows.find((r) => r.lane.id === dot?.lane)
   /** Past the end of its lane the dot waits at the edge, so it never lands on another waveform. */
   const dotY = (v: number) => (dotRow ? Math.max(dotRow.from + 4, Math.min(dotRow.to - 4, scale(dotRow)(v))) : 0)
@@ -167,19 +132,20 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
         <>
           <svg width={width} height={height} aria-hidden="true">
             <Still span={span} lanes={lanes} columns={columns} width={width} height={height} under={under} />
-            {playhead && lit ? (
+            {at !== undefined && lit ? (
               <rect className={`s-column is-lit is-${flag?.tone}`} x={px(lit.from)} width={px(lit.to) - px(lit.from)} y={FLAG} height={height - FLAG - under} />
             ) : null}
-            {playhead && pulse && pulseRow ? (
+            {at !== undefined && pulse && pulseRow ? (
               <circle className="s-pulse" cx={px(pulse.at)} cy={(pulseRow.from + pulseRow.to) / 2} r={8 + 12 * pulse.age} opacity={1 - pulse.age} />
             ) : null}
-            {playhead && dot?.since && dotRow ? (
+            {at !== undefined && dot?.since && dotRow ? (
               <path
                 className={`s-steps is-${flag?.tone}`}
                 d={`M${px(dot.since.at)} ${dotY(dot.since.value)}H${x}V${dotY(dot.value)}`}
               />
             ) : null}
-            {playhead && flag ? (
+            {at !== undefined && dot?.toLeft ? <path className="s-level" d={`M0 ${dotY(dot.value)}H${x}`} /> : null}
+            {at !== undefined && flag ? (
               <g className={`s-head is-${flag.tone}`} transform={`translate(${x.toFixed(1)} 0)`}>
                 <path d={`M0 ${FLAG - 4}V${height - under}`} />
                 {dot && dotRow ? <circle cy={dotY(dot.value)} r="6.5" /> : null}

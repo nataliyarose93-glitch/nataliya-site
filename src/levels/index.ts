@@ -10,6 +10,7 @@ import { LLC } from './llc'
 import { MAGNETICS_BASICS } from './magneticsBasics'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
+import { POWER_DEVICES } from './powerDevices'
 import { SAFETY_SPACING } from './safetySpacing'
 import { SPEC } from './spec'
 import { TRANSFORMER_DESIGN } from './transformerDesign'
@@ -29,6 +30,7 @@ export const LEVELS: Record<string, LevelContent> = {
   llc: LLC,
   spec: SPEC,
   'safety-spacing': SAFETY_SPACING,
+  'power-devices': POWER_DEVICES,
   'magnetics-basics': MAGNETICS_BASICS,
   'inductor-design': INDUCTOR_DESIGN,
   'transformer-design': TRANSFORMER_DESIGN,
