@@ -80,7 +80,7 @@ export function Watch({ win, live }: RoundProps) {
                   <Verdicts
                     items={[
                       { no: 2, right: fate === 'gone', what: '一下降到 0', why: '线圈里的电流停不下来，把它拉下去了。' },
-                      { no: 3, right: rest === 'all', what: `${FALLEN.vbus} V 都在`, why: '电流提前倒流，拉反了。真机的管子会炸裂伤人。' },
+                      { no: 3, right: rest === 'all', what: `还有 ${FALLEN.vbus} V`, why: '电流提前倒流，拉反了。真机的管子会炸裂伤人。' },
                     ]}
                   />
                   <button type="button" className="g-btn" onClick={() => win()}>看懂了</button>

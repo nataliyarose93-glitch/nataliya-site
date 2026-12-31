@@ -48,7 +48,7 @@ export function Hill({ main, other, old, chip, limits, danger, idle }: Props) {
     const y = py(voltsAt(s))
     const label = [name, value].filter(Boolean).join(' ')
     // A named point has its name in the middle: the main one below, where its curve leaves room, the other above.
-    const at = name
+    const at = name && !idle
       ? { x: Math.max(40, Math.min(width - 42, x)), y: s === other?.setting ? y - 13 : y + 22, textAnchor: 'middle' as const }
       : x > width - 90 ? { x: x - 12, y: y - 8, textAnchor: 'end' as const } : { x: x + 12, y: y - 8, textAnchor: 'start' as const }
     return (

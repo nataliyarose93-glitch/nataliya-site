@@ -136,9 +136,14 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   fill: var(--g-ink);
-  stroke: var(--g-tint);
+  stroke: var(--g-surface);
   stroke-width: 4;
   paint-order: stroke;
+}
+
+/* The tint lets the dark theme's ground shine through. */
+.llc-hill .s-text {
+  stroke: var(--g-surface);
 }
 
 .llc-mark.is-good circle {
