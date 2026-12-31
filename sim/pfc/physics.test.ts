@@ -272,3 +272,15 @@ test('current passes every diode the way it points, and the bridge turns the mai
   assert.deepEqual(through('in', -1), ['d2', 'd3'])
   assert.deepEqual(through('out', 1), ['valve'])
 })
+
+test('the worked example on the page: current and peak at 220 V and 187 V, and without PFC', () => {
+  assert.equal(Math.round(LOAD / EFFICIENCY / 10) * 10, 3160)
+  for (const [mains, watts, amps, peak] of [[MAINS, LOAD, '14.5', '20.5'], [187, LOAD, '17.1', '24.1'], [187, 2600, '14.8', '20.9']] as const) {
+    assert.equal(neededAmps(mains, watts).toFixed(1), amps)
+    assert.equal((neededAmps(mains, watts) * Math.SQRT2).toFixed(1), peak)
+    assert.equal(neededAmps(mains, watts) < SOCKET, amps !== '17.1')
+  }
+  assert.ok(EVENTS.flat().some((e) => e.mains[1] === 187 && e.watts[1] === 2600))
+  assert.equal(Math.round(LOAD / (EFFICIENCY * MAINS * 0.65)), 22)
+  assert.equal(Math.round(MAINS * Math.SQRT2), 311)
+})
