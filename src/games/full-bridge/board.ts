@@ -7,7 +7,7 @@ export type SwitchName = 's1' | 's2' | 's3' | 's4'
 /** The diode inside a switch, `d1` in `s1`. */
 export type BodyName = 'd1' | 'd2' | 'd3' | 'd4'
 type FixedPart = 'bus' | SwitchName | 'primary' | 'upperHalf' | 'lowerHalf' | 'upperDiode' | 'lowerDiode' | 'capacitor' | 'load'
-export type Part = FixedPart | 'coil' | BodyName
+export type Part = FixedPart | 'coil' | 'magnet' | BodyName
 
 /** Which switch of a leg conducts. */
 export type Arm = 'upper' | 'lower'
@@ -18,6 +18,8 @@ export type Options = {
   bodies?: boolean
   /** An LLC has no coil behind its rectifier. */
   outputCoil?: boolean
+  /** Draws what the primary takes for itself, its magnetising inductance, as a coil of its own beside the winding. */
+  magnet?: boolean
 }
 
 const TOP = 30
@@ -35,12 +37,15 @@ const TAP = 113
 const DEEP = 162
 
 /** `room` is extra length in the wire from the left leg to the transformer, for a resonant tank. */
-export function board(room = 0, { bodies = false, outputCoil = true }: Options = {}) {
+export function board(room = 0, { bodies = false, outputCoil = true, magnet = false }: Options = {}) {
   const apart = bodies ? 26 : 0
   const RIGHT = CLOSE + apart
   const x = (at: number) => at + room + apart
-  const [turn, primary, secondary, node, back] = [198, 220, 252, 306, 324].map(x)
-  const [capacitor, load] = (outputCoil ? [362, 398] : [346, 384]).map(x)
+  const turn = x(198)
+  const beyond = (at: number) => x(at) + (magnet ? 38 : 0)
+  const [primary, secondary, node, back] = [220, 252, 306, 324].map(beyond)
+  const [capacitor, load] = (outputCoil ? [362, 398] : [346, 384]).map(beyond)
+  const own = turn + 18
   const beside = { left: LEFT + BESIDE, right: RIGHT - BESIDE }
 
   /**
@@ -59,6 +64,7 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
     upperDiode: [[secondary + 18, HIGH], [secondary + 40, HIGH]],
     lowerDiode: [[secondary + 18, DEEP], [secondary + 40, DEEP]],
     ...(outputCoil ? { coil: [[node + 8, HIGH], [node + 44, HIGH]] } : {}),
+    ...(magnet ? { magnet: [[own, HIGH], [own, DEEP]] } : {}),
     capacitor: [[capacitor, 123], [capacitor, 137]],
     load: [[load, 110], [load, 150]],
     ...(bodies
@@ -109,6 +115,7 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
 
   const joints: Place[] = [
     [LEFT, TOP], [LEFT, LOW], [LEFT, A], [RIGHT, B], [secondary, TAP], [node, HIGH], [capacitor, HIGH], [capacitor, LOW],
+    ...(magnet ? ([[own, HIGH], [own, DEEP]] as Place[]) : []),
     ...(bodies
       ? ([[beside.left, TOP], [beside.left, A], [beside.left, LOW], [beside.right, TOP], [beside.right, B], [beside.right, LOW]] as Place[])
       : []),
@@ -120,17 +127,34 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
   const across: Place[] = [[LEFT, A], [turn, A], [turn, HIGH], [primary, HIGH], [primary, DEEP], [turn, DEEP], [turn, B], [RIGHT, B]]
   const rail = (arm: Arm) => (arm === 'upper' ? TOP : LOW)
 
+  const wayRound = (left: Arm, right: Arm, reverse: boolean, diodes: Leg[]) => ({
+    // In these legs it goes through the diode instead of the switch.
+    l: diodes.includes('left') ? beside.left : LEFT,
+    r: diodes.includes('right') ? beside.right : RIGHT,
+    around: (left === right ? [] : [[BUS, rail(right)], [BUS, rail(left)]]) as Place[],
+    back: left === right ? reverse : (left === 'lower') !== reverse,
+  })
   /**
    * The way round the primary current takes. With different arms it passes the bus, and `reverse` sends it
    * back into the bus. With the same arm in both legs it circles, and `reverse` says which way.
    */
   const primaryLoop = (left: Arm, right: Arm, reverse = false, diodes: Leg[] = []): Place[] => {
-    // In these legs it goes through the diode instead of the switch.
-    const [l, r] = [diodes.includes('left') ? beside.left : LEFT, diodes.includes('right') ? beside.right : RIGHT]
-    const around: Place[] =
-      left === right ? [] : [[BUS, rail(right)], [BUS, rail(left)]]
+    const { l, r, around, back } = wayRound(left, right, reverse, diodes)
     const loop: Place[] = [[l, rail(left)], [l, A], ...across.slice(1), [r, B], [r, rail(right)], ...around, [l, rail(left)]]
-    return (left === right ? reverse : (left === 'lower') !== reverse) ? loop.reverse() : loop
+    return back ? loop.reverse() : loop
+  }
+  /** The part of that loop which carries the whole current when there is a `magnet`: outside, from one end of it to the other. */
+  const outerPath = (left: Arm, right: Arm, reverse = false, diodes: Leg[] = []): Place[] => {
+    const { l, r, around, back } = wayRound(left, right, reverse, diodes)
+    const path: Place[] = [
+      [own, DEEP], [turn, DEEP], [turn, B], [r, B], [r, rail(right)], ...around, [l, rail(left)], [l, A], [turn, A], [turn, HIGH], [own, HIGH],
+    ]
+    return back ? path.reverse() : path
+  }
+  /** Down through each branch of the split. */
+  const branches: Record<'magnet' | 'winding', Place[]> = {
+    magnet: [[own, HIGH], [own, DEEP]],
+    winding: [[own, HIGH], [primary, HIGH], [primary, DEEP], [own, DEEP]],
   }
   /** Straight from bus to bus through one leg. */
   const shortLoop = (leg: Leg): Place[] => {
@@ -157,7 +181,7 @@ export function board(room = 0, { bodies = false, outputCoil = true }: Options =
     width: load + 26,
     height: 212,
     core: primary + 16,
-    pins, wires, link, joints, hops, primaryLoop, shortLoop, halfPath, outputFlows,
+    pins, wires, link, joints, hops, primaryLoop, outerPath, branches, shortLoop, halfPath, outputFlows,
   }
 }
 

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useMemo, useState } from 'react'
 import { Brief } from '../kit/Brief'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts, type Verdict } from '../kit/Guess'
+import { onEnter, useHandOn } from '../kit/handOn'
 import { useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { useTrial } from '../kit/useTrial'
@@ -29,19 +30,6 @@ const Frequency = ({ label = '开关频率', ...p }: ControlProps) => (
 const Capacitor = (p: ControlProps) => (
   <Slider label="谐振电容" hint="和左边的线圈串在一起" unit="nF" min={FARADS[0]} max={FARADS[1]} log format={nano} compact {...p} />
 )
-
-/** The button just pressed is gone, so hand the keyboard on to what replaced it. */
-function useHandOn(stage: number) {
-  const dock = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (stage > 0) dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
-  }, [stage])
-  return dock
-}
-/** Enter on a slider commits. */
-const onEnter = (act: () => void) => (e: KeyboardEvent) => {
-  if (e.key === 'Enter' && e.target instanceof HTMLInputElement) act()
-}
 
 /* —— Round 1: guess, then watch —— */
 

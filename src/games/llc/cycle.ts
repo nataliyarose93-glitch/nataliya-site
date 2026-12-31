@@ -6,22 +6,36 @@
  */
 import {
   curvesOf, DEAD_TIME, FULL_LOAD_OHMS, halfWave, readCurve, SOFT_VOLTS, steadyState, swing, TANK, TURNS, voltsAtTurnOn,
-  type Condition, type Curve, type Moment, type SwingSample, type Tank,
+  sweep, type Condition, type Curve, type Moment, type SwingSample, type Tank,
 } from './physics.ts'
 
+/** The parts that a level can change. Without `lm` and `ratio` they are those of level 9. */
+export type Parts = { cr: number; lm?: number; ratio?: number }
 /** What the player or the task decides. */
-export type Setting = Condition & { f: number; cr: number }
+export type Setting = Condition & Parts & { f: number }
 
-/** What is solved for each capacitor. The sliders and drawings stay inside. */
+/** What is solved for each set of parts. The sliders and drawings stay inside. */
 export const SOLVED: [number, number] = [32e3, 226e3]
 
-const curves = new Map<number, (load: number) => Curve>()
-export const tankOf = (cr: number): Tank => ({ ...TANK, cr })
-/** The gain curve of one capacitor and load. */
-export function curveOf({ cr, load }: Pick<Setting, 'cr' | 'load'>): Curve {
-  const known = curves.get(cr) ?? curvesOf(tankOf(cr), ...SOLVED)
-  curves.set(cr, known)
-  return known(load)
+export const tankOf = (cr: number, lm = TANK.lm): Tank => ({ ...TANK, cr, lm })
+/** With other turns the tank sees the same load as if it were a larger or smaller one at 8:1. */
+const seenLoad = (load: number, ratio = TURNS) => load * (TURNS / ratio) ** 2
+
+const families = new Map<string, (load: number) => Curve>()
+const single = new Map<string, Curve>()
+/** The gain curve of one set of parts and load. */
+export function curveOf({ cr, lm, ratio = TURNS, load }: Parts & Pick<Setting, 'load'>): Curve {
+  const tank = tankOf(cr, lm)
+  if (ratio === TURNS) {
+    const key = `${cr} ${tank.lm}`
+    const known = families.get(key) ?? curvesOf(tank, ...SOLVED)
+    families.set(key, known)
+    return known(load)
+  }
+  const key = `${cr} ${tank.lm} ${ratio} ${load}`
+  const known = single.get(key) ?? sweep(tank, seenLoad(load, ratio), ...SOLVED)
+  single.set(key, known)
+  return known
 }
 
 export type Cycle = {
@@ -46,8 +60,8 @@ function between(moments: Moment[], t: number) {
 }
 
 export function cycleOf(s: Setting): Cycle {
-  const tank = tankOf(s.cr)
-  const steady = steadyState(tank, s.f, s.load, readCurve(curveOf(s), s.f))
+  const tank = tankOf(s.cr, s.lm)
+  const steady = steadyState(tank, s.f, seenLoad(s.load, s.ratio), readCurve(curveOf(s), s.f))
   const half = 0.5 / s.f
   const wave = halfWave(tank, s.f, steady)
   const left = voltsAtTurnOn(tank, steady, s.vbus)
@@ -74,12 +88,12 @@ export function cycleOf(s: Setting): Cycle {
     const low = lowAt(second ? wrap - half : wrap)
     return { ir: sign * now.ir * v, im: sign * now.im * v, low: second ? v - low : low }
   }
-  return { on, gap: DEAD_TIME, volts: (steady.gain * v) / TURNS, left, amps: steady.ir * v, at }
+  return { on, gap: DEAD_TIME, volts: (steady.gain * v) / (s.ratio ?? TURNS), left, amps: steady.ir * v, at }
 }
 
 export const loadAmps = (s: Condition, volts: number) => (volts / FULL_LOAD_OHMS) * s.load
 /** What the rectifier gives, before the capacitor evens it out. */
-export const rectified = ({ ir, im }: { ir: number; im: number }) => Math.abs(ir - im) * TURNS
+export const rectified = ({ ir, im }: { ir: number; im: number }, ratio = TURNS) => Math.abs(ir - im) * ratio
 
 /** The upper diode conducts again when the lower switch closes, which connects bus to bus. With less voltage left it is only heat. */
 export const shorts = ({ left }: Cycle, vbus: number) => left > 0.98 * vbus
