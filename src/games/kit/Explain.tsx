@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Dock } from './Game'
+import { useWaveInSight } from './hooks'
 import { Terms, type Term } from './Terms'
 
 export type ExplainStep = {
@@ -30,6 +31,8 @@ export function Explain({ steps, formula, done, onDone, again, children }: Props
   const button = useRef<HTMLButtonElement>(null)
   // The button the player pressed to get here is gone.
   useEffect(() => button.current?.focus({ preventScroll: true }), [])
+
+  useWaveInSight(at + 1)
 
   const step = steps[at]
   const known = steps.slice(0, at + 1).flatMap((s) => s.adds ?? [])

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Entry } from './Entry'
 import { numberIn } from './numbers'
 import { Dock } from './Game'
+import { useWaveInSight } from './hooks'
 import type { Judgement, Problem } from './problem'
 import { useTrial } from './useTrial'
 import './theory.css'
@@ -79,6 +80,8 @@ export function Solve<T>({ problem, live, seconds = 2.4, onMiss, done, onDone, e
   useEffect(() => {
     dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
   }, [turn, view, reading])
+
+  useWaveInSight(settled && !reading)
 
   // Two numbers need the room for each other.
   const hints = asks.flatMap((a) => a.help.slice(0, help[a.id] ?? 0).slice(asks.length > 1 ? -1 : -2).map((line) => line(task)))

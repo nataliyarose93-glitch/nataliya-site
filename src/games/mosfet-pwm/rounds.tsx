@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts } from '../kit/Guess'
-import { useHandOn, useKept } from '../kit/hooks'
+import { useHandOn, useKept, useWaveInSight } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
 import { Terms } from '../kit/Terms'
 import { useTrial } from '../kit/useTrial'
@@ -61,6 +61,7 @@ function Watch({ step, nextStep, live }: RoundProps) {
   }, [step, f])
 
   useHandOn(dock, heat ? 2 : wave ? 1 : 0)
+  useWaveInSight(seen === 'clear')
 
   return (
     <>

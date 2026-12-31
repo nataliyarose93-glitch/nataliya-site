@@ -76,6 +76,14 @@ export function useKept(kept: Map<string, number>, key: string, initial: number)
   return [value, set] as const
 }
 
+/** Brings the whole round up when `stage` changes, so that the controls held at the bottom of a low screen do not cover the waveform. */
+export function useWaveInSight(stage: unknown) {
+  useEffect(() => {
+    const view = stage ? document.querySelector('.g:has(.is-counted) .g-view') : null
+    if (view && view.getBoundingClientRect().bottom > window.innerHeight) view.scrollIntoView({ block: 'end' })
+  }, [stage])
+}
+
 /** When `stage` changes, the button just pressed is gone. This hands the keyboard on to what replaced it. */
 export function useHandOn(dock: RefObject<HTMLElement | null>, stage: number) {
   const before = useRef(stage)

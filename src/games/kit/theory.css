@@ -115,6 +115,7 @@
 }
 
 .t-steps > span {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--g-ink-2);
 }
@@ -141,7 +142,11 @@
 }
 
 .is-again .t-back {
-  min-width: 3.6rem;
+  min-width: 3.2rem;
+}
+
+.is-again > .g-btn {
+  min-width: 7rem;
 }
 
 /* —— Solve —— */

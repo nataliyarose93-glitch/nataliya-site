@@ -79,7 +79,7 @@ What the theory also has to do:
 - Text and picture show the same numbers. Where the picture stops, the text says so.
 - An answer exactly on a limit is right, and the text says that a real design leaves a margin.
 - A wrong answer says what the mistake does to a real supply.
-- The way to the theory is on screen when it appears, also at 390 x 664, and its button says what comes. The explanation can be opened again during the calculation.
+- The way to the theory is on screen when it appears, also at 390 x 664, and its button says what comes. The explanation can be opened again during the calculation. The waveform that a formula or a result talks about is on screen with it (`useWaveInSight`).
 - Every symbol in the picture has a name beside it. An effect that is normal must not look like a fault.
 - Check made-up parts with ngspice: they have to be possible, and the simulation has to give the same answer.
 - A safety sentence stays in the game when the calculation could make somebody do something dangerous. Others may move to the page, but none is dropped.

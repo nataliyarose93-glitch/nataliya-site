@@ -155,6 +155,11 @@ export function Game({ title, rounds, onComplete }: Props) {
     }
   }, [overlay, attempt, counted])
 
+  // A new round begins with its goal in sight.
+  useEffect(() => {
+    if (counted && index > 0 && root.current && root.current.getBoundingClientRect().top < 0) root.current.scrollIntoView({ block: 'start' })
+  }, [counted, index])
+
   // From anywhere on the page, ← and → pick up the control, so nobody has to tab through the menus.
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
