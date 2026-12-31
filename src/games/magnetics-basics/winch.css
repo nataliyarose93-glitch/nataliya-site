@@ -1,60 +1,134 @@
+/* The curve of the core stands beside the current, at the same height. */
+.winch-graphs {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
 .winch-stage {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
 }
 
-.winch-scene {
-  padding: 0.6rem 0.8rem;
-}
-
-.winch-side {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  height: 330px;
-}
-
-.winch-side .g-plot {
-  height: auto;
-  min-height: 0;
-}
-
-.winch-meters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.3rem 1rem;
-  padding: 0.6rem 0.9rem;
-}
-
+/* —— On the circuit —— */
 .winch-flux {
   fill: none;
   stroke: #0f766e;
-  stroke-width: 2.5;
-  stroke-dasharray: 9 5;
+  stroke-width: 2.2;
+  stroke-dasharray: 8 4;
 }
 
 .winch-wire {
   fill: none;
   stroke: #d97706;
-  stroke-width: 4.2;
+  stroke-width: 2.8;
   stroke-linecap: round;
 }
 
 .winch-spread {
-  fill: #fff6d6;
+  fill: none;
   stroke: #d99a00;
   stroke-width: 2;
 }
 
-.winch-rope {
+.winch-rope,
+.winch-ground {
   fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.winch-ground {
+  stroke-width: 3;
+}
+
+.winch-motor > circle {
+  fill: #3b82f6;
   stroke: var(--g-ink);
   stroke-width: 3;
 }
 
-.winch-label {
-  font-size: 18px;
+.winch-amps,
+.winch-most {
   font-weight: 700;
-  fill: var(--g-ink-2);
+  font-variant-numeric: tabular-nums;
+  fill: var(--g-ink);
+}
+
+.winch-amps {
+  font-size: 15px;
+  fill: var(--c);
+}
+
+.winch-most {
+  font-size: 20px;
+}
+
+.winch-most.is-high {
+  fill: var(--g-second);
+}
+
+/* —— The curve —— */
+.winch-curve {
+  position: relative;
+  height: 350px;
+  overflow: hidden;
+}
+
+.winch-curve > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.winch-curve.is-faded > svg {
+  opacity: 0.5;
+}
+
+.winch-full {
+  fill: var(--g-warn-fill);
+  opacity: 0.2;
+}
+
+.winch-axis {
+  fill: none;
+  stroke: var(--g-guide);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.winch-bend,
+.winch-old,
+.winch-run {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.winch-old {
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.winch-run {
+  stroke: var(--g-yellow);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.winch-run.is-over {
+  stroke: var(--g-hot);
+}
+
+.winch-safe {
+  stroke: var(--g-ok);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.s-head .winch-level {
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
 }
 
 @media (max-width: 720px) {
@@ -62,31 +136,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .g-scene.winch-scene {
-    height: 164px;
-    padding: 0.35rem 0.5rem;
+  .winch-graphs {
+    grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
   }
 
-  .winch-side {
-    grid-template-rows: 116px auto;
-    gap: 0.5rem;
-    height: auto;
-  }
-
-  /* Two sliders have to fit above a phone browser's toolbars. */
-  .is-tight .g-scene.winch-scene {
-    height: 138px;
-  }
-
-  .is-tight .winch-side {
-    grid-template-rows: 94px auto;
-  }
-
-  .winch-meters {
-    padding: 0.4rem 0.7rem;
-  }
-
-  .winch-meters small {
-    font-size: 0.72rem;
+  .winch-curve {
+    height: 212px;
   }
 }

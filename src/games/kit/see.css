@@ -114,6 +114,13 @@
   stroke: var(--g-on);
 }
 
+/* Same height, same value in the drawing beside it. */
+.s-level {
+  stroke: var(--g-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
 .s-pulse {
   fill: none;
   stroke: var(--g-hot);
