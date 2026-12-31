@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { curveOf, cycleOf, rectified, loadAmps } from '../../src/games/llc/cycle.ts'
-import { neededGain, resonance, SOFT_VOLTS, TANK, TURNS, VOUT } from '../../src/games/llc/physics.ts'
-import { CLEAR, HIGH, LOW, voltsAt } from '../../src/games/llc/tasks.ts'
+import { neededGain, SOFT_VOLTS, TANK, TURNS, VOUT } from '../../src/games/llc/physics.ts'
+import { HIGH, LOW, voltsAt } from '../../src/games/llc/tasks.ts'
 import { adviceFor, failureOf, kilo, ROOM, wanted, type Knob } from '../../src/games/power-stage/cards.ts'
 import {
-  BOTH_JOBS, CHIP, COIL_JOBS, COIL_RATIO, crossed, FIRST_LM, FIRST_RATIO, HENRYS, idleAmps, LEG_OF, NATURAL, outcomeOf, partsOf, plain,
-  RATIOS, summitOf, TURN_JOBS, worldOf, type Design, type Job, type Leg, type Outcome, type Trouble,
+  BOTH_JOBS, CHIP, COIL_JOBS, COIL_RATIO, crossed, FIRST_LM, FIRST_RATIO, HENRYS, idleAmps, LEG_OF, NATURAL, outcomeOf, plain,
+  RATIOS, summitOf, TURN_JOBS, type Design, type Job, type Leg, type Outcome, type Trouble,
 } from '../../src/games/power-stage/tasks.ts'
 
 type Params = { vbus: number; lr: number; cr: number; lm: number; load: number; f: number }
