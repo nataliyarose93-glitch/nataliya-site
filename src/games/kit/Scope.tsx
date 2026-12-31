@@ -159,7 +159,7 @@ export function Scope({ span, lanes, columns, summary, playhead, at = playhead?.
           </svg>
           {rows.map(({ lane, from }) => (
             <p key={lane.id} className="s-title" style={{ top: from - HEAD }}>
-              <b className="s-no">{lane.no}</b>
+              {lane.no ? <b className="s-no">{lane.no}</b> : null}
               {lane.title}
               {lane.note ? <span>{lane.note}</span> : null}
             </p>

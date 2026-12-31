@@ -13,6 +13,7 @@ import { PFC } from './pfc'
 import { PHASE_SHIFT } from './phaseShift'
 import { POWER_STAGE } from './powerStage'
 import { POWER_DEVICES } from './powerDevices'
+import { SAFETY_SPACING } from './safetySpacing'
 import { SPEC } from './spec'
 import { TRANSFORMER_DESIGN } from './transformerDesign'
 import type { LevelContent } from './types'
@@ -32,6 +33,7 @@ export const LEVELS: Record<string, LevelContent> = {
   'phase-shift': PHASE_SHIFT,
   'power-stage': POWER_STAGE,
   spec: SPEC,
+  'safety-spacing': SAFETY_SPACING,
   'power-devices': POWER_DEVICES,
   'magnetics-basics': MAGNETICS_BASICS,
   'inductor-design': INDUCTOR_DESIGN,

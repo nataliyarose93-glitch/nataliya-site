@@ -369,17 +369,18 @@ export const COURSE: CoursePart[] = [
         hazard: 'theory',
         block: 'transformer',
         game: {
-          mission: '在板上划一条绝缘边界，两侧留够距离',
+          mission: '找出电源里哪些线会电死人，画一条边界把它们挡在外面',
           teaches: ['isolation', 'slot'],
           rounds: [
-            { param: 'isolation', task: '移动零件，让两侧离得够远' },
-            { param: 'slot', task: '地方不够了，就在中间开一条槽' },
+            { param: 'isolation', task: '看每根线对大地的电压，找到边界该画在哪里', effect: '边界右边只要还有一根连着市电的线，人就可能碰到' },
+            { param: 'slot', task: '开一条槽，再挪开芯片，让两条路都够长' },
+            { param: 'isolation', task: '搬到高原，空气薄了，先摆好再看', effect: '空气越薄，火花跳得越远，电气间隙就要加大' },
           ],
-          win: '最短的电气间隙和爬电距离都达标，板子也没有变大',
+          win: '边界右边没有连着市电的线，电气间隙和爬电距离都达标，还留了余量',
           fail: '一根走线悄悄靠近边界，绝缘不够，输出一侧可能带上市电，整块板都不合格',
         },
         outline: {
-          found: '电气间隙走空气，爬电距离沿表面，两个都要够',
+          found: '边界从变压器中间穿过；电气间隙走空气，爬电距离沿表面，两个都要够',
           example: '按工作电压、污染等级和材料，从标准表格里查爬电距离；电气间隙还要按适用标准规定的海拔修正',
           mistakes: '变压器和光耦够远，板上的走线却靠得太近',
         },
