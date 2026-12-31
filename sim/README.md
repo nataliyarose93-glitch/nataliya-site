@@ -202,6 +202,40 @@ What the game leaves out:
 - A real capacitor also comes with a tolerance, often 20 %, on top of ageing. The game counts only 20 % for ageing.
 - The stop at 350 V, the room for the capacitor, the 3 V below the lowest rush-hour reading and the 15.5 A are game values. A normal 220 V supply in China may fall to 198 V, where every winning design of round 1 gives less than 3 kW. The page says so.
 
+## safety-spacing
+
+**Round 1, voltages against earth.** `earth.py` runs the 3 kW supply of level 6 in ngspice with its neutral on earth and an isolated 48 V output whose negative wire is on earth, and writes `earth.json`. `earth.test.ts` joins up the drawn wires, compares them with that netlist, and checks that only the border in the middle of the transformer has no copper through it.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Bottom wire and bus against earth, every twentieth of a half cycle | 4 V |
+| Their RMS values, 156 V and 324 V | 3 V |
+
+**Rounds 2 and 3, distances.** Shortest paths between copper areas on a flat board. `run.py` lets a wave spread from the mains copper over a 0.05 mm grid (fast marching) and times its arrival; it needs only Python, no ngspice, and takes about 10 s on eight cores and a minute on one. The game traces corners instead. 28 random boards with a bump, a track, loose metal or a slot.
+
+| Quantity | Largest error against the solver |
+|---|---|
+| Shortest way through the air | 0.05 mm |
+| Shortest way along the surface, round a slot | 0.27 mm of 10.5 mm; the solver is always the longer one, and halving its grid halves the gap |
+
+Where the distances come from. The numbers of the standard were taken from public secondary sources, not read in the standard itself, and the page says so. GB 4943.1-2022 is IEC 62368-1:2018 with changes.
+
+| Number | Source and conditions |
+|---|---|
+| 8 mm along the surface | Table 17: 400 V RMS, up to 30 kHz, pollution degree 2, material group III: 4.0 mm basic, doubled for reinforced. The RMS value of the bus against earth is 324 V; the game takes the 400 V row |
+| 5 mm through air | Game value. The standard gives 3 to 4 mm by its different procedures: overvoltage category II, mains up to 300 V, so 2500 V transients, pollution degree 2, reinforced, up to 2000 m |
+| 6.5 mm at 4000 m | 5 mm times the altitude factor 1.29, rounded up. In China the standard assumes 5000 m (factor 1.48) unless the product says otherwise |
+| 1 mm for a slot that counts | Table O.1: pollution degree 2 |
+| 0.5 mm to spare, 0.5 mm between slot and copper | Game values; the board maker gives the real one |
+
+What the game leaves out:
+
+- The isolated stage is two closed boxes. Its switching voltage on the transformer is above 30 kHz, which needs a look at Table 18 as well. The page says so.
+- Filter, fuse, protective earth, Y capacitors and the optocoupler of the feedback. The last two cross the border too.
+- The neutral is taken to be at earth voltage. A real one is a few volts off, and a socket may have live and neutral swapped.
+- The board has one side. Inner layers, the other side, vias, component bodies and the inside of an optocoupler all have distances of their own.
+- A spark or a leak in the game reaches the other side at once. A real board may work for years on too little distance before it breaks down.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.

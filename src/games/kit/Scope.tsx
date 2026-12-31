@@ -10,7 +10,7 @@ type Point = [number, number]
 export type Lane = {
   id: string
   /** Same number as on the part of the drawing that causes this waveform. */
-  no: number
+  no?: number
   title: ReactNode
   /** Cause and effect in numbers, such as 接通 2.8 µs → 升 1.6 A. */
   note?: ReactNode
@@ -193,7 +193,7 @@ export function Scope({ span, lanes, columns, summary, playhead, flag, dot, lit,
           </svg>
           {rows.map(({ lane, from }) => (
             <p key={lane.id} className="s-title" style={{ top: from - HEAD }}>
-              <b className="s-no">{lane.no}</b>
+              {lane.no ? <b className="s-no">{lane.no}</b> : null}
               {lane.title}
               {lane.note ? <span>{lane.note}</span> : null}
             </p>
