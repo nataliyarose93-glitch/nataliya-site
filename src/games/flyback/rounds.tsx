@@ -227,7 +227,7 @@ function DecideStep(p: RoundProps) {
     <Trial
       round={p}
       judge={() => judge(design, 'both')}
-      button="通电"
+      button="启动"
       seconds={secondsFor(design, 3.4)}
       last={step === NEW_JOBS.length - 1}
       note={`这次母线 ${job.bus} V，匝比 ${PRIMARY_TURNS} : ${turns}，接通 ${micro(on)} µs，输出 ${volts.toFixed(1)} V，开关最高扛 ${stress.toFixed(0)} V。`}

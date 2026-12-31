@@ -90,6 +90,9 @@ for (const room of [0, 90]) {
     // The bus gives its current out of the first pin, so there it runs backwards.
     assert.deepEqual(loop('upper', 'lower'), { bus: false, s1: true, s4: true, primary: true })
     assert.deepEqual(loop('lower', 'upper'), { bus: false, s2: true, s3: true, primary: false })
+    // Back into the bus, as in the dead time of a resonant bridge.
+    assert.deepEqual(loop('upper', 'lower', true), { bus: true, s1: false, s4: false, primary: false })
+    assert.deepEqual(loop('lower', 'upper', true), { bus: true, s2: false, s3: false, primary: true })
     assert.deepEqual(loop('upper', 'upper'), { s1: true, s3: false, primary: true })
     assert.deepEqual(loop('upper', 'upper', true), { s1: false, s3: true, primary: false })
     assert.deepEqual(loop('lower', 'lower'), { s2: false, s4: true, primary: true })

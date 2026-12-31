@@ -62,7 +62,7 @@ export function Circuit({ state, amps, loadAmps, volts, bus, turns, charge, burs
         : `反激电路，母线 ${bus} 伏，左边 ${PRIMARY_TURNS} 圈，右边 ${turns} 圈。${
             on ? `开关接通，左边的电流 ${amps.toFixed(2)} 安，正在升高`
             : state === 'release' ? `开关断开，右边的电流 ${right.toFixed(1)} 安，正在降低`
-            : state ? '开关断开，磁芯空了' : '还没通电'
+            : state ? '开关断开，磁芯空了' : '开关没动，母线已带电'
           }${state ? `，输出 ${volts.toFixed(1)} 伏` : ''}`
       }
     >

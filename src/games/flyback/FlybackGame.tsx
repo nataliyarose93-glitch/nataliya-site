@@ -30,7 +30,7 @@ const ROUNDS: Round[] = [
   {
     id: 'decide',
     name: '自己定',
-    goals: ['母线和负载换了，想好再通电', '刚开机，母线还没升上来，再定一次'],
+    goals: ['母线和负载换了，想好再启动', '刚开机，母线还没升到 400 V，再定一次'],
     View: Decide,
     won: {
       title: '一个匝比，管着两头',

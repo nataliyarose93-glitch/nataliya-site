@@ -2,13 +2,14 @@ import { lazy } from 'react'
 import type { LevelContent } from './types'
 
 export const BUCK: LevelContent = {
-  Game: lazy(() => import('../games/buck/SeaGame')),
+  Game: lazy(() => import('../games/buck/BuckGame')),
   found: (
     <div className="prose">
       <ol>
-        <li>同样的开关、线圈和单向阀，换个接法，就从降压变成升压。</li>
-        <li>Buck 最高只能到输入电压，Boost 最低也有输入电压那么高。</li>
-        <li>Boost 的占空比越高，再加一点就冲得越猛。</li>
+        <li>开关通，线圈存能；开关断，线圈放能。线圈放在哪边，决定电压往下还是往上。</li>
+        <li>Buck：中间点的方波和输入一样高。接通更久，方波更宽，平均更高，但最多到输入电压。</li>
+        <li>Boost：接通更久，线圈存得更多。开关一断，线圈和电池一起推，中间点就跳到输入上面。最低也接近输入电压。</li>
+        <li>线圈的电流有起伏，多出来的流进电容，不够的由电容补。Boost 的开关一通，线圈就不给输出送电，小船全靠电容。小船的电流几乎不变。</li>
       </ol>
     </div>
   ),
@@ -23,6 +24,9 @@ export const BUCK: LevelContent = {
       <p>D = 50%：12 ÷ 0.5 = 24 V。D = 75%：12 ÷ 0.25 = 48 V。</p>
       <p className="fine-print">
         适用于线圈电流一直没有降到零的时候，也没有算二极管和线圈电阻的压降。游戏里算了这些压降，所以读数会低一点。
+      </p>
+      <p className="fine-print">
+        图上的蓝和绿只表示开关通、断时电流走哪条路，不是电线的颜色。50 V、12 V 上下 1 V 这些界限只是本例的数，不能照搬。图上没画刚通电时冲进电容的大电流，也没画开关切换时的发热和尖峰。图上还省掉了保险丝，以及盯着输出、自动调节接通时间的控制电路，真的设备不能少了它们。
       </p>
     </div>
   ),

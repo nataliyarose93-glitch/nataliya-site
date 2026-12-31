@@ -50,7 +50,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
   const push = !powered || short ? 'idle' : (now.push as 'a' | 'b' | 'idle')
   const trouble = limits ? troubleOf(s) : undefined
   const volts = shorts(s) ? undefined : outputVolts(s)
-  const state = powered ? STATES[now.push] : '还没通电'
+  const state = powered ? STATES[now.push] : '管子没动，母线已带电'
 
   const shown = powered || !ghost ? s : ghost
   const behind = powered ? ghost : undefined
@@ -65,7 +65,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
     : {
         switch: (
           <em className={trouble === 'short' || trouble === 'thin' ? 'is-bad' : undefined}>
-            {shorts(s) ? '没有空档' : s.slow ? `都断开 ${nano(open)} ns` : `空档 ${nano(open)} ns`}
+            {shorts(s) ? `上下重叠 ${nano(-gap(s))} ns` : s.slow ? `都断开 ${nano(open)} ns` : `空档 ${nano(open)} ns`}
           </em>
         ),
         primary: `±${s.bus} V`,
@@ -103,7 +103,7 @@ export function Scene({ setting: s, live, load, limits, ghost, powered = true, t
         flag={{ text: FLAGS[now.push], tone }}
         lit={now}
         summary={powered ? state : `${ghost?.name}的波形`}
-        foot={powered ? '慢放，空档放得更慢 · 按住波形，停在那一刻' : `这是${ghost?.name}的波形，新的要通电才看得到`}
+        foot={powered ? '慢放，空档放得更慢 · 按住波形，停在那一刻' : `这是${ghost?.name}的波形，新的要启动才看得到`}
         faded={!powered}
       />
     </div>

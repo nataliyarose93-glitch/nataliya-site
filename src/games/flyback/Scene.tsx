@@ -82,7 +82,7 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
 
   return (
     <div className="g-stage fb-scene br-stage">
-      <Bench state={powered ? words.state : '还没通电'} tone={powered ? words.art : 'none'} playhead={powered ? head : undefined}>
+      <Bench state={powered ? words.state : '开关没动，母线已带电'} tone={powered ? words.art : 'none'} playhead={powered ? head : undefined}>
         <Circuit
           state={!powered ? undefined : burst ? 'store' : now.part.state}
           burst={burst}
@@ -105,7 +105,7 @@ export function Scene({ film, live, span, seconds, name, ceiling, band, limits, 
         dot={{ lane: 'core', value: amps }}
         lit={now}
         summary={powered ? words.state : `${ghost?.name}的波形`}
-        foot={!powered ? `这是${ghost?.name}的波形，新的要通电才看得到` : foot ?? (ghost ? `慢放 · 虚线：${ghost.name} · 按住波形可停住` : '慢放 · 按住波形，停在那一刻')}
+        foot={!powered ? `这是${ghost?.name}的波形，新的要启动才看得到` : foot ?? (ghost ? `慢放 · 虚线：${ghost.name} · 按住波形可停住` : '慢放 · 按住波形，停在那一刻')}
         faded={!powered}
       />
     </div>
