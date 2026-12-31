@@ -60,7 +60,7 @@ const knees = (c: (typeof NEXT)[number]) => range(...KNEE).filter((k) => !kneeFa
 const tenths = (o: Outage) => range(10, 55).filter((c) => !holdFault(c / 1e4, o))
 
 test('each task has several settings that work, and all of them leave room', () => {
-  assert.deepEqual([FIRST, ...NEXT].map(knees).map((k) => [k[0], k.at(-1)]), [[206, 209], [186, 193], [193, 200]])
+  assert.deepEqual([FIRST, ...NEXT].map(knees).map((k) => [k[0], k.at(-1)]), [[206, 209], [185, 193], [192, 200]])
   assert.deepEqual([OUTAGE, ...OUTAGES].map(tenths).map((c) => [c[0], c.at(-1)]), [[24, 30], [39, 48], [37, 41]])
   for (const c of [FIRST, ...NEXT]) for (const k of knees(c)) {
     assert.ok(mostAmps(k, c.watts) <= SOCKET_GOAL && SOCKET_GOAL < SOCKET)
@@ -82,7 +82,7 @@ test('a retry in round 3 is another task', () => {
 })
 
 test('below the knee the current stays where it is, above it the supply gives everything', () => {
-  for (const v of [205, 190, 176]) near(ampsAt(v, 206, 3000), mostAmps(206, 3000), 1e-9, `${v} V`)
+  for (const v of [205, 190, 176]) near(ampsAt(v, 206, 3000), neededAmps(206, 3000), 1e-9, `${v} V`)
   assert.equal(wattsAt(207, 206, 3000), 3000)
 })
 

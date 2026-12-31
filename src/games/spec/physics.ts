@@ -61,8 +61,8 @@ export const momentOf = (volts: number) => SINK[0] + ((MAINS - volts) / (MAINS -
 /** The most the supply can give. Below the knee it falls with the voltage, so the current stays the same. */
 export const wattsAt = (mains: number, knee: number, full: number) => full * Math.min(1, mains / knee)
 export const ampsAt = (mains: number, knee: number, full: number) => neededAmps(mains, wattsAt(mains, knee, full))
-/** The highest current this ever asks for: at the knee, and everywhere below it. */
-export const mostAmps = (knee: number, full: number) => neededAmps(knee, full)
+/** The highest current this ever asks for: at the knee, and everywhere below it. Rounded as shown, so 16.0 A never counts as more than 16 A. */
+export const mostAmps = (knee: number, full: number) => Math.round(neededAmps(knee, full) * 10) / 10
 
 /** The load is told to take no more than the supply can give. */
 export const sinking = (knee: number, full: number): Run =>

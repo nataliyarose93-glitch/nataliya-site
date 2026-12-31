@@ -185,7 +185,7 @@ export function Sinking({ customer, knee, old, ...times }: SinkProps) {
       tone={less ? 'off' : 'on'}
       flag={{ text: less ? '少' : '满', tone: less ? 'off' : 'on' }}
       colours="蓝、绿只表示给满和少给"
-      mood={waiting ? 'sleepy' : less && mains > busy ? 'worried' : 'happy'}
+      mood={waiting ? 'sleepy' : less && knee > busy ? 'worried' : 'happy'}
       hot={!waiting && amps > SOCKET}
       loadNo={4}
       read={{ mains: `${volts}\u00a0V`, bus: `${Math.round(moment.bus)}\u00a0V`, load: kw(waiting && old ? old.customer.watts : wattsAt(mains, knee, full)) }}
@@ -287,7 +287,7 @@ export function Interrupted({ event, farads, old, ...times }: OutageProps) {
       state={state}
       tone={gone ? 'off' : 'on'}
       flag={{ text: stopped ? '停' : gone ? '断' : '有', tone: gone || stopped ? 'off' : 'on' }}
-      colours="蓝、绿只表示有电和断电"
+      colours="蓝、绿只表示电网通和断"
       mood={waiting || stopped ? 'sleepy' : gone ? 'worried' : 'happy'}
       stopped={stopped}
       resting={gone}
