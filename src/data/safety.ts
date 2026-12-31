@@ -1,13 +1,18 @@
 /**
- * `theory` levels deal with mains or bus voltage on paper; `bench` levels simulate live work. The page
- * shows these notes outside the game, so no game can hide them.
+ * `theory` levels deal with mains or bus voltage on paper, `theory-800` with a bus of about
+ * 800 V as well; `bench` levels simulate live work. The page shows these notes outside the
+ * game, so no game can hide them.
  */
-export type HazardLevel = 'theory' | 'bench'
+export type HazardLevel = 'theory' | 'theory-800' | 'bench'
 
 export const HAZARDS: Record<HazardLevel, { label: string; note: string }> = {
   theory: {
     label: '高压',
     note: '这一关涉及市电或约 400 V 的直流母线，碰到可能致命。这里不用接线，也不要照着接。',
+  },
+  'theory-800': {
+    label: '高压 · 最高 880 V',
+    note: '这一关涉及约 400 V 和 800 V 的直流母线，碰到可能致命。800 V 更危险：电弧拉得更长、更难熄灭，普通的表笔和工具也未必扛得住。这里不用接线，也不要照着接。',
   },
   bench: {
     label: '高压 · 只看流程，不要照做',
