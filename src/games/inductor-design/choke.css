@@ -226,9 +226,25 @@
   }
 }
 
+/* A phone shows the circuit, the current, the coil and the controls at once: 844 px have to be enough. */
 @media (max-width: 720px) {
+  .g:has(.choke-stage) .g-head {
+    gap: 0.3rem;
+    padding: 0.45rem 0.7rem 0.4rem;
+  }
+
+  .g:has(.choke-stage) .g-goal {
+    flex-wrap: nowrap;
+    font-size: 1rem;
+  }
+
+  .g:has(.choke-stage) .g-dock {
+    padding: 0.35rem 0.7rem 0.6rem;
+  }
+
   .choke-stage {
     grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
   }
 
   .choke-stage > .pfc-bench,
@@ -236,15 +252,53 @@
     height: auto;
   }
 
+  .choke-stage > .pfc-bench {
+    padding: 0.1rem 0.6rem 0.25rem;
+  }
+
+  /* The drawing is empty in its top line and at its lower left. */
+  .choke-stage .pfc-board {
+    margin: -11px 0 -17px;
+  }
+
+  .choke-stage .pfc-note {
+    gap: 0 0.5rem;
+    line-height: 1.4;
+  }
+
   /* Next to the sliders: that is what they change. */
   .choke-cut {
     grid-row: 3;
-    height: 152px;
-    padding: 0.35rem 0.6rem;
+    grid-template: auto 1fr / 122px minmax(0, 1fr);
+    gap: 0 0.6rem;
+    height: 102px;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .choke-head {
+    flex-wrap: nowrap;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .choke-head small {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+
+  .choke-note,
+  .choke-note text {
+    font-size: 40px;
+  }
+
+  .choke-stage .choke-degrees {
+    display: none;
   }
 
   .choke-facts {
-    font-size: 0.82rem;
+    gap: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
   }
 
   .choke-facts > div {
@@ -261,23 +315,95 @@
   }
 
   .choke-waves {
-    grid-template-rows: 96px 156px;
+    grid-template-rows: 81px 114px;
+    gap: 5px;
   }
 
-  /* Three sliders have to fit above a phone browser's toolbars. */
-  .choke-sliders:has(> :nth-child(3)) {
+  .choke-half .s-text {
+    font-size: 0.72rem;
+  }
+
+  .choke-dock {
     gap: 0.35rem;
   }
 
-  .choke-sliders:has(> :nth-child(3)) .g-slider {
+  .choke-stage ~ .g-dock .g-dock-row {
+    gap: 0.35rem;
+  }
+
+  .choke-stage ~ .g-dock .g-btn {
+    min-height: 46px;
+  }
+
+  .choke-stage ~ .g-dock .s-verdicts {
+    font-size: 0.88rem;
+  }
+
+  /* The new conditions beside the button. */
+  .choke-dock:has(.s-brief) {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    align-items: center;
+  }
+
+  .choke-dock:has(.s-brief) .g-dock-row {
+    display: contents;
+  }
+
+  .choke-dock .choke-sliders {
+    grid-column: 1 / -1;
+  }
+
+  .choke-dock .s-brief {
+    grid-row: 2;
+    gap: 3px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  .choke-dock .s-brief > div {
+    padding-block: 0.05rem;
+  }
+
+  .choke-dock:has(.s-brief) .g-btn {
+    grid-row: 2;
+    padding: 0;
+  }
+
+  /* One line for each slider. */
+  .choke-sliders {
+    gap: 0;
+  }
+
+  .choke-sliders .g-slider,
+  .choke-dock.is-seen .g-slider {
     display: grid;
     grid-template-columns: 5rem minmax(0, 1fr);
     align-items: center;
   }
 
-  .choke-sliders:has(> :nth-child(3)) .g-slider-head {
+  .choke-sliders:has(> :nth-child(3)) .g-slider {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .choke-stage ~ .g-dock .g-slider-row {
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .choke-stage ~ .g-dock :is(.g-nudge, .g-slider input) {
+    height: 44px;
+  }
+
+  .choke-sliders .g-slider-head,
+  .choke-dock.is-seen .g-slider-head {
     display: block;
     line-height: 1.2;
+  }
+
+  .choke-sliders .g-slider-value,
+  .choke-dock.is-seen .g-slider-value {
+    display: block;
+    font-size: 1.15rem;
   }
 
   .choke-sliders:has(> :nth-child(3)) .g-slider-label small {
@@ -285,14 +411,19 @@
     margin-left: 0.35em;
     font-size: 0.72rem;
   }
+}
 
-  .choke-sliders:has(> :nth-child(3)) .g-slider-value {
-    display: block;
-    font-size: 1.15rem;
+@media (max-width: 380px) {
+  .choke-cut {
+    grid-template-columns: 104px minmax(0, 1fr);
   }
 
-  .choke-sliders:has(> :nth-child(3)) .g-slider-row {
-    gap: 0.4rem;
-    margin: 0;
+  .choke-head {
+    gap: 0.35rem;
+    font-size: 0.74rem;
+  }
+
+  .choke-head small {
+    font-size: 0.7rem;
   }
 }

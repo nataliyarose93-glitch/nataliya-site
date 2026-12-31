@@ -92,7 +92,7 @@ export function CutOpen({ core, turns, gap, wire, fill = 0, celsius }: Props) {
         <circle cy="114" r="16" fill={warmth} stroke={INK} strokeWidth="2.5" />
         <rect x="-6" y={6 + 100 * (1 - level)} width="12" height={100 * level + 6} rx="6" fill={warmth} />
         <path d={`M11 ${6 + 100 * (1 - (HOT - 20) / 100)}h11`} stroke="currentColor" strokeWidth="3" />
-        <text className="choke-note" x="24" y={6 + 100 * (1 - (HOT - 20) / 100) + 7}>{HOT}</text>
+        <text className="choke-note choke-degrees" x="24" y={6 + 100 * (1 - (HOT - 20) / 100) + 7}>{HOT}</text>
       </g>
     </svg>
   )

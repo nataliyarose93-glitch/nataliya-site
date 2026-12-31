@@ -142,7 +142,7 @@ function GuessDock<T extends string>({ ask, seen, guess, onGuess, onDone, childr
   useHandOn(dock, guess ? 1 : 0)
   return (
     <Dock>
-      <div ref={dock} className="choke-dock">
+      <div ref={dock} className={`choke-dock${seen ? ' is-seen' : ''}`}>
         {!guess ? (
           <Guess no={2} question={ask.question} options={ask.options} onPick={onGuess} />
         ) : (
