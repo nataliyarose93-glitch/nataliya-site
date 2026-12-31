@@ -93,6 +93,19 @@ test('round 3 follows from what round 2 taught: scale the known speed with the c
   }
 })
 
+test('the worked example on the page adds up to what the game shows', () => {
+  const { f, room } = KNOWN
+  assert.equal(f, 550e3)
+  const parts = [1 ** 2 * 0.03, 0.5 * 12 * 1 * 14e-9 * f, 0.04e-6 * f]
+  assert.deepEqual(parts.map((w) => w.toFixed(2)), ['0.03', '0.05', '0.02'])
+  assert.equal(parts.reduce((a, b) => a + b).toFixed(2), '0.10')
+  assert.equal(room + 200 * 0.1, 60)
+  assert.equal(celsius(f, KNOWN).toFixed(0), '60')
+  // Half as much resistance again, and twice the frequency.
+  assert.equal((celsius(f, KNOWN) + 200 * 0.5 * parts[0]).toFixed(0), '63')
+  assert.equal(celsius(2 * f, KNOWN).toFixed(0), '74')
+})
+
 /* —— The drawing —— */
 
 test('every connection in the circuit is the one simulated', () => {

@@ -138,6 +138,19 @@ test('only the egg on the old supply cooks', () => {
   for (const vin of [SUPPLY, ...NEW_BATTERIES]) assert.ok(celsius(newWatts(vin, RATED / vin)) < 30)
 })
 
+test('the worked examples on the page: the duty for 5 V, the yellow areas, and the heat of both supplies', () => {
+  assert.equal(((RATED / SUPPLY) * 100).toFixed(0), '42')
+  assert.deepEqual([(7 * 0.42).toFixed(1), (5 * 0.58).toFixed(1)], ['2.9', '2.9'])
+  assert.equal(outputVolts(SUPPLY, 0.42).toFixed(1), '5.0')
+  assert.deepEqual([RATED - CLOSE, RATED + CLOSE], [4.5, 5.5])
+  const real = drawn.find((p) => p.vin === SUPPLY && Math.abs(p.duty - RATED / SUPPLY) < 1e-9)!
+  assert.equal((RATED - real.vout).toFixed(2), '0.03')
+  assert.equal(((RATED / 15) * 100).toFixed(0), '33')
+  assert.deepEqual([lampAmps(RATED), oldWatts(SUPPLY), celsius(oldWatts(SUPPLY))], [1, 7, 81])
+  assert.equal(newWatts(SUPPLY, RATED / SUPPLY).toFixed(2), '0.06')
+  assert.ok(celsius(newWatts(SUPPLY, RATED / SUPPLY)) < celsius(0) + 1)
+})
+
 /* —— The drawings —— */
 
 test('every connection in both circuits is the one simulated', () => {
