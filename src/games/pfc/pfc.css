@@ -1,56 +1,146 @@
-/* —— Shaping —— */
-.pfc-shape {
-  border: 1px solid var(--g-tint-border);
-  border-radius: 14px;
-  background: var(--g-tint);
-  overflow: hidden;
+.g {
+  /* Current at the wall socket, averaged over the switching. Neither of the two switch states. */
+  --pfc-in: #7c3aed;
 }
 
-.pfc-screen {
-  position: relative;
-  height: 236px;
+:root[data-theme='dark'] .g {
+  --pfc-in: #c4a5ff;
 }
 
-.pfc-screen svg {
-  position: absolute;
-  inset: 0;
+.pfc-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
 }
 
-.pfc-cut {
-  stroke: var(--g-tint-border);
-  stroke-width: 1.5;
+.pfc-bench,
+.pfc-stage > .s-scope {
+  height: 384px;
 }
 
-.pfc-ground,
-.pfc-cursor {
+.pfc-bench {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.6rem 0.7rem;
+}
+
+.g:has(.pfc-bench) .g-card p {
+  margin-inline: auto;
+}
+
+.pfc-state {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.pfc-state.is-on {
+  color: var(--g-on);
+}
+
+.pfc-state.is-off {
+  color: var(--g-off);
+}
+
+.pfc-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--g-ink-2);
+}
+
+/* —— Board —— */
+.pfc-board {
+  --c: var(--g-on);
+  --pfc-wire: var(--g-ink-2);
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+:root[data-theme='dark'] .pfc-board {
+  --pfc-wire: #64748b;
+}
+
+.pfc-board.is-off {
+  --c: var(--g-off);
+}
+
+.pfc-wire {
   fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 2;
-}
-
-.pfc-now {
-  fill: var(--g-fill);
-  opacity: 0.3;
-}
-
-.pfc-now-line {
-  fill: none;
-  stroke: var(--g-main);
-  stroke-width: 3.5;
+  stroke: var(--pfc-wire);
+  stroke-width: 3;
   stroke-linejoin: round;
 }
 
-.pfc-target {
-  fill: none;
-  stroke: var(--g-ink);
-  stroke-width: 2.5;
-  stroke-dasharray: 7 6;
+.pfc-joint {
+  fill: var(--pfc-wire);
 }
 
-.pfc-string {
+.pfc-lit,
+.pfc-flow {
   fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 2;
+  stroke: var(--c);
+  stroke-linejoin: round;
+}
+
+.pfc-lit {
+  stroke-width: 12;
+  stroke-opacity: 0.22;
+}
+
+.pfc-flow {
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 13.9;
+}
+
+.pfc-hot {
+  fill: none;
+  stroke: #ef6c00;
+  stroke-width: 14;
+  stroke-opacity: 0.6;
+  stroke-linejoin: round;
+}
+
+.pfc-part {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pfc-part > circle:first-child {
+  fill: var(--g-surface);
+}
+
+.pfc-part .pfc-blank {
+  fill: var(--g-tint);
+  stroke: none;
+}
+
+.pfc-part .pfc-thick {
+  stroke-width: 4;
+}
+
+.pfc-part .pfc-blur {
+  opacity: 0.45;
+}
+
+.pfc-part .pfc-end,
+.pfc-diode {
+  fill: var(--g-ink);
+}
+
+.pfc-diode {
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 
 .pfc-text {
@@ -58,22 +148,148 @@
   font-weight: 700;
   fill: var(--g-ink);
   stroke: var(--g-tint);
-  stroke-width: 4;
-  stroke-linejoin: round;
+  stroke-width: 3;
   paint-order: stroke;
-  font-variant-numeric: tabular-nums;
 }
 
-.pfc-text.is-dim {
+.pfc-text.is-small {
   font-weight: 600;
   fill: var(--g-ink-2);
+}
+
+.pfc-read {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--c);
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.pfc-read.is-high {
+  fill: var(--danger-ink);
+}
+
+.pfc-no circle {
+  fill: var(--g-ink);
+}
+
+.pfc-no text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-surface);
+}
+
+.pfc-load > circle {
+  fill: #cfd8e3;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.pfc-load.is-lit > circle {
+  fill: #ffd35c;
+}
+
+.pfc-bang {
+  fill: #ffffff;
+  stroke: #d97706;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: g-pop 0.25s backwards;
+}
+
+/* —— Half a mains cycle, shaped by hand —— */
+.pfc-side {
+  display: grid;
+  grid-template-rows: 146px 232px;
+  gap: 6px;
+}
+
+.pfc-side .s-scope {
+  height: auto;
+}
+
+.pfc-shape {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pfc-wave {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pfc-wave svg {
+  position: absolute;
+  inset: 0;
+}
+
+.pfc-wave-title {
+  top: 5px;
+}
+
+.pfc-lens {
+  fill: var(--pfc-in);
+  opacity: 0.14;
+}
+
+.pfc-violet {
+  color: var(--pfc-in);
+}
+
+.pfc-current-fill {
+  fill: var(--pfc-in);
+  opacity: 0.22;
+}
+
+.pfc-current,
+.pfc-mean {
+  fill: none;
+  stroke: var(--pfc-in);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.pfc-mean {
+  stroke-width: 2.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.pfc-current-dot {
+  fill: var(--pfc-in);
+  stroke: var(--g-surface);
+  stroke-width: 2;
+}
+
+.s-text.is-mean {
+  fill: var(--pfc-in);
+}
+
+.pfc-aim {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+}
+
+.pfc-base {
+  fill: none;
+  stroke: var(--g-border-2);
+  stroke-width: 1.5;
 }
 
 .pfc-pad {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  height: 144px;
+  height: 116px;
+  margin-inline: 12px;
   background: var(--g-surface);
   cursor: ns-resize;
   touch-action: none;
@@ -86,6 +302,10 @@
   border-inline: 1px solid var(--g-tint-border);
 }
 
+.pfc-col.is-now {
+  background: color-mix(in srgb, var(--pfc-in) 14%, transparent);
+}
+
 .pfc-col i {
   position: absolute;
   inset: auto 5px 0;
@@ -96,45 +316,37 @@
   background: var(--g-yellow);
 }
 
+.pfc-col.is-fixed {
+  cursor: default;
+}
+
+.pfc-col.is-fixed i {
+  background: #cfd8e3;
+}
+
 .pfc-col b {
   position: absolute;
-  inset: auto 0 6px;
+  inset: auto 0 4px;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--g-on-art);
 }
 
+.pfc-col:has(i[style='height: 0%;']) b {
+  bottom: 8px;
+  color: var(--g-ink-2);
+}
+
 .g .pfc-col:focus-visible {
   outline-offset: -4px;
 }
 
-.pfc-tip {
-  margin: 0 0 0.4rem;
-  font-size: 0.95rem;
-  color: var(--g-ink-2);
-}
-
-.pfc-meters {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
-
-/* —— Show —— */
-.pfc-limit {
-  fill: none;
-  stroke: var(--g-warn-fill);
-  stroke-width: 2.5;
-  stroke-dasharray: 9 6;
-}
-
-.pfc-peak {
+/* —— Mains cycles and the bus —— */
+.pfc-volts {
   fill: none;
   stroke: var(--g-guide);
   stroke-width: 2;
-  stroke-dasharray: 2 5;
 }
 
 .pfc-bus {
@@ -144,87 +356,104 @@
   stroke-linejoin: round;
 }
 
-.pfc-text.is-bus {
-  font-size: 17px;
-  fill: var(--danger-ink);
-}
-
-.pfc-text.is-mains {
-  font-size: 15px;
-}
-
-.pfc-text.is-low {
-  fill: var(--g-second);
-}
-
-.pfc-lift {
+.pfc-old {
   fill: none;
   stroke: var(--g-ink-2);
-  stroke-width: 3;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
 }
 
-.pfc-song {
-  fill: var(--g-fill);
-  opacity: 0.45;
+.pfc-limit {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 2.5;
 }
 
-.pfc-song.is-now {
-  opacity: 0.85;
+.pfc-event {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
 }
 
-.pfc-song-name {
-  font-size: 13px;
+.s-text.is-event {
   font-weight: 700;
   fill: var(--g-ink);
-  stroke: var(--g-surface);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-  paint-order: stroke;
 }
 
-.pfc-fed {
+.pfc-stop {
   fill: none;
-  stroke: var(--g-second);
+  stroke: var(--g-ink);
   stroke-width: 4;
+  stroke-linecap: round;
 }
 
-.pfc-fed.is-next {
-  stroke-dasharray: 8 6;
+/* —— Controls —— */
+.pfc-rows {
+  display: grid;
+  gap: 0.6rem;
+  outline: none;
 }
 
-.pfc-text.is-fed {
-  font-size: 14px;
-  fill: var(--g-second);
+.pfc-tip {
+  flex: 1;
+  margin: 0;
+  line-height: 1.5;
+  color: var(--g-ink-2);
 }
 
-.pfc-tag {
-  position: absolute;
-  left: 8px;
+.pfc-tip.is-why {
+  color: var(--g-ink);
+}
+
+.pfc-plan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.pfc-plan > .pfc-tip {
+  flex: 1 1 12rem;
 }
 
 @media (max-width: 720px) {
-  .pfc-screen {
-    height: 180px;
+  .pfc-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pfc-bench {
+    height: auto;
+    padding: 0.2rem 0.6rem 0.4rem;
+  }
+
+  .pfc-stage > .s-scope {
+    height: 236px;
+  }
+
+  .pfc-board {
+    flex: none;
+  }
+
+  .pfc-state,
+  .pfc-tip {
+    font-size: 0.92rem;
+  }
+
+  .pfc-note {
+    gap: 0.1rem 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .pfc-side {
+    grid-template-rows: 118px 186px;
   }
 
   .pfc-pad {
-    height: 132px;
+    height: 98px;
   }
 
   .pfc-col i {
     inset-inline: 2px;
-  }
-
-  .pfc-meters {
-    gap: 0.5rem;
-  }
-
-  .pfc-meters strong {
-    font-size: 1.05rem;
-  }
-
-  .pfc-meters .g-meter-head {
-    flex-wrap: wrap;
-    gap: 0 0.4rem;
   }
 }

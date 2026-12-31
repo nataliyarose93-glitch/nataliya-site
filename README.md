@@ -25,6 +25,7 @@ npm run preview
 - `main` deploys to the live site automatically
 - Pull requests get a Cloudflare preview URL
 - `wrangler.jsonc` controls both
+- `public/assets/404.html` makes a missing file a real 404 instead of the home page
 
 ## Content
 
@@ -42,7 +43,7 @@ npm run preview
 1. Write a component that takes `GameProps` from `src/levels/types.ts` and calls `onComplete({ stars })` with 1, 2 or 3 when the player wins
 2. Register it in `src/levels/index.ts`: `'how-smps-works': { Game: lazy(() => import('./HowSmpsWorks')) }`. The same entry takes the written text: `found`, `example`, `mistakes`
 
-Always load a game with `lazy(() => import(…))`. A deploy deletes the previous version's files, so `GameGuard` reloads an open page once when a game's file is missing, and shows a message with a 重新加载 button if that does not help.
+Always load a game with `lazy(() => import(…))`. A deploy deletes the previous version's files, so `GameGuard` reloads an open page once when a game's file is missing, and shows a message with a 重新加载 button if that does not help. The main script and stylesheet cannot rescue themselves, so a small script in `index.html` does the same for them, with up to three reloads.
 
 For the shared kit and the rules for rounds, see `src/games/README.md`. `npm test` checks game physics against the ngspice runs in `sim/`.
 
