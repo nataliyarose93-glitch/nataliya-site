@@ -1,0 +1,199 @@
+.pd-a {
+  --c: var(--g-on);
+}
+
+.pd-b {
+  --c: var(--g-off);
+}
+
+.pd-kept {
+  --c: var(--fb-idle);
+}
+
+.br-state.is-heat {
+  color: #b45309;
+}
+
+:root[data-theme='dark'] .br-state.is-heat {
+  color: #ffb547;
+}
+
+/* The switch and its chip are one part, so this is no wire. */
+.pd-link {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.pd-chip {
+  fill: #cfd8e3;
+  stroke: var(--g-ink);
+  stroke-width: 2.5;
+}
+
+.pd-glow {
+  fill: #f97316;
+}
+
+.pd-glow.is-burnt {
+  fill: #2b2118;
+  stroke: #d97706;
+  stroke-width: 3;
+}
+
+.pd-smoke {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* —— Waveforms —— */
+.pd-volts {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.pd-pile {
+  fill: none;
+  stroke: #c2560a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+:root[data-theme='dark'] .pd-pile {
+  stroke: #ffb547;
+}
+
+.pd-stage .s-trace.is-heat .s-fill {
+  opacity: 0.55;
+}
+
+.pd-share {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-ink);
+}
+
+.pd-name {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.pd-name.is-amps {
+  fill: var(--g-on);
+}
+
+.pd-ask {
+  font-size: 30px;
+  font-weight: 800;
+  fill: var(--g-ink-2);
+}
+
+/* —— Controls —— */
+.pd-pick {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pd-pick legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+.pd-pick > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.pd-pick label {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 52px;
+  border: 2px solid var(--g-border-2);
+  border-radius: 14px;
+  background: var(--g-surface);
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pd-pick label.is-picked {
+  border-color: var(--g-on);
+  background: color-mix(in srgb, var(--g-on) 14%, var(--g-surface));
+}
+
+.pd-pick label:has(:focus-visible) {
+  outline: 3px solid var(--g-on);
+  outline-offset: 2px;
+}
+
+.pd-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+.pd-pick small {
+  font-size: 0.8rem;
+  color: var(--g-ink-2);
+}
+
+.pd-pick:disabled label {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pd-danger {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.pd-danger b {
+  margin-right: 0.5em;
+  padding: 0.1em 0.5em;
+  border-radius: 6px;
+  background: #d92d20;
+  color: #ffffff;
+}
+
+@media (max-width: 720px) {
+  /* The bus is on the right here. */
+  .pd-stage .br-state {
+    right: 94px;
+    left: 0.6rem;
+  }
+
+  .pd-stage .s-scope {
+    height: 228px;
+  }
+
+  .pd-danger {
+    font-size: 0.85rem;
+  }
+
+  .pd-pick legend {
+    margin-bottom: 0.1rem;
+    font-size: 0.85rem;
+  }
+
+  .pd-pick label {
+    min-height: 44px;
+  }
+}

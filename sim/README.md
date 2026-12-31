@@ -187,6 +187,30 @@ Full-bridge LLC, 25 µH / 100 nF / 125 µH, 8:1, 48 V, 3 kW. The bus runs from 2
 
 What the model leaves out: all losses, switch capacitance that changes with voltage, magnetising inductance that changes with temperature, burst mode at light load, and what happens between two operating points. The game slides from one to the next. Its drawing squeezes everything above 54 V so that the summit stays in sight.
 
+## power-devices
+
+One period of a boost stage that is switched hard: 1.5 kW from 200 V to a 400 or 440 V bus, 3 kW from 540 V to an 830 or 880 V bus, at 100, 180 and 200 kHz, with six devices at several chip sizes. Everything on the drain is in the netlist: coil, output charge of the switch, diode, 10 nH of wiring and the bus capacitor. `physics.ts` solves the two change-overs step by step and adds the resistance in between. `run.py` also writes the list of connections that `sim/power-devices/board.test.ts` compares with the drawing, after checking it against its own deck.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Heat of the switch, all of it | 4.3 %, and 6.3 % for chips under 60 mΩ |
+| Heat of closing, and of opening | 0.16 W and 0.84 W; the second is a 40 mΩ silicon chip at 200 kHz that fails either way |
+| Highest voltage, spike included | 4.2 % |
+| Highest current when it closes | 3.1 % |
+
+The game nearly always has the lower heat. Of the 60 runs, 58 pass or fail the same limits in both. The two others are a 200 mΩ silicon carbide chip at 180 and 200 kHz: just under 8 W in the game, 8.0 and 8.3 W in ngspice.
+
+What the game leaves out:
+
+- The rectifier and the mains. The input is held at one voltage, so that one period stands for all. A real PFC swings with the mains, and its heat is averaged over a half cycle.
+- The heating itself. The resistance is that of a hot chip, and it stays the same however hot the chip gets. A real one rises with the temperature, which adds more heat.
+- Reverse recovery. The diode is a silicon carbide one, and only the charge of its own capacitance counts. The page says what an ordinary diode adds.
+- Heat is voltage times current at the terminals, as a double-pulse test measures it. What charges the switch's own capacitance is counted when it opens and is really burnt when it closes next. Over a period it is the same.
+- Heat of opening is small only with a low current and a fast gate. Otherwise it has to be calculated and measured, also in a stage that closes without voltage.
+- The gate drive is 15 Ω for every device. The gate is not drawn. That is level 15.
+- 8 W and 80 % of the rated voltage are values of this example. So are all device values: generic, typical of public data sheets, and scaled with the size of the chip.
+- A three-phase PFC does not look like this. The 830 and 880 V rounds borrow the boost stage to show one switch on such a bus.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.

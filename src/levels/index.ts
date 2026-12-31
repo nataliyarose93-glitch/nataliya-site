@@ -10,6 +10,7 @@ import { LLC } from './llc'
 import { MAGNETICS_BASICS } from './magneticsBasics'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
+import { POWER_DEVICES } from './powerDevices'
 import { TRANSFORMER_DESIGN } from './transformerDesign'
 import type { LevelContent } from './types'
 
@@ -25,6 +26,7 @@ export const LEVELS: Record<string, LevelContent> = {
   flyback: FLYBACK,
   bridge: BRIDGE,
   llc: LLC,
+  'power-devices': POWER_DEVICES,
   'magnetics-basics': MAGNETICS_BASICS,
   'inductor-design': INDUCTOR_DESIGN,
   'transformer-design': TRANSFORMER_DESIGN,
