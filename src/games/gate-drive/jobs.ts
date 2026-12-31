@@ -53,7 +53,8 @@ export function troubleOf(result: Result, watched: Watched): Trouble | undefined
 /** When the leg breaks, in s from the start. */
 export function breaksAt({ film }: Result, trouble?: Trouble) {
   if (trouble === 'pierced') return film.samples.find((s) => s.t > film.at[1] && s.gate.upper < GATE_BREAKS - 0.01)?.t
-  if (trouble === 'lifted') return film.when.lifted
+  // The first sample past the threshold, so that the drawing shows the switch conducting.
+  if (trouble === 'lifted') return film.samples.find((s) => s.t >= film.when.lifted && s.gate.upper > film.setting.wake)?.t ?? film.when.lifted
   if (trouble === 'both') return film.when.both
 }
 

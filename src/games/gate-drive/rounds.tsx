@@ -64,7 +64,7 @@ export function Watch({ win, live }: RoundProps) {
                   <Verdicts
                     items={[
                       { no: 1, right: climb === 'rests', what: '半路停一下', why: '驱动送来的电荷，都拿去让中点掉下来了。' },
-                      { no: 2, right: spike === 'higher', what: '更高', why: '电阻小，换手快。电流变得太猛，走线会顶出尖峰。' },
+                      { no: 2, right: spike === 'higher', what: '更高', why: '电阻小，换手快。电流变得太猛，走线会顶出尖峰。太高就会击穿、炸裂，下一轮来压住它。' },
                     ]}
                   />
                   <button type="button" className="g-btn" onClick={() => win()}>看懂了</button>

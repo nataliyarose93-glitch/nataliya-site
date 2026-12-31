@@ -96,7 +96,7 @@ export function Scene({ result, live, view, watched, ghost, powered = true, tria
       ) : null,
     volts: (
       <>
-        {powered && !shorts ? <>最高 <em className={bad(!!watched && Math.round(film.peak) > PEAK)}>{film.peak.toFixed(0)} V</em></> : null}
+        {powered && !shorts ? <>最高 <em className={bad(Math.round(film.peak) > PEAK)}>{film.peak.toFixed(0)} V</em></> : null}
         {watched ? <b className="fy-most is-volts">本例最多 {PEAK} V</b> : null}
       </>
     ),
@@ -119,11 +119,11 @@ export function Scene({ result, live, view, watched, ghost, powered = true, tria
           bus={setting.bus}
           ohms={setting.ohms}
           below={setting.below}
-          shoves={!powered || broken ? undefined : now.now === 'fall' ? 'up' : now.now === 'rise' ? 'down' : undefined}
+          shoves={!powered || (broken && now.now !== 'forced') ? undefined : now.now === 'fall' || now.now === 'forced' ? 'up' : now.now === 'rise' ? 'down' : undefined}
           short={powered && short}
           bang={broken}
           charge={charge}
-          mood={!powered ? 'sleepy' : broken || trouble ? 'worried' : 'happy'}
+          mood={!powered ? 'sleepy' : broken || trouble || Math.round(film.peak) > PEAK ? 'worried' : 'happy'}
         />
       </Panel>
       <Scope

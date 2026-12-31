@@ -125,6 +125,9 @@ if __name__ == "__main__":
     cases += [(12, d * ns, 0, 3.4) for d in (40, 60, 80, 90, 100, 140, 200)]
     cases += [(12, 120 * ns, n, w) for w in (2.2, 2.5) for n in (0, 1, 2, 3, 4, 5, 7)]
     cases += [(r, 120 * ns, n, 2.2, 400, l) for l in (10e-9, 12e-9) for r in (4, 6, 8, 10, 12, 16) for n in (0, 2, 3, 4)]
+    # Winners right at a limit, and the edges of round 2 at the highest bus of level 14.
+    cases += [(7, 120 * ns, 2, 2.2, 400, 10e-9), (9, 120 * ns, 4, 2.2, 400, 10e-9), (8, 120 * ns, 1.5, 2.2, 400, 12e-9), (11, 120 * ns, 4, 2.2, 400, 12e-9)]
+    cases += [(9, 120 * ns, 0, 3.4, 440), (14, 120 * ns, 0, 3.4, 440)]
     waves = {(4, 120 * ns, 0, 3.4), (12, 120 * ns, 0, 3.4), (20, 120 * ns, 0, 3.4), (12, 120 * ns, 0, 2.2), (12, 120 * ns, 3, 2.2), (8, 120 * ns, 3, 2.2, 400, 10e-9)}
     with ThreadPoolExecutor(8) as pool:
         runs = list(pool.map(lambda c: leg(*c, wave=c in waves), cases))

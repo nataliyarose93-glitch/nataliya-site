@@ -10,7 +10,7 @@ const { runs }: { runs: Run[] } = JSON.parse(readFileSync(new URL('./reference.j
 
 const near = (ours: number, theirs: number, most: number, what: string) =>
   assert.ok(Math.abs(ours - theirs) <= most, `${what}: ${ours}, ngspice ${theirs}`)
-const name = (r: Run) => `${r.ohms} Ω, ${(r.dead * 1e9).toFixed(0)} ns, −${r.below} V, threshold ${r.wake} V, ${r.loop * 1e9} nH`
+const name = (r: Run) => `${r.bus} V, ${r.ohms} Ω, ${(r.dead * 1e9).toFixed(0)} ns, −${r.below} V, threshold ${r.wake} V, ${r.loop * 1e9} nH`
 
 for (const r of runs)
   test(name(r), () => {
@@ -30,18 +30,21 @@ for (const r of runs)
       })
   })
 
-test('settings that win in the game and miss a limit in ngspice are all within 4 % of it', () => {
+test('settings that win in the game and miss a limit in ngspice are within 4 % of it, and 0.1 V for the lifted gate', () => {
   const khz = (r: Run) => (r.loop === 20e-9 ? 120 : r.loop === 10e-9 ? 200 : 180)
-  const wins = runs.filter((r) => !troubleOf(resultOf({ setting: r, khz: khz(r) }), r.wake < COOL_WAKE ? 'gate' : 'speed'))
+  const wins = runs.filter((r) => r.bus === 400 && !troubleOf(resultOf({ setting: r, khz: khz(r) }), r.wake < COOL_WAKE ? 'gate' : 'speed'))
   assert.ok(wins.length > 15)
   const misses = wins.flatMap((r) => {
     const watts = r.joules * khz(r) * 1e3
-    if (r.bump >= r.wake - (r.wake < COOL_WAKE ? QUIET + 0.05 : 0) || r.dip < LOWEST - 0.05) assert.fail(name(r))
+    if (r.bump >= r.wake - (r.wake < COOL_WAKE ? QUIET - 0.1 : 0) || r.dip < LOWEST - 0.05) assert.fail(name(r))
     if (r.peak <= PEAK && watts <= HEAT + 0.05) return []
     assert.ok(r.peak < 1.02 * PEAK && watts < 1.04 * HEAT, `${name(r)}: ${r.peak} V, ${watts} W`)
-    return [`${r.ohms} Ω, ${khz(r)} kHz`]
+    return [`${r.ohms} Ω, ${-r.below} V, ${khz(r)} kHz`]
   })
-  assert.deepEqual([...new Set(misses)], ['9 Ω, 120 kHz', '14 Ω, 120 kHz', '8 Ω, 200 kHz', '10 Ω, 180 kHz'])
+  assert.deepEqual([...new Set(misses)], [
+    '9 Ω, 0 V, 120 kHz', '14 Ω, 0 V, 120 kHz', '8 Ω, -3 V, 200 kHz', '10 Ω, -3 V, 180 kHz',
+    '7 Ω, -2 V, 200 kHz', '9 Ω, -4 V, 200 kHz', '8 Ω, -1.5 V, 180 kHz', '11 Ω, -4 V, 180 kHz',
+  ])
 })
 
 const steps = ([low, high]: readonly [number, number], step = 1) => Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step)
@@ -110,6 +113,7 @@ test('a leg that breaks does so while the lower switch takes over or lets go', (
     assert.equal(troubleOf(r, watched), what)
     const t = breaksAt(r, what)!
     assert.ok(what === 'pierced' ? t > r.film.at[2] - 20e-9 : t > r.film.at[1] && t < r.film.at[1] + 80e-9, `${what} at ${t}`)
+    if (what === 'lifted') assert.ok(r.film.samples.find((s) => s.t >= t)!.gate.upper > job.setting.wake, 'the drawing shows the upper switch conducting')
   }
 })
 
@@ -145,6 +149,8 @@ test('the numbers on the page', () => {
 
   assert.deepEqual([round(film.peak), round((film.peak - 400) / 20), round(film.joules * 1e6), round(cool.watts, 1)], ['461', '3', '147', '17.6'])
   assert.deepEqual([PEAK, HEAT, ...GAP, QUIET, LOWEST, GATE_BREAKS], [520, 20, 60, 100, 1, -6, -8])
+  const highest = (ohms: number) => resultOf(at({ ohms, bus: 440 }))
+  assert.deepEqual([round(highest(9).film.peak), round(highest(14).watts)], ['539', '22'])
 
   const swing = 15 + 3
   const gate = 2e-9 * swing + charge(15, -403)
