@@ -7,7 +7,7 @@ import { Slider } from '../kit/Slider'
 import { Trial } from '../kit/Trial'
 import { useHandOn } from '../kit/useHandOn'
 import { atRating, HIGHEST_BUS, KINDS, KNOWN, LEAST, MOST, NEW_JOBS, RATINGS, START } from './jobs'
-import { DEVICES, MOST_HEAT, periodOf, SHARE, troubleOf, type Kind, type Period, type Setting, type Trouble } from './physics'
+import { DEVICES, MOST_HEAT, periodOf, SHARE, tooHot, troubleOf, type Kind, type Period, type Setting, type Trouble } from './physics'
 import { Pick } from './Pick'
 import { Scene } from './Scene'
 import type { Ghost } from './waves'
@@ -88,7 +88,7 @@ const HARM = '真的管子这样会烧坏、炸裂，甚至起火。'
 
 /** No chip size of this kind stays cool enough at this frequency. */
 const hopeless = ({ setting }: Period) => {
-  for (let ohm = LEAST; ohm <= MOST; ohm *= 1.1) if (periodOf({ ...setting, ohm }).heat.total <= MOST_HEAT) return false
+  for (let ohm = LEAST; ohm <= MOST; ohm *= 1.1) if (!tooHot(periodOf({ ...setting, ohm }).heat.total)) return false
   return true
 }
 
@@ -228,7 +228,7 @@ function DecideStep(p: RoundProps) {
               { what: '功率', from: String(KNOWN.watts / 1e3), to: `${job.watts / 1e3} kW` },
             ].filter((_, i) => (high ? i > 0 : i === 0))}
           />
-          {high ? <p className="pd-danger"><b>更危险</b>三相供电的大设备才有，碰到会致命。</p> : null}
+          {high ? <p className="pd-danger"><b>更危险</b>三相供电的大设备里常见，碰到会致命。</p> : null}
           <div className="br-pair pd-pair">
             <Pick
               label="管子"

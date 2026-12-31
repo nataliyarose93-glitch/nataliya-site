@@ -61,6 +61,8 @@ export type Sample = { t: number; volts: number; amps: number; joules: number }
 export const COIL = 390e-6
 /** Heat the example's heat sink takes away with a chip that stays below its limit. */
 export const MOST_HEAT = 8
+/** Judged on the number the player reads, which has one decimal. */
+export const tooHot = (watts: number) => Math.round(watts * 10) / 10 > MOST_HEAT
 /** The lowest resistance on offer, which is the largest chip drawn. */
 export const LARGEST = 0.03
 /** Share of the rated voltage that is used, spike included. */
@@ -186,5 +188,5 @@ export function troubleOf({ setting, peak, heat }: Period): Trouble | undefined 
   const { rated } = DEVICES[setting.kind]
   if (peak > rated) return 'pierced'
   if (peak > SHARE * rated) return 'thin'
-  if (heat.total > MOST_HEAT) return heat.on > heat.closing + heat.opening ? 'conducting' : 'switching'
+  if (tooHot(heat.total)) return heat.on > heat.closing + heat.opening ? 'conducting' : 'switching'
 }

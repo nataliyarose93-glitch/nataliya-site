@@ -4,7 +4,7 @@ import { useReducedMotion } from '../kit/hooks'
 import { Scope } from '../kit/Scope'
 import { useBeats, type Beat } from '../kit/useBeats'
 import { Circuit } from './Circuit'
-import { DEVICES, LARGEST, MOST_HEAT, SHARE, type Period } from './physics'
+import { DEVICES, LARGEST, MOST_HEAT, SHARE, tooHot, type Period } from './physics'
 import { beatsOf, crossing, lanesOf, momentAt, PHASES, SPAN, topVolts, type Ghost, type Phase } from './waves'
 
 type Now = Phase | 'bang' | 'burnt'
@@ -41,7 +41,7 @@ export function Scene({ period, live, limits, ghost, powered = true, trial, hidd
   const { setting, heat, peak } = period
   const { rated } = DEVICES[setting.kind]
   const pierced = trial && powered ? crossing(period, rated) : undefined
-  const hot = heat.total > MOST_HEAT
+  const hot = tooHot(heat.total)
   const until = pierced
 
   const beats: (Beat & { now: Now })[] = beatsOf(period).flatMap(({ phase, from, to }, i) => {
