@@ -12,6 +12,7 @@ import {
 } from 'react'
 import type { GameProps } from '../../levels/types'
 import { useReducedMotion } from './hooks'
+import { Laws, type Law } from './Laws'
 import './kit.css'
 
 export type Failure = { title: string; hint: string }
@@ -23,6 +24,8 @@ export type RoundProps = {
   /** `note` is a line about what this player just did, shown on the card. */
   win: (note?: string) => void
   fail: (failure: Failure) => void
+  /** Counts a mistake that the round answers itself, without the card. */
+  miss: () => void
   /** False once the round is won or lost. Stop the clock then. */
   live: boolean
   /** Failed attempts so far. Use it to go easier on somebody who is struggling. */
@@ -37,8 +40,8 @@ export type Round = {
   /** One line, per step. */
   goals: string[]
   View: ComponentType<RoundProps>
-  /** The moment of winning: what the player just managed, in the words of the game. */
-  won: { title: string; text: string; terms?: string }
+  /** The moment of winning: what the player just managed, in the words of the game. Without it the next round begins at once. */
+  won?: { title: string; text: string; terms?: string; laws?: Law[] }
 }
 
 type Props = {
@@ -105,6 +108,7 @@ export function Game({ title, rounds, onComplete }: Props) {
     refocus.current = true
   }
   const nextRound = () => {
+    if (last) return
     setIndex(index + 1)
     setStep(0)
     setKept(new Map())
@@ -116,8 +120,10 @@ export function Game({ title, rounds, onComplete }: Props) {
     setMisses((n) => n + 1)
     setOverlay({ kind: 'fail', failure })
   }, [])
+  const miss = () => setMisses((n) => n + 1)
   const win = (note?: string) => {
     if (settled.current) return
+    if (!round.won && !last) return nextRound()
     settled.current = true
     setOverlay({ kind: 'win', note })
     if (last) onComplete({ stars: starsFor(misses) })
@@ -206,6 +212,7 @@ export function Game({ title, rounds, onComplete }: Props) {
             nextStep={() => setStep(step + 1)}
             win={win}
             fail={fail}
+            miss={miss}
             live={live}
             misses={misses}
             kept={kept}
@@ -222,8 +229,8 @@ export function Game({ title, rounds, onComplete }: Props) {
           </div>
         ) : null}
 
-        {overlay?.kind === 'win' ? (
-          <div className="g-card is-win" tabIndex={-1} onPointerDown={pressCard} role="group" aria-label="这一轮过了">
+        {overlay?.kind === 'win' && round.won ? (
+          <div className={`g-card is-win${round.won.laws ? ' has-laws' : ''}`} tabIndex={-1} onPointerDown={pressCard} role="group" aria-label="这一轮过了">
             <Confetti />
             <svg className="g-badge" viewBox="0 0 72 72" aria-hidden="true">
               <circle cx="36" cy="36" r="34" />
@@ -232,6 +239,7 @@ export function Game({ title, rounds, onComplete }: Props) {
             <h3>{round.won.title}</h3>
             <p>{round.won.text}</p>
             {overlay.note ? <p className="g-note">{overlay.note}</p> : null}
+            {round.won.laws ? <Laws laws={round.won.laws} /> : null}
             {round.won.terms ? <p className="g-terms">{round.won.terms}</p> : null}
             {last ? null : (
               <button type="button" className="g-btn" data-primary onClick={(e) => ifFresh(e, nextRound)}>

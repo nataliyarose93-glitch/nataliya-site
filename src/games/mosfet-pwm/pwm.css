@@ -44,3 +44,22 @@
   font-variant-numeric: tabular-nums;
   fill: var(--c);
 }
+
+/* What the player worked out, over what the current does. */
+.pwm-claim {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 5;
+}
+
+.s-text.is-claim {
+  fill: var(--g-ink);
+}
+
+.pwm-slope {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}

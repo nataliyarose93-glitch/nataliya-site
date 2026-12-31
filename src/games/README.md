@@ -31,6 +31,10 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Trial.tsx` | A round of see, guess, use: scene, guess, controls, commit button. `useHandOn.ts` keeps the keyboard in the dock when a button is replaced |
 | `kit/Panel.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
 | `kit/useDrawing.ts`, `kit/useHandOver.ts` | Draw a picture once from left to right, and pass the keyboard on when a question turns into a control |
+| `kit/Explain.tsx`, `kit/Terms.tsx`, `kit/Tag.tsx` | Why it happened: short steps under the waveform just played, a formula that fills up, and `Tag` and `Span` that put its symbols on the drawings |
+| `kit/Solve.tsx`, `kit/problem.ts` | A calculation that has to be right to go on: given values, entry, run, named slip, more help, new numbers. A level passes a `Problem`: tasks, `judge` and `help` |
+| `kit/Entry.tsx`, `kit/numbers.ts` | Number fields. A touch screen gets two rows of keys in the page, because the phone's own keyboard would cover the waveform |
+| `kit/Laws.tsx` | The formulas on the last card, set with `won.laws` |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
 | `kit/Commit.tsx` | A control and the button that commits to it, conditions above and answers below. Enter does the same |
 | `kit/drawing.tsx` | Pieces of a circuit: `Wires`, `Flow`, `Lit`, `Switch`, `Battery`, `No`, and `Bench` around it. Positions come from the level's `board.ts`; `sim/wires.ts` checks those against the netlist |
@@ -49,6 +53,17 @@ Levels 1, 4 and 16 are samples of this order:
 2. A guess, then the control unlocks and the picture answers.
 3. Limits drawn on the waveform, and a button to commit. Being in range by chance is not a win.
 4. New conditions, with the old waveform still on screen and nothing moving until the player commits. A miss names the cause, and a retry has other numbers.
+
+## Then why, and work it out
+
+Level 4 is the sample. After a won round come `Explain` and `Solve`, as further steps of the same round:
+
+1. `Explain`: one principle and one formula in at most four steps of two or three short sentences. Each symbol sits on the circuit or the waveform. Say where the formula comes from, its unit, and when it holds.
+2. `Solve`: new numbers, entered before anything moves. The formula is on screen at first and behind a button (`recall`) in the last round.
+3. A wrong answer stays on the picture, and `judge` names the slip. Then come other numbers and one more line of `help`. The last line leaves one sum, so nobody is stuck and nobody is let through.
+4. A round without `won` goes on without a card. The last one has `won.laws`.
+
+Keep `judge` and the tasks free of React and test them as `sim/mosfet-pwm/tasks.test.ts` does: the formula always passes, also rounded; every slip has its own name; no answer fits two tasks; guessing takes far longer than learning.
 
 What a copy also has to do:
 

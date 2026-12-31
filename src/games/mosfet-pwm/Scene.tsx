@@ -2,10 +2,11 @@ import { useMemo, type ReactNode } from 'react'
 import { Bench } from '../kit/Bench'
 import { ease, useSim } from '../kit/hooks'
 import { Scope, type Lane } from '../kit/Scope'
+import { digits } from '../kit/problem'
 import { usePlayhead } from '../kit/usePlayhead'
 import { Circuit } from './Circuit'
 import {
-  AMPS, celsius, coilAmpsAt, edges, FIRST, HEAT_WIDTH, HOT, isOn, onTime, RIPPLE, ripple, SPAN, stretches, type Site,
+  AMPS, celsius, coilAmpsAt, edges, FIRST, HEAT_WIDTH, HOT, isOn, onTime, RIPPLE, ripple, SPAN, stretches, troubleOf, type Site,
 } from './physics'
 
 /** One sweep of the screen. */
@@ -36,14 +37,26 @@ type Props = {
   live: boolean
   /** Shows the limits on the drawing and says when one is broken. */
   limits?: boolean
+  /** Shows the limit for the chip alone. */
+  hot?: boolean
   ghost?: Ghost
   /** Without power the screen keeps the waveforms of `ghost`. */
   powered?: boolean
+  /** The rise the player worked out, drawn over what the current really does. */
+  claim?: number
+  /** Symbols of a formula, on the circuit and on the waveforms. */
+  marks?: Marks
+  /** Stay on this stretch, to talk about it. */
+  loop?: { from: number; to: number }
 }
 
+type Px = (t: number) => number
+type Py = (lane: string, v: number) => number
+export type Marks = { circuit?: ReactNode; scope?: (px: Px, py: Py) => ReactNode }
+
 /** The circuit and its waveforms at the same moment. */
-export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
-  const head = usePlayhead(live && powered, SPAN, SWEEP, 0.3e-6)
+export function Scene({ f, site, live, limits, hot = limits, ghost, powered = true, claim, marks, loop }: Props) {
+  const head = usePlayhead(live && powered, SPAN, SWEEP, loop?.from ?? 0.3e-6, loop)
   const target = powered ? celsius(f, site) : site.room
   const { temp } = useSim(live, () => ({ temp: target }), (s, dt) => {
     s.temp = ease(s.temp, target, dt, 0.3)
@@ -56,16 +69,18 @@ export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
   // The screen opens in the middle of a stretch. That is not a change-over.
   const age = now.from > 0 ? ((at - now.from) * SLOWED) / FALL : 1
   const rise = ripple(f, site.henries)
-  const tooMuch = limits && rise > RIPPLE
-  const tooHot = limits && celsius(f, site) > HOT
+  const trouble = limits ? troubleOf(f, site) : undefined
+  const tooMuch = trouble === 'ripple'
+  const tooHot = hot && Math.round(celsius(f, site)) > HOT
   const state = !powered ? '还没通电' : on ? '上管通：电池送电，电流往上爬' : '上管断：电流绕小圈，往下滑'
 
   const shown = powered || !ghost ? { f, henries: site.henries } : ghost
   const behind = powered ? ghost : undefined
+  const most = limits ? (site.ripple ?? RIPPLE) : undefined
   const { lanes, columns } = useMemo(
-    () => waves(shown.f, shown.henries, limits, behind),
+    () => waves(shown.f, shown.henries, most, behind),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- compared by value
-    [shown.f, shown.henries, limits, behind?.f, behind?.henries, behind?.name],
+    [shown.f, shown.henries, most, behind?.f, behind?.henries, behind?.name],
   )
   const notes: Record<string, ReactNode> = powered
     ? {
@@ -92,10 +107,11 @@ export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
           charge={at * SLOWED * DOTS}
           drop={powered ? age : undefined}
           celsius={temp}
-          limit={limits ? HOT : undefined}
+          limit={hot ? HOT : undefined}
           coil={(site.henries / FIRST.henries) ** 0.7}
           henries={site.henries}
           mood={!powered ? 'sleepy' : tooMuch || tooHot ? 'worried' : 'happy'}
+          marks={marks?.circuit}
         />
       </Bench>
       <Scope
@@ -110,12 +126,34 @@ export function Scene({ f, site, live, limits, ghost, powered = true }: Props) {
         summary={powered ? `${state}，${amps.toFixed(1)} 安` : `${ghost?.name}的波形`}
         foot={powered ? '慢放 40 万倍 · 按住波形，停在那一刻' : `这是${ghost?.name}的波形，新的要通电才看得到`}
         faded={!powered}
+        overlay={(px, py) => (
+          <>
+            {claim && powered ? <Claim amps={claim} px={px} py={py} /> : null}
+            {marks?.scope?.(px, py)}
+          </>
+        )}
       />
     </div>
   )
 }
 
-function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { lanes: Lane[]; columns: { from: number; to: number }[] } {
+const PLAIN: [number, number] = [-0.25, 2.25]
+
+/** Two lines the current should just touch, if the sum was right. */
+function Claim({ amps, px, py }: { amps: number; px: Px; py: Py }) {
+  const fits = amps / 2 < PLAIN[1] - AMPS
+  const [top, low] = [1, -1].map((side) => py('current', AMPS + side * Math.min(amps / 2, PLAIN[1] - AMPS)))
+  return (
+    <>
+      <path className="pwm-claim" d={`M${px(0)} ${top}H${px(SPAN)}M${px(0)} ${low}H${px(SPAN)}`} />
+      <text className="s-text is-claim" x={px(0) + 4} y={fits && amps < 1.5 ? top - 5 : top + 14}>
+        你算的 {digits(amps)} A{fits ? '' : '，画不下'}
+      </text>
+    </>
+  )
+}
+
+function waves(f: number, henries: number, most?: number, ghost?: Ghost): { lanes: Lane[]; columns: { from: number; to: number }[] } {
   const parts = stretches(f)
   const now = climb(f, henries)
   const before = ghost && (ghost.f !== f || ghost.henries !== henries) ? climb(ghost.f, ghost.henries) : undefined
@@ -140,8 +178,8 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
       title: '线圈电流',
       share: 2.7,
       // Closer in once there is a limit to keep to. Only hopeless settings run off the lane.
-      y: limits ? [0.3, 1.7] : [-0.25, 2.25],
-      bands: limits ? [{ from: AMPS - RIPPLE / 2, to: AMPS + RIPPLE / 2 }] : undefined,
+      y: most ? [0.3, 1.7] : PLAIN,
+      bands: most ? [{ from: AMPS - most / 2, to: AMPS + most / 2 }] : undefined,
       traces: [
         ...(before ? [{ tone: 'guide' as const, lines: [...before.on, ...before.off], dashed: true }] : []),
         { tone: 'off', lines: now.off },
@@ -154,9 +192,9 @@ function waves(f: number, henries: number, limits?: boolean, ghost?: Ghost): { l
           <>
             <path className="pwm-span" d={`M${x - 5} ${top}h10M${x - 5} ${low}h10M${x} ${top}V${low}`} />
             {before && ghost ? (
-              <text className="s-text" x={px(SPAN * 0.97)} y={py(limits ? 0.33 : -0.2)} textAnchor="end">虚线：{ghost.name}</text>
+              <text className="s-text" x={px(SPAN * 0.97)} y={py(most ? 0.33 : -0.2)} textAnchor="end">虚线：{ghost.name}</text>
             ) : null}
-            {limits ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + RIPPLE / 2) - 5}>本例起伏最多 {RIPPLE} A</text> : null}
+            {most ? <text className="s-text is-limit" x={px(0) + 2} y={py(AMPS + most / 2) - 5}>本例起伏最多 {most} A</text> : null}
           </>
         )
       },

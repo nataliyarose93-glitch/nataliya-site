@@ -1,0 +1,501 @@
+/* The theory pieces: Explain, Solve, Entry, Laws, and symbols on drawings. */
+
+/* —— Symbols on drawings —— */
+.t-tag rect {
+  fill: #ffe9a8;
+  stroke: var(--g-on-art);
+  stroke-width: 1.5;
+}
+
+.t-tag text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-on-art);
+}
+
+.t-tag.is-now rect {
+  fill: var(--g-yellow);
+  stroke-width: 2.5;
+}
+
+.t-span {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2;
+}
+
+/* —— A formula in letters, names and numbers —— */
+.t-terms {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.t-terms > i {
+  font-size: 1.3rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.t-term {
+  display: grid;
+  justify-items: center;
+  min-width: 4.6rem;
+  line-height: 1.35;
+}
+
+.t-term b {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: #ffe9a8;
+  font-size: 1.1rem;
+  color: var(--g-on-art);
+}
+
+.t-term.is-now b {
+  border-color: var(--g-on-art);
+  background: var(--g-yellow);
+}
+
+.t-term.is-open b {
+  border: 2px dashed var(--g-border-2);
+  background: none;
+  color: var(--g-ink-2);
+}
+
+.t-term small {
+  font-size: 0.82rem;
+  color: var(--g-ink-2);
+}
+
+.t-term em {
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— Explain —— */
+.t-explain {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.t-text {
+  min-height: 5.6rem;
+  animation: g-up 0.3s;
+}
+
+.t-text p {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.t-text small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--g-ink-2);
+}
+
+.t-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.t-steps > span {
+  font-variant-numeric: tabular-nums;
+  color: var(--g-ink-2);
+}
+
+.t-steps > .g-btn {
+  min-width: 8.5rem;
+}
+
+.t-back {
+  min-width: 5rem;
+  min-height: 44px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--g-ink-2);
+}
+
+.t-back:disabled {
+  visibility: hidden;
+}
+
+/* —— Solve —— */
+.t-solve {
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.t-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.t-ask p {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.t-recall {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 2px solid var(--g-border-2);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.t-formula > p:not(.t-terms) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1.4rem;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.t-hint {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  background: var(--g-ok-tint);
+  font-weight: 600;
+  line-height: 1.55;
+  list-style: none;
+}
+
+.t-hint.is-near {
+  background: var(--warn-bg);
+}
+
+.t-answer {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.t-entry {
+  flex: 1;
+  min-width: 0;
+}
+
+.t-fields {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.t-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  height: 52px;
+  padding: 0 0.8rem;
+  border: 2px solid var(--g-border-2);
+  border-radius: 14px;
+  background: var(--g-surface);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.t-field.is-active {
+  border-color: var(--g-main);
+}
+
+.t-field input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--g-main);
+}
+
+.g .t-field input:focus-visible {
+  outline: none;
+}
+
+.t-field:focus-within {
+  outline: 3px solid var(--g-ink);
+  outline-offset: 2px;
+}
+
+.t-field input::placeholder {
+  color: var(--g-ink-2);
+}
+
+.t-keys {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .t-keys {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    margin-top: 0.4rem;
+  }
+
+  .t-keys button {
+    height: 44px;
+    border: 2px solid var(--g-border-2);
+    border-radius: 11px;
+    background: var(--g-surface);
+    font-size: 1.25rem;
+    font-weight: 700;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .t-keys button:active {
+    background: var(--g-tint);
+  }
+}
+
+.t-running {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem 1.2rem;
+  min-height: 70px;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.g .t-running:focus {
+  outline: none;
+}
+
+.t-running > span {
+  font-weight: 700;
+}
+
+.t-running > b {
+  padding: 0.1rem 0.7rem;
+  border-radius: 10px;
+  background: var(--g-tint);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--g-ok-fill);
+  border-radius: 16px;
+  background: var(--g-ok-tint);
+  animation: g-up 0.3s;
+}
+
+.t-result.is-wrong {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+
+.t-result h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.t-result p {
+  margin: 0.2rem 0 0;
+  line-height: 1.6;
+}
+
+.t-result .g-btn {
+  flex: none;
+}
+
+/* —— Laws —— */
+.t-laws {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 38rem);
+  margin: 0.8rem 0 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.t-laws li {
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: var(--g-tint);
+}
+
+.t-laws strong {
+  font-size: 1.12rem;
+}
+
+.g .g-card .t-laws p {
+  max-width: none;
+  margin: 0.1rem 0 0;
+  line-height: 1.5;
+}
+
+.t-laws small {
+  display: block;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--g-ink-2);
+}
+
+@media (max-width: 720px) {
+  .t-terms {
+    gap: 0.25rem;
+  }
+
+  .t-term {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .t-term b {
+    height: 26px;
+  }
+
+  .t-terms > i {
+    line-height: 26px;
+  }
+
+  .t-term small {
+    font-size: 0.76rem;
+  }
+
+  .t-term em {
+    font-size: 0.9rem;
+  }
+
+  .t-text p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .t-result {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem 0.8rem;
+  }
+
+  /* The button stands beside the keys. */
+  .t-answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.1rem;
+    gap: 0.35rem;
+  }
+
+  .t-entry {
+    display: contents;
+  }
+
+  .t-fields {
+    grid-column: 1 / -1;
+  }
+
+  .t-keys {
+    margin: 0;
+  }
+
+  .t-answer .g-btn {
+    height: 100%;
+    padding: 0 0.7rem;
+    line-height: 1.35;
+  }
+
+  .t-solve .s-dock {
+    gap: 0.4rem;
+  }
+
+  .t-ask p {
+    font-size: 1rem;
+  }
+
+  .t-field {
+    height: 46px;
+    padding: 0 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  .t-fields {
+    gap: 0.4rem;
+  }
+
+  .t-hint {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  /* Nothing moves while the player works it out, so the pictures can be small. */
+  .g:has(.t-solve:is(.is-ask, .is-near)) .s-state {
+    display: none;
+  }
+
+  .g:has(.t-solve:is(.is-ask, .is-near)) .s-scope {
+    height: 148px;
+  }
+
+  .g:has(.t-solve:is(.is-ask, .is-near)) .s-text {
+    display: none;
+  }
+
+  .g:has(.t-solve) .g-head {
+    gap: 0.25rem;
+    padding-block: 0.35rem 0.25rem;
+  }
+
+  .g:has(.t-solve) .g-round {
+    min-height: 34px;
+  }
+
+  .g:has(.t-solve) .g-dock {
+    padding: 0.4rem 0.75rem 0.6rem;
+  }
+
+  .t-solve .s-brief {
+    gap: 0.25rem;
+    font-size: 0.86rem;
+  }
+
+  .t-solve .s-brief > div {
+    gap: 0.3rem;
+    padding: 0.1rem 0.45rem;
+  }
+
+  .t-ask {
+    min-height: 0;
+  }
+
+  .t-formula > p:not(.t-terms) {
+    gap: 0 1rem;
+    font-size: 0.85rem;
+  }
+}

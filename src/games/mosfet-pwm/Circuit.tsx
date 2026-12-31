@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Face, mixHex, type Mood } from '../how-smps-works/art'
 import { Battery, Capacitor, CircuitArt, Coil, Flow, Joints, Lit, No, Switch, Wires } from '../kit/parts'
 import { AT, BOARD, CHIP, FLOWS, JOINTS, LOOPS, WIRES } from './board'
@@ -17,10 +18,12 @@ type Props = {
   coil: number
   henries: number
   mood: Mood
+  /** Symbols of a formula, on the parts they stand for. */
+  marks?: ReactNode
 }
 
 /** The converter with the current where it flows at this moment. Geometry comes from `board.ts`. */
-export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries, mood }: Props) {
+export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries, mood, marks }: Props) {
   const powered = on !== undefined
   const heat = Math.max(0, Math.min(1, (celsius - 48) / 24))
   const spare = amps - AMPS
@@ -86,6 +89,7 @@ export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries,
           <Face mood={mood} x={0} y={-5} />
         </g>
       </g>
+      {marks}
     </CircuitArt>
   )
 }

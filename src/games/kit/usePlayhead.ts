@@ -6,9 +6,10 @@ const LINGER = 1.2
 
 /**
  * The moment a `Scope` and the drawing beside it both show. It sweeps over `span` in `seconds`, over and
- * over, and stands still while the player holds it. With reduced motion it only moves by hand.
+ * over, and stands still while the player holds it. With reduced motion it only moves by hand. `loop` keeps
+ * it on one stretch, to talk about that.
  */
-export function usePlayhead(live: boolean, span: number, seconds: number, from = 0) {
+export function usePlayhead(live: boolean, span: number, seconds: number, from = 0, loop?: { from: number; to: number }) {
   const [paused, setPaused] = useState(useReducedMotion())
   const asked = useRef<number>(undefined)
   const steps = useRef(0)
@@ -23,6 +24,7 @@ export function usePlayhead(live: boolean, span: number, seconds: number, from =
     if (held.current || paused) return
     if (s.wait > 0) s.wait -= dt
     else s.at = (s.at + (dt * span) / seconds) % span
+    if (loop && s.wait <= 0 && (s.at < loop.from || s.at >= loop.to)) s.at = loop.from
   })
   return {
     at,
