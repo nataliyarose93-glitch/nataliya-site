@@ -90,6 +90,10 @@ export function FullBridge({
       <path className="fb-flow" d={line(path)} strokeWidth={width} strokeDashoffset={end - moved} />
     </>
   )
+  const openArm = (leg: Leg): Arm | undefined => {
+    const [upper, lower] = leg === 'left' ? [switches.s1, switches.s2] : [switches.s3, switches.s4]
+    return !bodies ? undefined : upper === 'off' ? 'upper' : lower === 'off' ? 'lower' : undefined
+  }
   const [px, top] = pins.primary[0]
   const low = pins.primary[1][1]
   const [sx, tap] = pins.upperHalf[1]
@@ -100,7 +104,7 @@ export function FullBridge({
     <svg className={`fb is-${push}`} viewBox={`0 0 ${b.width} ${b.height}`} role="img" aria-label={label}>
       <path className="fb-wire" d={b.wires.map(line).join('')} />
       {short.map((leg) => (
-        <g key={leg} className="fb-short">{flow(b.shortLoop(leg), 9)}</g>
+        <g key={leg} className="fb-short">{flow(b.shortLoop(leg, openArm(leg)), 9)}</g>
       ))}
       {primary ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse, primary.diodes), dotWidth(amps.primary)) : null}
       {secondary.map((half) => (
