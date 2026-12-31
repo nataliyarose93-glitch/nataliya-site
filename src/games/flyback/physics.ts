@@ -71,11 +71,12 @@ export function steady(turns: number, duty: number, ohms: number, bus = BUS): St
   const empties = byEnergy > byRatio
   const volts = Math.max(byRatio, byEnergy)
   const middle = volts / ohms / (ratio * (1 - duty))
-  const peak = empties ? swing : middle + swing / 2
+  const valley = empties ? 0 : Math.max(0, middle - swing / 2)
+  const peak = swing + valley
   const reflected = ratio * (volts + DIODE)
   const clamp = clampAt(volts, peak)
   return {
-    volts, peak, valley: empties ? 0 : middle - swing / 2, reflected, stress: bus + clamp,
+    volts, peak, valley, reflected, stress: bus + clamp,
     spike: (LEAKAGE * peak) / (clamp - reflected),
   }
 }
