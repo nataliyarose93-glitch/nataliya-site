@@ -61,7 +61,7 @@ export function failureOf(trouble: Trouble, o: Outcome, design: Design, job: Job
     }),
     hot: () => ({
       title: '平时太费电',
-      hint: `平时有 ${up(idleAmps(day))} A 只在左边来回空跑，本例最多 ${job.idle} A。线圈和管子整天白白发热，时间长了可能过热烧坏。${fix}`,
+      hint: `平时有 ${up(idleAmps(day))} A 只在左边来回空跑，本例最多 ${job.idle} A。线圈和管子整天白白发热，电流越大越热。${fix}`,
     }),
     high: () => ({
       title: '深夜输出太高',
@@ -69,7 +69,7 @@ export function failureOf(trouble: Trouble, o: Outcome, design: Design, job: Job
     }),
     weak: () => ({
       title: '深夜电压拉不到 0',
-      hint: `深夜用电少，断开时线圈里的电流也少，开关还有 ${cycleOf(night).left.toFixed(0)} V 就接通。每次都白白发热，时间长了管子会烧坏。${fix}`,
+      hint: `深夜用电少，断开时线圈里的电流也少，开关还有 ${cycleOf(night).left.toFixed(0)} V 就接通。每次都白白发热，剩得越多越热。${fix}`,
     }),
   }
   return card[trouble]()

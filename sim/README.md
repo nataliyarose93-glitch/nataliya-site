@@ -209,6 +209,23 @@ What the game simplifies: below 8 V a switch counts as closed without loss. All 
 
 What the screen changes: gaps are drawn wider than they are and played slower, and it says so. While the voltage still moves, the current is in the capacitance of the switches, which lies in the same place as the body diodes; the drawing shows it in the diodes from the start, and the page says so.
 
+## power-stage
+
+The bridge of level 9 with other turns and another magnetising inductance: 6:1 to 12:1 and 50 to 400 µH, resonant coil and capacitor fixed at 25 µH and 100 nF, a chip that runs from 50 to 150 kHz. The bus runs from 252 to 420 V. The 27 periods cover right and wrong choices of all three rounds.
+
+The netlist is that of `llc`, with the magnetising inductance and the winding of the ideal transformer as two parts, as this level draws them. `sim/full-bridge/board.test.ts` checks the drawing against it, including how the current splits between the two.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Output voltage | 1 V |
+| Coil current over a whole period | 2.6 A at a peak of 39 A |
+| Magnetising current over a whole period | 1 A |
+| Voltage across a switch over a whole period | 18 V |
+
+What the model leaves out is the same as for `llc`. Its curve is worked out in steps, so the danger line is good to about 50 Hz.
+
+What the game simplifies: below 20 V a switch counts as closed without loss. More than 98 % of the bus counts as a short, anything in between is heat. The lowest frequency of the chip stays at 50 kHz, which is below the danger line of every good answer; the last card and the page say where it belongs. The spare 12 %, 9 A and 5 A are values of this example.
+
 ## magnetics
 
 Shared by `magnetics-basics` (a 5 V winch, 100 kHz) and `inductor-design` (one 1.5 kW half of a 3 kW PFC, 400 V bus, 100 kHz). `src/games/magnetics/physics.ts` holds the core model, winding resistance, losses and warming. The B-H curve is a straight line with a soft knee; ngspice runs the same curve as a behavioural inductor, and `run.py` works out the losses again from first principles.

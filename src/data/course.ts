@@ -385,15 +385,14 @@ export const COURSE: CoursePart[] = [
         hazard: 'theory',
         block: 'bridge',
         game: {
-          mission: '母线掉到最低时，输出也不能跟着掉',
+          mission: '选好匝比和励磁电感，停电撑得住，平时不费电',
           teaches: ['magnetizing'],
           rounds: [
-            { param: 'turnsRatio', task: '先定匝比，让平时的增益刚好' },
-            { param: 'magnetizing', task: '再调励磁电感，换来更多增益' },
-            { param: 'resonantCap', task: '最后调谐振电容，把频率范围收回来' },
+            { param: 'turnsRatio', task: '先定匝比，让平时刚好在谐振频率附近' },
+            { param: 'magnetizing', task: '再选励磁电感，停电时撑得住，平时又不费电' },
           ],
-          win: '母线最低、负载最大时增益够用，环流也不太大',
-          fail: '只照顾额定点，母线一跌，输出就跟着掉',
+          win: '停电时离危险区够远，平时空跑的电流也不大',
+          fail: '只照顾平时，一停电，输出就撑不住',
         },
         outline: {
           found: '先有这些参数，才知道每颗器件要承受多大的电压和电流',

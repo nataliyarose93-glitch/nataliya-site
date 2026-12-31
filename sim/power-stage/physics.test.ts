@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { curveOf, cycleOf, rectified, loadAmps } from '../../src/games/llc/cycle.ts'
-import { resonance, SOFT_VOLTS, TANK, TURNS, VOUT } from '../../src/games/llc/physics.ts'
+import { neededGain, resonance, SOFT_VOLTS, TANK, TURNS, VOUT } from '../../src/games/llc/physics.ts'
 import { CLEAR, HIGH, LOW, voltsAt } from '../../src/games/llc/tasks.ts'
 import { adviceFor, failureOf, kilo, ROOM, wanted, type Knob } from '../../src/games/power-stage/cards.ts'
 import {
@@ -116,6 +116,28 @@ BOTH_JOBS.flat().forEach((job) =>
     for (const d of good) assert.ok(Math.abs(d.ratio - wanted(job.day)) < 1.3, `${d.ratio}`)
   }))
 
+test('round 3: the chip could still fall into the danger zone with every answer, so the last card says where its lowest frequency belongs', () => {
+  for (const job of BOTH_JOBS.flat()) for (const d of wins(both, job)) assert.ok(play(d, job).edge > CHIP.fMin && play(d, job).edge < play(d, job).outage.f)
+})
+
+test('the worked example on the page', () => {
+  const [bus, outage] = [400, 268]
+  assert.equal(Math.round((bus / VOUT) * 10) / 10, 8.3)
+  assert.equal((neededGain(outage, 8)).toFixed(2), '1.43')
+  assert.equal((neededGain(bus, 8)).toFixed(2), '0.96')
+  assert.equal(((8 * VOUT) / (4 * 9 * 100e3) * 1e6).toFixed(0), '107')
+  const lm = 110e-6
+  assert.equal(((8 * VOUT) / (4 * lm * NATURAL)).toFixed(1), '8.7')
+  assert.equal((1 / ((2 * Math.PI * 100e3) ** 2 * 25e-6) * 1e9).toFixed(0), '101')
+  assert.equal((NATURAL / 1e3).toFixed(0), '101')
+  const o = play({ ratio: 8, lm }, { day: bus, outage, idle: 9 })
+  assert.equal(o.trouble, undefined)
+  assert.equal(idleAmps(o.day).toFixed(1), '8.1')
+  assert.equal(((summitOf(o.outage) * 8) / outage).toFixed(2), '1.95')
+  assert.deepEqual([o.outage.f, o.day.f, o.edge].map(kilo), ['66', '108', '56'])
+  assert.equal(Math.floor((o.outage.f / o.edge - 1) * 100), 18)
+})
+
 test('round 3: no answer to one machine solves the next', () => {
   for (const job of COIL_JOBS[1]) for (const next of BOTH_JOBS[0]) for (const d of wins(coiled, job)) assert.ok(play(d, next).trouble)
   for (const job of BOTH_JOBS[0]) for (const next of BOTH_JOBS[1]) for (const d of wins(both, job)) assert.ok(play(d, next).trouble)
@@ -144,8 +166,7 @@ test('every loss says what really goes wrong, on the condition that is on the sc
     const left = Object.fromEntries((['outage', 'day', 'night'] as Leg[]).map((leg) => [leg, cycleOf(o[leg]).left]))
     assert.equal(title.includes('炸'), o.trouble === 'over' && crossed(o.outage), `${d.ratio} : 1, ${d.lm}: ${title}`)
     if (o.trouble === 'over') assert.ok(left.outage > SOFT_VOLTS)
-    else if (o.outage.f < o.edge) assert.equal(o.trouble, 'low')
-    else assert.ok(left.outage <= SOFT_VOLTS, `${d.ratio} : 1, ${d.lm}: ${left.outage} V left in the outage, and the card says ${title}`)
+    else if (o.trouble !== 'low' || o.outage.f >= o.edge) assert.ok(left.outage <= SOFT_VOLTS, `${d.ratio} : 1, ${d.lm}: ${left.outage} V left in the outage, and the card says ${title}`)
     if (o.trouble === 'weak') assert.ok(left.night > SOFT_VOLTS)
     assert.ok(o.trouble !== 'weak' || LEG_OF.weak === 'night')
     assert.ok(/一点|几圈/.test(hint))

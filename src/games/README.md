@@ -21,13 +21,14 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
 | `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/handOn.ts` | `useHandOn` moves the keyboard to the control that replaces a `Guess`, `onEnter` lets Enter on a slider commit |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
 | `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
 | `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
-| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. `bodies` draws the body diodes, for a level where current goes on while the switches are open, such as the LLC; `Tank` is its coil and capacitor. `SeriesCoil` is a coil alone, as in the phase-shifted bridge. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
+| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. `bodies` draws the body diodes, for a level where current goes on while the switches are open, such as the LLC; `Tank` is its coil and capacitor. `SeriesCoil` is a coil alone, as in the phase-shifted bridge. `magnet` draws the magnetising inductance as a part of its own inside the transformer, with its share of the current. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.

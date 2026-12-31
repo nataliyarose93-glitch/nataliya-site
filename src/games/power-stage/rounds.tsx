@@ -12,7 +12,7 @@ import { HIGH, LOW, voltsAt } from '../llc/tasks'
 import { above, failureOf, kilo, micro, ROOM, turnsText, type Knob } from './cards'
 import { Hill } from './Hill'
 import {
-  BOTH_JOBS, COIL_JOBS, COIL_RATIO, FIRST_LM, FIRST_RATIO, HENRYS, idleAmps, LEG_OF, NAMES, outcomeOf, plain, RATIOS, TURN_JOBS, worldOf,
+  BOTH_JOBS, CHIP, COIL_JOBS, COIL_RATIO, FIRST_LM, FIRST_RATIO, HENRYS, idleAmps, LEG_OF, NAMES, outcomeOf, plain, RATIOS, TURN_JOBS, worldOf,
   type Design, type Job, type Leg,
 } from './tasks'
 
@@ -141,7 +141,7 @@ function BothStep(p: RoundProps) {
       first="outage"
       last={{ job: oldJob, design: start }}
       onSolved={() => kept.set('set', set)}
-      note={(d, o) => `你选了 ${turnsText(d.ratio)} : 1、${micro(d.lm)} µH：停电时离危险区还有${above(o.outage.f, o.edge)}，平时空跑 ${idleAmps(o.day).toFixed(1)} A。`}
+      note={(d, o) => `你选了 ${turnsText(d.ratio)} : 1、${micro(d.lm)} µH：停电时离危险区还有${above(o.outage.f, o.edge)}，平时空跑 ${idleAmps(o.day).toFixed(1)} A。真机还要把芯片的最低频率，从 ${kilo(CHIP.fMin)} kHz 抬到 ${Math.ceil(o.edge / 1e3)} kHz 以上，再留余量，它才降不进危险区。`}
     />
   )
 }
