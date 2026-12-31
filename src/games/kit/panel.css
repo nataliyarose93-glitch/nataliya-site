@@ -1,0 +1,181 @@
+.br-stage {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.g:has(.br-bench) .g-card p {
+  margin-inline: auto;
+}
+
+.br-bench {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 350px;
+  padding: 0.6rem 0.7rem 0.5rem;
+}
+
+.br-bench .fb {
+  flex: 1;
+  min-height: 0;
+}
+
+.br-state {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.br-state.is-a {
+  color: var(--g-on);
+}
+
+.br-state.is-b {
+  color: var(--g-off);
+}
+
+.br-state.is-idle {
+  color: var(--fb-idle);
+}
+
+.br-state.is-short span {
+  padding: 0 0.5em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.br-colours {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--g-ink-2);
+}
+
+.br-dock {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.br-dock > .g-btn {
+  justify-self: center;
+}
+
+.br-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 1.5rem;
+}
+
+.br-fact {
+  margin: 0;
+}
+
+.br-clash {
+  fill: var(--g-warn-fill);
+  stroke: #d97706;
+  stroke-width: 2;
+}
+
+.br-mean {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.br-old {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+/* Between two pushes nothing flows from the bus, so the gap has no colour of its own. */
+.br-stage .s-column {
+  fill: var(--fb-idle);
+  opacity: 0.28;
+}
+
+.br-stage .s-column.is-lit {
+  fill: var(--g-off);
+  opacity: 0.16;
+}
+
+.br-stage .s-column.is-lit.is-on {
+  fill: var(--g-on-fill);
+}
+
+.br-stage .s-column.is-lit.is-guide {
+  fill: var(--fb-idle);
+  opacity: 0.35;
+}
+
+.br-stage .s-column.is-lit.is-heat {
+  fill: var(--g-hot);
+  opacity: 0.4;
+}
+
+.br-stage .s-head.is-guide {
+  --c: var(--fb-idle);
+}
+
+.br-stage .s-head.is-heat {
+  --c: #c2410c;
+}
+
+:root[data-theme='dark'] .br-stage .s-head.is-heat {
+  --c: #ff9d5c;
+}
+
+@media (max-width: 720px) {
+  .br-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .br-bench {
+    position: relative;
+    height: auto;
+    padding: 0.9rem 0.6rem 0.3rem;
+  }
+
+  .br-stage .s-scope {
+    height: 236px;
+  }
+
+  .br-bench .fb {
+    flex: none;
+  }
+
+  /* Beside the bus tag, in a strip the drawing leaves empty. */
+  .br-state {
+    position: absolute;
+    top: 0;
+    right: 0.6rem;
+    left: 92px;
+    min-height: 26px;
+    font-size: 0.85rem;
+  }
+
+  .br-dock .s-brief {
+    gap: 0.3rem 0.15rem;
+    font-size: 0.78rem;
+    word-spacing: -3px;
+  }
+
+  .br-dock .s-brief > div {
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  .br-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .br-dock > .g-btn {
+    justify-self: stretch;
+  }
+
+  .br-fact {
+    font-size: 0.9rem;
+  }
+}

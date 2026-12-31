@@ -1,0 +1,156 @@
+/* Circuit drawings beside a Scope. */
+.d-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+
+.g:has(.d-bench) .g-card p {
+  margin-inline: auto;
+}
+
+.d-bench {
+  display: flex;
+  flex-direction: column;
+  height: 350px;
+  padding: 0.6rem 0.7rem 0.9rem;
+}
+
+.d-state {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.d-state.is-on {
+  color: var(--g-on);
+}
+
+.d-state.is-off {
+  color: var(--g-off);
+}
+
+.d-circuit {
+  --c: var(--g-on);
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.d-circuit.is-off {
+  --c: var(--g-off);
+}
+
+.d-dock {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.d-wire {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.d-joint {
+  fill: var(--g-ink-2);
+}
+
+.d-lit {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 12;
+  stroke-linejoin: round;
+  opacity: 0.25;
+}
+
+.d-flow {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 15.9;
+}
+
+.d-part {
+  fill: var(--g-surface);
+  stroke: var(--g-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.d-text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: none;
+}
+
+.d-value {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--c);
+}
+
+.d-no circle {
+  fill: var(--g-ink);
+}
+
+.d-no text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-surface);
+}
+
+.d-switch {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.d-switch rect {
+  fill: var(--g-tint);
+  stroke: none;
+}
+
+.d-switch circle {
+  fill: var(--g-surface);
+  stroke-width: 2.5;
+}
+
+.d-switch.is-closed {
+  stroke: var(--g-on);
+}
+
+.d-coil {
+  fill: none;
+  stroke: #c26a1c;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+}
+
+.d-gap {
+  fill: var(--g-tint);
+}
+
+@media (max-width: 720px) {
+  .d-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .d-bench {
+    height: auto;
+    padding: 0.35rem 0.6rem 0.4rem;
+  }
+
+  .d-circuit {
+    flex: none;
+  }
+
+  .d-state {
+    font-size: 0.95rem;
+  }
+}
