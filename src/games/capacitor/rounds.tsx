@@ -96,7 +96,7 @@ export function Choose({ step, nextStep, win, fail, live, kept }: RoundProps) {
     <>
       <Scene farads={farads} site={site} live={live} limits ghost={step === 0 ? undefined : { ...LIGHT, farads }} />
       <Dock>
-        <Commit button="就用它" disabled={trial.running} onStart={trial.start}>
+        <Commit button="就用它" disabled={trial.running} onGo={trial.start}>
           <Size value={farads} onChange={setFarads} disabled={trial.running} />
         </Commit>
       </Dock>
@@ -135,7 +135,7 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
       <Scene key={step} farads={farads} site={site} live={live} limits ghost={LAST} powered={trial.running || !live} />
       <Dock>
         <Commit
-          button="通电" disabled={trial.running} onStart={trial.start}
+          button="通电" disabled={trial.running} onGo={trial.start}
           above={
             <Brief
               changes={[

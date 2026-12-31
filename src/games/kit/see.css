@@ -1,4 +1,4 @@
-/* The look-first pieces: Scope, Guess, Verdicts, Brief. */
+/* The look-first pieces: Bench, Scope, Guess, Verdicts, Brief. */
 .g {
   /* Not the colour of the course part: that can be the same green as the other state. */
   --g-on: #1d5fd1;
@@ -23,6 +23,44 @@
   font-size: 12px;
   line-height: 1;
   color: var(--g-surface);
+}
+
+/* —— The circuit beside its waveforms —— */
+.s-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+
+.g:has(.s-bench) .g-card p {
+  margin-inline: auto;
+}
+
+.s-bench {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 350px;
+  padding: 0.6rem 0.7rem 0.9rem;
+}
+
+.s-state {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.s-state.is-on {
+  color: var(--g-on);
+}
+
+.s-state.is-off {
+  color: var(--g-off);
+}
+
+.s-dock {
+  display: grid;
+  gap: 0.6rem;
 }
 
 /* —— Scope —— */
@@ -317,6 +355,23 @@
 }
 
 @media (max-width: 720px) {
+  .s-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .s-bench {
+    height: auto;
+    padding: 0.35rem 0.6rem 0.4rem;
+  }
+
+  .s-bench .c-circuit {
+    flex: none;
+  }
+
+  .s-state {
+    font-size: 0.95rem;
+  }
+
   .s-scope {
     height: 212px;
   }

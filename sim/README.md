@@ -16,6 +16,10 @@ Synchronous buck, 22 µH, 22 µF, 5 Ω lamp, 8 to 18 V in, two made-up logic-lev
 | Output voltage at 3 MHz (dead time starts to count) | 2.5 % |
 | Ripple voltage | 4 % |
 | Heat in the switches, 5 V output only | 14 % |
+| Share of the time the switch is on, 200 kHz | 0.002 |
+| Heat in the linear supply | 0.6 % |
+
+While the switch is on it turns 0.04 W into heat at a 5 V output, and while it is off less than 0.001 W. So the game draws its heat at the change-overs. The yellow areas above and below the lamp's line are equal within 6 %. The test also joins up the wires of both drawings and compares them with the netlists.
 
 What the game leaves out:
 
@@ -23,7 +27,10 @@ What the game leaves out:
 - A real filament's resistance rises as it heats. The lamp is a fixed 5 Ω.
 - Capacitor ESR, which usually dominates ripple when the output capacitor is electrolytic.
 - Temperatures assume 8 °C/W for the heat sink and 200 °C/W for the small converter chip, and settle in seconds instead of minutes.
-- The waveforms are slowed down and do not show the real switching rate.
+- The waveforms are slowed down by 400,000. The battery in the second round drifts in seconds, so its waveform is a picture of each moment, not a recording.
+- The dots show the average current. The coil's ripple and the 15 ns when both switches are off are not drawn.
+- The heat spikes in the drawing are wider than the real 7 ns, because no screen can show that.
+- A burnt-out lamp stops the current. The voltage stays, as it would with a real one.
 
 ## capacitor
 

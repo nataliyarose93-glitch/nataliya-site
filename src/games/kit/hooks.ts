@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 
 const query = '(prefers-reduced-motion: reduce)'
 const subscribe = (notify: () => void) => {
@@ -74,4 +74,14 @@ export function useKept(kept: Map<string, number>, key: string, initial: number)
     setValue(v)
   }
   return [value, set] as const
+}
+
+/** When `stage` changes, the button just pressed is gone. This hands the keyboard on to what replaced it. */
+export function useHandOn(dock: RefObject<HTMLElement | null>, stage: number) {
+  const before = useRef(stage)
+  useEffect(() => {
+    if (before.current === stage) return
+    before.current = stage
+    dock.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
+  }, [dock, stage])
 }

@@ -1,27 +1,27 @@
 import type { KeyboardEvent, ReactNode } from 'react'
+import './see.css'
 
 type Props = {
-  /** The slider. */
-  children: ReactNode
-  /** Conditions above it, answers below it. */
-  above?: ReactNode
-  below?: ReactNode
   button: string
   disabled: boolean
-  onStart: () => void
+  onGo: () => void
+  /** Conditions above the control, answers below it. */
+  above?: ReactNode
+  below?: ReactNode
+  children: ReactNode
 }
 
-/** A slider with the button that commits to it. Enter on the slider commits too. */
-export function Commit({ children, above, below, button, disabled, onStart }: Props) {
+/** A control and the button that commits to it. Enter on the control does the same. */
+export function Commit({ button, disabled, onGo, above, below, children }: Props) {
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && e.target instanceof HTMLInputElement && !disabled) onStart()
+    if (e.key === 'Enter' && e.target instanceof HTMLInputElement && !disabled) onGo()
   }
   return (
-    <div className="d-dock">
+    <div className="s-dock">
       {above}
       <div className="g-dock-row" onKeyDown={onKeyDown}>
         {children}
-        <button type="button" className="g-btn" disabled={disabled} onClick={onStart}>
+        <button type="button" className="g-btn" disabled={disabled} onClick={onGo}>
           {button}
         </button>
       </div>

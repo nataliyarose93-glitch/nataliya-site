@@ -61,7 +61,7 @@ export function ChooseCoil({ win, fail, live, kept }: RoundProps) {
             <Guess no={2} question="线圈换大一倍，接通同样久，电流会爬得？" options={IDEAS} onPick={(id) => { setIdea(id); kept.set('told', 1) }} />
           ) : (
             <Commit
-              button="就用它" disabled={trial.running} onStart={trial.start}
+              button="就用它" disabled={trial.running} onGo={trial.start}
               below={
                 seen && idea !== 'told' ? (
                   <Verdicts items={[{ no: 2, right: idea === 'lower', what: '更矮', why: '线圈越大，电流变得越慢。再大下去，它就赶不上了。' }]} />
@@ -108,7 +108,7 @@ export function Decide({ step, nextStep, win, fail, live, misses, kept }: RoundP
       <Scene key={step} henries={henries} beat={beat} live={live} ghost={LAST} powered={trial.running || !live} />
       <Dock>
         <Commit
-          button="通电" disabled={trial.running} onStart={trial.start}
+          button="通电" disabled={trial.running} onGo={trial.start}
           above={
             <Brief
               changes={[
