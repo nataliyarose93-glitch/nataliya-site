@@ -27,7 +27,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
-| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
+| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. Body diodes are not drawn: a level where current goes on while the switches are open, such as the LLC, has to add them. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work |
 
 A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
