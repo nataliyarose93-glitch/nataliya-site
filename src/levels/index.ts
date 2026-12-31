@@ -3,6 +3,7 @@ import { BUCK } from './buck'
 import { CAPACITOR } from './capacitor'
 import { FIRST_LED } from './firstLed'
 import { FLYBACK } from './flyback'
+import { GATE_DRIVE } from './gateDrive'
 import { HOW_SMPS_WORKS } from './howSmpsWorks'
 import { INDUCTOR } from './inductor'
 import { INDUCTOR_DESIGN } from './inductorDesign'
@@ -27,6 +28,7 @@ export const LEVELS: Record<string, LevelContent> = {
   bridge: BRIDGE,
   llc: LLC,
   'power-devices': POWER_DEVICES,
+  'gate-drive-design': GATE_DRIVE,
   'magnetics-basics': MAGNETICS_BASICS,
   'inductor-design': INDUCTOR_DESIGN,
   'transformer-design': TRANSFORMER_DESIGN,

@@ -1,0 +1,118 @@
+.gd-a {
+  --c: var(--g-on);
+}
+
+.gd-b {
+  --c: var(--g-off);
+}
+
+.gd-short {
+  --c: #f97316;
+}
+
+.gd-small {
+  font-size: 12.5px;
+}
+
+/* Capacitance inside a switch, so this is no wire. */
+.gd-inner {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+.gd-plates {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+}
+
+.gd-inner.is-live,
+.gd-plates.is-live {
+  stroke: #ea580c;
+  stroke-width: 3;
+}
+
+.gd-gate {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.gd-gate.is-a {
+  stroke: var(--g-on);
+}
+
+.gd-gate.is-b {
+  stroke: var(--g-off);
+}
+
+.gd-gate.is-lifted {
+  stroke: #ea580c;
+  stroke-width: 6;
+}
+
+.gd-shove {
+  fill: none;
+  stroke: #ea580c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* —— Waveforms —— */
+.gd-wake {
+  stroke: var(--g-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+.gd-zero {
+  stroke: var(--g-ink-2);
+  stroke-width: 1;
+}
+
+.gd-name {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-ink);
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.gd-name.is-lower {
+  fill: var(--g-on);
+}
+
+.gd-name.is-upper {
+  fill: var(--g-off);
+}
+
+.gd-name.is-rest {
+  fill: #9a3412;
+}
+
+.gd-rest {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.gd-stage .pd-ask {
+  font-size: 30px;
+  font-weight: 800;
+  fill: var(--g-ink-2);
+}
+
+@media (max-width: 720px) {
+  /* The bus tag is at the bottom here. */
+  .gd-stage .br-state {
+    left: 0.6rem;
+  }
+}
