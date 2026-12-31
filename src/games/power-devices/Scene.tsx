@@ -57,8 +57,9 @@ export function Scene({ period, live, limits, ghost, powered = true, trial, hidd
   const words = WORDS[now.now]
   const broken = now.now === 'bang' || now.now === 'burnt'
   const at = momentAt(period, Math.min(head.at, SPAN))
-  // The waveform rings a little once the diode blocks and once the switch is open. None of that is drawn.
-  const blocks = now.now === 'on' || (now.now === 'closing' && at.volts < 0.8 * setting.bus)
+  // The diode only gets current once the switch has reached the bus. What charges its own capacitance on the
+  // way, and the ringing afterwards, is in the waveform and not in the drawing.
+  const blocks = now.now === 'on' || (now.now === 'closing' && at.volts < 0.8 * setting.bus) || (now.now === 'opening' && at.volts < setting.bus)
   const over = { volts: !!limits && peak > SHARE * rated, heat: !!limits && hot }
   const shown = powered || !ghost ? period : ghost.period
 
