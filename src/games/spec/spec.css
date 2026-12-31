@@ -1,0 +1,47 @@
+/* The circuit and the mains waveforms are styled in `pfc/pfc.css`. */
+.spec-over {
+  fill: none;
+  stroke: var(--g-hot);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.spec-power {
+  fill: none;
+  stroke: var(--g-on);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.spec-power.is-off {
+  stroke: var(--g-off);
+}
+
+.spec-asked {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.spec-gone {
+  fill: var(--g-ink-2);
+  opacity: 0.16;
+}
+
+.spec-worn {
+  fill: none;
+  stroke: var(--danger-ink);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.spec-start {
+  fill: var(--g-surface);
+  stroke: var(--danger-ink);
+  stroke-width: 2.5;
+}
+
+.s-text.is-worn {
+  fill: var(--danger-ink);
+}

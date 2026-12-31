@@ -11,16 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "how-smps-works"))
-from run import BASE, netlist, run  # noqa: E402
-
-PARTS = dict(Vin="battery", M1="upper", M2="lower", L1="coil", C1="capacitor", Rlamp="load")
-
-
-def connections():
-    """Part, first end, second end. A MOSFET's ends are drain and source."""
-    lines = [line.split() for line in netlist(BASE, 1, 0).splitlines()]
-    return [(PARTS[w[0]], w[1], w[3] if w[0][0] == "M" else w[2]) for w in lines if w and w[0] in PARTS]
-
+from run import BASE, connections, netlist, run  # noqa: E402
 
 if __name__ == "__main__":
     jobs = [
@@ -36,6 +27,6 @@ if __name__ == "__main__":
     ]
     with ThreadPoolExecutor(os.cpu_count()) as ex:
         res = list(ex.map(lambda k: run(**k), jobs + game))
-    out = dict(netlist=connections(), points=res[: len(jobs)], game=res[len(jobs) :])
+    out = dict(netlist=connections(netlist(BASE, 1, 0)), points=res[: len(jobs)], game=res[len(jobs) :])
     Path(HERE, "reference.json").write_text(json.dumps(out) + "\n")
     print(len(res), "points")

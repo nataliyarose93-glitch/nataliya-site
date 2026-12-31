@@ -20,20 +20,30 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Slider.tsx` | One parameter: drag, − and +, arrow keys, linear or log. `compact` when a round has more than one, `disabled` while a run plays |
 | `kit/Plot.tsx`, `kit/wave.ts` | Live waveform with target bands and labels |
 | `kit/Meter.tsx` | A value against its allowed range |
-| `kit/hooks.ts` | `useSim` is the clock of a round, `useKept` a setting that survives a retry, `useReducedMotion`, `useSize`, `ease` |
+| `kit/hooks.ts` | `useSim` is the clock of a round. It ticks at most once per redraw, so a slow device never runs a tick with the last step or old settings. `useKept` is a setting that survives a retry, `useHandOn` moves the keyboard focus on after a guess, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
-| `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
+| `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead, or at a moment the round sets with `at`. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers. `kit/lanes.ts` has its layout, so that a drawing beside it can use the same scale, as the core's curve in level 16 does |
+| `kit/parts.tsx`, `kit/board.ts` | Circuit symbols, wires, lit loops and moving dots. A level keeps its own `board.ts` with pins and wires, and `sim/drawing.ts` compares it with the netlist |
+| `kit/Bench.tsx` | The panel with the circuit beside a `Scope`, a line that says what happens now, and the pause button |
 | `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
 | `kit/Guess.tsx` | `Guess` is one tap before the control unlocks, `Verdicts` says afterwards what happened and why. A wrong guess is not a miss |
 | `kit/useTrial.ts` | Commit, watch the result for a moment, then win or fail |
+| `kit/Trial.tsx` | A round of see, guess, use: scene, guess, controls, commit button. `useHandOn.ts` keeps the keyboard in the dock when a button is replaced |
+| `kit/Panel.tsx`, `kit/useBeats.ts` | A drawing that follows a `Scope`, and a playhead that takes longer over short things |
+| `kit/useDrawing.ts`, `kit/useHandOver.ts` | Draw a picture once from left to right, and pass the keyboard on when a question turns into a control |
 | `kit/Brief.tsx` | New conditions next to the old ones, for a round without live feedback |
+| `kit/Commit.tsx` | A control and the button that commits to it, conditions above and answers below. Enter does the same |
+| `kit/drawing.tsx` | Pieces of a circuit: `Wires`, `Flow`, `Lit`, `Switch`, `Battery`, `No`, and `Bench` around it. Positions come from the level's `board.ts`; `sim/wires.ts` checks those against the netlist |
+| `full-bridge/` | The 400 V bridge with transformer, rectifier and filter, for every level that has one. Say which switches are on, which way the current goes and how large it is. `room` leaves space for a tank. Body diodes are not drawn: a level where current goes on while the switches are open, such as the LLC, has to add them. `sim/full-bridge` checks the drawing. Put `fb-scene` on the stage for its two colours |
+| `flyback/board.ts`, `flyback/Circuit.tsx` | The flyback with its core and air gap. `sim/flyback` checks the drawing. Clamp and leakage are not drawn |
+| `power-devices/board.ts`, `power-devices/Circuit.tsx` | A boost stage with one switch and its chip. `sim/power-devices` checks the drawing |
 | `kit/kit.css` | Shared styles. Colours follow the page's `data-tone`, so both themes work. The two switch states keep blue and teal on every page |
 
-A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. `misses` lets it go easier on somebody who is struggling.
+A round is a goal per step, a `View` and the `won` text. The view calls `nextStep`, `win` or `fail`, and stops its clock while `live` is false. All timing goes through `useSim`: a round has no timer of its own. `misses` lets it go easier on somebody who is struggling.
 
 ## See, guess, use
 
-Level 4 is the sample of this order:
+Levels 1, 4 and 16 are samples of this order:
 
 1. The circuit and its waveforms are on screen from the first second and move together. Colour, number and playhead tie each waveform to the part that causes it.
 2. A guess, then the control unlocks and the picture answers.
@@ -50,5 +60,6 @@ What a copy also has to do:
 - Dot size shows more or less current, not a measured value. In level 4 the capacitor's dots and the main dots use different formulas, chosen for a 1 A lamp. With other currents, choose the numbers again and check that a larger current never gets clearly smaller dots. `dotSize` in `buck/board.ts` and `pfc/board.ts` is one formula for every branch, tested over the whole range of that level.
 - Where a picture is too slow to show the switching, as over a few mains cycles, draw the switch as a blur and the currents as averages, and say what blue and green stand for there.
 - Check that the setting that solved the last round does not solve the new conditions as well.
+- 想深入再看 says where each formula comes from in a few steps the player already knows, checks the units, says when it holds, and ends its example with why the result is enough. A test compares the numbers with the game.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

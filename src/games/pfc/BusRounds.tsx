@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { Mood } from '../how-smps-works/art'
 import { Brief, type Change } from '../kit/Brief'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts } from '../kit/Guess'
-import { useKept, useReducedMotion, useSim } from '../kit/hooks'
+import { useKept } from '../kit/hooks'
 import { Scope, type Lane } from '../kit/Scope'
 import { Slider } from '../kit/Slider'
+import { useDrawing } from '../kit/useDrawing'
+import { useHandOver } from '../kit/useHandOver'
 import { usePlayhead } from '../kit/usePlayhead'
 import { useTrial } from '../kit/useTrial'
 import { Bench } from './Bench'
@@ -191,34 +193,6 @@ const onEnter = (act: () => void, off: boolean) => (e: KeyboardEvent) => {
   if (e.key === 'Enter' && e.target instanceof HTMLInputElement && !off) act()
 }
 
-/** The button or question just answered is gone, so hand the keyboard on to what replaced it. */
-function useHandOver(stage: number | string, atOnce = false) {
-  const dock = useRef<HTMLDivElement>(null)
-  const last = useRef<number | string | undefined>(atOnce ? undefined : stage)
-  useEffect(() => {
-    if (last.current === stage) return
-    last.current = stage
-    // While the picture is being drawn nothing can be used, but the keys must not reach the page.
-    const control = dock.current?.querySelector<HTMLElement>('[data-main-control]:not(:disabled)')
-    ;(control ?? dock.current)?.focus({ preventScroll: true })
-  }, [stage])
-  return dock
-}
-
-/** Draws the picture once, from `from` on. Without motion it is complete at once. */
-function useDrawing(running: boolean, from: number, seconds: number, onEnd: () => void) {
-  const still = useReducedMotion()
-  const { t } = useSim(running, () => ({ t: 0 }), (s, dt) => {
-    s.t += dt
-    if (s.t < seconds) return
-    s.t = 0
-    onEnd()
-  })
-  return !running ? undefined : still ? SPAN : Math.min(SPAN, from + ((SPAN - from) * t) / (seconds - PAUSE))
-}
-/** The finished picture stays for a moment before anything is said about it. */
-const PAUSE = 0.7
-
 const DOCK_HINT = '形状由控制器捏好了'
 const BEFORE_LOAD = Math.round(DOUBLED.amps * 5) / 5
 
@@ -231,7 +205,7 @@ export function HoldTheBus({ win, fail, live, kept }: RoundProps) {
   const [amps, setAmps] = useKept(kept, 'amps', BEFORE_LOAD)
   const run = useMemo(() => runOf(event, amps), [event, amps])
   const first = useMemo(() => runOf(event, BEFORE_LOAD), [event])
-  const shown = useDrawing(live && picked > 0 && !drawn, event.at, 4, () => setDrawn(1))
+  const shown = useDrawing(live && picked > 0 && !drawn, event.at, SPAN, 4, () => setDrawn(1))
   const trial = useTrial(live, 0.9, () => {
     const failure = whyNot(event, amps, run)
     if (failure) return fail(failure)
@@ -298,7 +272,7 @@ function Deciding({ step, nextStep, win, fail, live, misses, kept }: RoundProps)
   const run = useMemo(() => runOf(event, amps), [event, amps])
   const before = useMemo(() => runOf({ ...event, watts: [event.watts[0], event.watts[0]], mains: [MAINS, MAINS] }, event.amps), [event])
   const failure = whyNot(event, amps, run)
-  const shown = useDrawing(live && phase === 'run', 0, 4.5, () => {
+  const shown = useDrawing(live && phase === 'run', 0, SPAN, 4.5, () => {
     if (failure) return fail(failure)
     setPhase('done')
   })
