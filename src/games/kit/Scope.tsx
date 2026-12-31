@@ -1,4 +1,4 @@
-import { memo, useId, type KeyboardEvent, type PointerEvent } from 'react'
+import { memo, useId, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useSize } from './hooks'
 import { FLAG, FOOT, HEAD, layout, scale, SIDE, type Lane, type Point, type Tone } from './lanes'
 import type { Playhead } from './usePlayhead'
