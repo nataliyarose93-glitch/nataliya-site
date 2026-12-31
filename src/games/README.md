@@ -5,7 +5,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 ## Rules
 
 - The first round has one control. Each later round adds at most one parameter. Anything not introduced yet stays fixed and hidden.
-- A parameter gets a plain name, a unit and a visible effect first. The technical term and the formula wait for the discovery card.
+- A parameter gets a plain name, a unit and a visible effect first. The technical term and the formula wait until the player has seen the effect.
 - Playable within 10 seconds: no start screen, and the control is on the first screen at 390 px.
 - A failure shows what broke and one hint. A retry starts at the step that failed.
 - Physics lives in its own `physics.ts` without React, and `npm test` compares it with ngspice.
@@ -61,10 +61,25 @@ Level 4 is the sample. After a won round come `Explain` and `Solve`, as further 
 
 1. `Explain`: one principle and one formula in at most four steps of two or three short sentences. Each symbol sits on the circuit or the waveform. Say where the formula comes from, its unit, and when it holds.
 2. `Solve`: new numbers, entered before anything moves. The formula is on screen at first and behind a button (`recall`) in the last round.
-3. A wrong answer stays on the picture, and `judge` names the slip. Then come other numbers and one more line of `help`. The last line leaves one sum, so nobody is stuck and nobody is let through.
+3. A wrong answer stays on the picture, and `judge` names the slip. Then come other numbers and one more line of `help`. The last line is a worked example with the numbers of the explanation, never with those of the task, so nobody is stuck and nobody gets through by copying.
 4. A round without `won` goes on without a card. The last one has `won.laws`.
+5. Give each round a `path`, one or two words per step. The player then sees which round it is and what comes next, and the controls stay in sight on a low screen.
+6. After the first try the formula appears by itself, with the values on the screen, as soon as the change is clear and the player lets go. Until then a line says what is still missing. The button says what comes next.
 
-Keep `judge` and the tasks free of React and test them as `sim/mosfet-pwm/tasks.test.ts` does: the formula always passes, also rounded; every slip has its own name; no answer fits two tasks; guessing takes far longer than learning.
+Keep `judge` and the tasks free of React and test them as `sim/mosfet-pwm/tasks.test.ts` does: the formula always passes, also rounded; every slip has its own name; no answer fits two tasks; no slip gives the right answer; guessing takes far longer than learning.
+
+What the theory also has to do:
+
+- Explain every symbol and unit in the step that first shows it. One letter means one thing in the whole level: `V` for the coil is not also the voltage on the switch.
+- Put a condition with the formula it belongs to. An estimate that goes into a formula has its own condition.
+- Say what a rough formula leaves out, how much that is here, and when it grows.
+- Every step of the calculation has been shown before: also a formula turned round, and a change of unit such as 1 ÷ 1 µs = 1000 kHz.
+- No line of help puts the numbers of the task into the formula. Test it with a player who types anything and copies the help: it must not get through.
+- Text and picture show the same numbers. Where the picture stops, the text says so.
+- An answer exactly on a limit is right, and the text says that a real design leaves a margin.
+- A wrong answer says what the mistake does to a real supply.
+- Check made-up parts with ngspice: they have to be possible, and the simulation has to give the same answer.
+- A safety sentence stays in the game when the calculation could make somebody do something dangerous. Others may move to the page, but none is dropped.
 
 What a copy also has to do:
 

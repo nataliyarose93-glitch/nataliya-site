@@ -39,6 +39,8 @@ export type Round = {
   name: string
   /** One line, per step. */
   goals: string[]
+  /** What each step is, in a word or two, so that the player sees what comes after this one. Then the rounds are counted too. */
+  path?: string[]
   View: ComponentType<RoundProps>
   /** The moment of winning: what the player just managed, in the words of the game. Without it the next round begins at once. */
   won?: { title: string; text: string; terms?: string; laws?: Law[] }
@@ -98,6 +100,7 @@ export function Game({ title, rounds, onComplete }: Props) {
 
   const round = rounds[index]
   const last = index === rounds.length - 1
+  const counted = rounds.some((r) => r.path)
   const live = overlay === null
 
   const restart = () => {
@@ -140,7 +143,7 @@ export function Game({ title, rounds, onComplete }: Props) {
       root.current?.querySelector<HTMLElement>('.g-card')?.focus({ preventScroll: true })
       const wait = window.setTimeout(() => {
         const button = root.current?.querySelector<HTMLElement>('[data-primary]')
-        if (button) button.focus({ preventScroll: true })
+        if (button) button.focus({ preventScroll: !counted })
         // After the last round the page's result bar appears below the game.
         else root.current?.nextElementSibling?.scrollIntoView({ block: 'nearest' })
       }, 300)
@@ -150,7 +153,7 @@ export function Game({ title, rounds, onComplete }: Props) {
       refocus.current = false
       root.current?.querySelector<HTMLElement>('[data-main-control]')?.focus({ preventScroll: true })
     }
-  }, [overlay, attempt])
+  }, [overlay, attempt, counted])
 
   // From anywhere on the page, ← and → pick up the control, so nobody has to tab through the menus.
   useEffect(() => {
@@ -175,7 +178,7 @@ export function Game({ title, rounds, onComplete }: Props) {
   return (
     <section ref={root} className="g" aria-label={`小游戏：${title}`} onKeyDown={keepArrows}>
       <header className="g-head">
-        <ol className="g-rounds">
+        <ol className={`g-rounds${counted ? ' is-counted' : ''}`}>
           {rounds.map((r, i) => {
             const passed = i < index || (i === index && overlay?.kind === 'win')
             return (
@@ -184,7 +187,8 @@ export function Game({ title, rounds, onComplete }: Props) {
                 className={`g-round${passed ? ' is-passed' : i === index ? ' is-now' : ''}`}
                 aria-current={i === index ? 'step' : undefined}
               >
-                <b aria-hidden="true">{passed ? '✓' : i + 1}</b>
+                {counted && !passed ? null : <b aria-hidden="true">{passed ? '✓' : i + 1}</b>}
+                {counted ? <strong>第 {i + 1} 轮</strong> : null}
                 <span>{r.name}</span>
                 {passed ? <span className="sr-only">（过了）</span> : null}
               </li>
@@ -193,7 +197,13 @@ export function Game({ title, rounds, onComplete }: Props) {
         </ol>
         <p className="g-goal" aria-live="polite">
           <span>{round.goals[step]}</span>
-          {round.goals.length > 1 ? (
+          {round.path ? (
+            <span className="g-path" role="img" aria-label={`第 ${step + 1} 步，共 ${round.path.length} 步：${round.path.slice(step).join('，然后')}`}>
+              {round.path.map((name, i) => (
+                <span key={name} className={i < step ? 'is-on' : i === step ? 'is-now' : undefined}>{name}</span>
+              ))}
+            </span>
+          ) : round.goals.length > 1 ? (
             <span className="g-steps" role="img" aria-label={`第 ${step + 1} 步，共 ${round.goals.length} 步`}>
               {round.goals.map((g, i) => (
                 <i key={g} className={i < step || (i === step && overlay?.kind === 'win') ? 'is-on' : i === step ? 'is-now' : ''} />

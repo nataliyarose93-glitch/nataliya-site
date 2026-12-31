@@ -2,9 +2,9 @@ import { digits, type Problem } from '../kit/problem'
 import { Solve } from '../kit/Solve'
 import { Terms } from '../kit/Terms'
 import { climbTerms, heatTerms } from './explain'
-import { FASTEST, FIRST, HOT, KNOWN, SLOWEST } from './physics'
+import { FIRST, HOT, KNOWN, SLOWEST } from './physics'
 import { Scene } from './Scene'
-import { CLIMB, climbSpeed, DESIGN, designSite, HEAT, heatSite, type Climb, type Design, type Heat } from './tasks'
+import { CLIMB, climbSpeed, DESIGN, designSite, DRAWN, HEAT, heatSite, type Climb, type Design, type Heat } from './tasks'
 
 type Props = { live: boolean; onMiss: () => void; onDone: () => void }
 
@@ -30,7 +30,7 @@ const design: Problem<Design> = {
 }
 
 /** The picture ends somewhere. The text says what happens beyond. */
-const drawable = (kilohertz: number) => Math.max(SLOWEST / 2, Math.min(FASTEST * 1.2, kilohertz * 1e3))
+const drawable = (kilohertz: number) => Math.max(DRAWN.slow, Math.min(DRAWN.fast, kilohertz)) * 1e3
 const ran = (phase: string) => phase !== 'ask' && phase !== 'near'
 
 export const SolveClimb = ({ live, onMiss, onDone }: Props) => (

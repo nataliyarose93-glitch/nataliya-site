@@ -10,16 +10,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.pwm-spark {
-  fill: var(--g-yellow);
-  stroke: #f97316;
-  stroke-width: 2;
+.pwm-heat rect {
+  fill: #ffb15c;
 }
 
-.pwm-drop {
-  fill: #f97316;
-  stroke: #ffffff;
-  stroke-width: 1.5;
+.pwm-heat path {
+  fill: var(--g-hot);
+}
+
+.pwm-heat text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-on-art);
 }
 
 .pwm-lamp circle:first-child {
@@ -62,4 +64,26 @@
   stroke: var(--g-ink);
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
+}
+
+.pwm-todo {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.pwm-found {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+@media (max-width: 720px) {
+  .pwm-found {
+    display: grid;
+    justify-content: stretch;
+    gap: 0.3rem;
+  }
 }

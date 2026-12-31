@@ -499,3 +499,59 @@
     font-size: 0.85rem;
   }
 }
+
+/* —— Where the player is, and what comes next —— */
+.g-path {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--g-ink-2);
+}
+
+.g-path span + span::before {
+  content: '→';
+  display: inline-block;
+  margin-right: 0.3rem;
+  font-weight: 400;
+}
+
+.g-path .is-now {
+  color: var(--g-ink);
+  text-decoration: underline 3px var(--g-main);
+  text-underline-offset: 5px;
+}
+
+.g-path .is-on {
+  color: var(--g-ok);
+}
+
+/* The way on stays in sight on a low screen, whatever stands above it. A guess does not cover what it asks about. */
+.g:has(.is-counted) .g-dock:not(:has(.s-guess)) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--g-surface);
+  box-shadow: 0 -9px 9px -9px rgba(19, 35, 60, 0.28);
+}
+
+/* `hidden` would hold the sticky part back. */
+.game-slot:has(.is-counted) {
+  overflow: clip;
+}
+
+@media (max-width: 720px) {
+  .is-counted li:not(.is-now, .is-passed) span:not(.sr-only),
+  .is-counted .is-passed span:not(.sr-only) {
+    display: none;
+  }
+
+  .is-counted li.is-now {
+    flex: 1.5;
+  }
+
+  .g:has(.is-counted) .g-goal {
+    gap: 0 0.8rem;
+  }
+}

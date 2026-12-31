@@ -1,21 +1,22 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Commit } from '../kit/Commit'
 import { Dock, type Failure, type RoundProps } from '../kit/Game'
 import { Guess, Verdicts } from '../kit/Guess'
 import { useHandOn, useKept } from '../kit/hooks'
 import { Slider } from '../kit/Slider'
+import { Terms } from '../kit/Terms'
 import { useTrial } from '../kit/useTrial'
 import { SolveClimb, SolveDesign, SolveHeat } from './calculate'
-import { WhyClimb, WhyHot } from './explain'
+import { climbValues, WhyClimb, WhyHot } from './explain'
 import { celsius, FASTEST, FIRST, onTime, ripple, SLOWEST, troubleOf, type Trouble } from './physics'
 import { Scene, showAmps } from './Scene'
 
 const kilo = (f: number) => (f / 1e3).toFixed(0)
 
-type SpeedProps = { f: number; onChange: (f: number) => void; label?: string; disabled?: boolean }
-const Speed = ({ f, onChange, label = '开关频率', disabled }: SpeedProps) => (
+type SpeedProps = { f: number; onChange: (f: number) => void; disabled?: boolean }
+const Speed = ({ f, onChange, disabled }: SpeedProps) => (
   <Slider
-    label={label}
+    label="开关频率"
     hint="每秒通断多少千次"
     unit="kHz"
     value={f}
@@ -38,16 +39,26 @@ const HEAT_WORDS: Record<HeatGuess, string> = { cooler: '更凉', same: '不变'
 const options = <T extends string>(words: Record<T, string>) =>
   (Object.keys(words) as T[]).map((id) => ({ id, text: words[id] }))
 
-function Watch({ nextStep, live }: RoundProps) {
+/** From here on both the current and the heat have clearly changed. */
+const CLEAR = SLOWEST * 1.5
+
+function Watch({ step, nextStep, live }: RoundProps) {
   const [f, setF] = useState(SLOWEST)
   const [wave, setWave] = useState<RippleGuess>()
   const [heat, setHeat] = useState<HeatGuess>()
-  const [seen, setSeen] = useState(false)
+  const [seen, setSeen] = useState<'little' | 'clear'>()
   const dock = useRef<HTMLDivElement>(null)
-  const change = (v: number) => {
-    setF(v)
-    if (v > FASTEST * 0.85) setSeen(true)
-  }
+  // Only once the player lets go: until then the slider must not move away under the finger.
+  useEffect(() => {
+    if (step === 0) return
+    const settle = () => {
+      if (f >= CLEAR) setSeen('clear')
+      else if (f > SLOWEST) setSeen((was) => was ?? 'little')
+    }
+    const events = ['change', 'pointerup', 'pointercancel', 'keyup']
+    events.forEach((e) => window.addEventListener(e, settle))
+    return () => events.forEach((e) => window.removeEventListener(e, settle))
+  }, [step, f])
 
   useHandOn(dock, heat ? 2 : wave ? 1 : 0)
 
@@ -59,22 +70,36 @@ function Watch({ nextStep, live }: RoundProps) {
           {!wave ? (
             <Guess key="wave" no={2} question="开关再快一点，电流的起伏会？" options={options(RIPPLE_WORDS)} onPick={setWave} />
           ) : !heat ? (
-            <Guess key="heat" no={3} question="那开关管会？" options={options(HEAT_WORDS)} onPick={setHeat} />
+            <Guess key="heat" no={3} question="那开关管会？" options={options(HEAT_WORDS)} onPick={(id) => {
+              setHeat(id)
+              nextStep()
+            }} />
           ) : (
             <>
-              <Speed label={seen ? '开关快慢' : '拖到最右边，看波形'} f={f} onChange={change} />
-              {seen ? (
-                <div className="g-dock-row">
+              {seen === 'clear' ? null : (
+                <p className="pwm-todo" role="status">
+                  <b>{seen ? '再往右拖一点' : '把滑块往右拖'}</b>
+                  {seen ? '，变化才明显。' : '，看 '}
+                  {seen ? null : <><b className="s-no">2</b> 和 <b className="s-no">3</b> 怎么变。</>}
+                  松手就出公式。
+                </p>
+              )}
+              <Speed f={f} onChange={setF} />
+              {seen === 'clear' ? (
+                <>
                   <Verdicts
                     items={[
                       { no: 2, right: wave === 'smaller', what: '起伏变小', why: '接通得短，电流爬不高。' },
                       { no: 3, right: heat === 'hotter', what: '更热', why: '切换得多，热就多。' },
                     ]}
                   />
-                  <button type="button" className="g-btn" onClick={nextStep}>
-                    为什么？
-                  </button>
-                </div>
+                  <div className="pwm-found">
+                    <Terms terms={climbValues(f)} />
+                    <button type="button" className="g-btn" onClick={nextStep}>
+                      看公式怎么来的
+                    </button>
+                  </div>
+                </>
               ) : null}
             </>
           )}
@@ -86,8 +111,8 @@ function Watch({ nextStep, live }: RoundProps) {
 
 /** First the change with the slider, then why, then a sum about another coil. */
 export function Climb(p: RoundProps) {
-  if (p.step === 0) return <Watch {...p} />
-  if (p.step === 1) return <WhyClimb live={p.live} onDone={p.nextStep} />
+  if (p.step < 2) return <Watch {...p} />
+  if (p.step === 2) return <WhyClimb live={p.live} onDone={p.nextStep} />
   return <SolveClimb live={p.live} onMiss={p.miss} onDone={() => p.win()} />
 }
 

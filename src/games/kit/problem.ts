@@ -18,7 +18,7 @@ export type Ask<T> = {
   id: string
   label: string
   unit: string
-  /** Each miss shows one more of these with the next task. The last leaves only the final sum. */
+  /** Each miss shows one more of these with the next task. The last is the same sum with other numbers. */
   help: ((task: T) => string)[]
 }
 

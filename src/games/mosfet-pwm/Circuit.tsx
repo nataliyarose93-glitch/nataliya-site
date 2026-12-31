@@ -76,11 +76,13 @@ export function Circuit({ on, amps, charge, drop, celsius, limit, coil, henries,
       <text className="pwm-celsius" x="112" y="112" textAnchor="middle">{celsius.toFixed(0)} °C</text>
       {limit ? <text className="c-text is-chip is-small" x="104" y="132" textAnchor="middle">本例最多 {limit} °C</text> : null}
 
-      {falling ? (
-        <>
-          <path className="pwm-spark" opacity={1 - drop} transform={`translate(${ux} ${uy - 5})`} d="M0 -19l4 11 11 -6 -5 11 12 4 -12 4 5 11 -11 -5 -4 12 -4 -12 -11 5 5 -11 -12 -4 12 -4 -5 -11 11 6z" />
-          <path className="pwm-drop" transform={`translate(${ux} ${uy + 8 + drop * 34})`} d="M0 -8c4 6 6 8 6 11a6 6 0 0 1 -12 0c0 -3 2 -5 6 -11z" />
-        </>
+      {/* The same orange spike as on the waveform. It stays, so that there is time to read it, and lights up at a change-over. */}
+      {powered ? (
+        <g className="pwm-heat" transform={`translate(${ux - 45} ${uy + 10})`}>
+          {falling ? <rect width="98" height="20" rx="10" opacity={1 - drop} /> : null}
+          <path d="M8 16V4L14 16z" />
+          <text x="19" y="14.5">切换：热一下</text>
+        </g>
       ) : null}
 
       <g className={`pwm-lamp${powered ? ' is-lit' : ''}`} transform={`translate(${AT.load.join(' ')})`}>

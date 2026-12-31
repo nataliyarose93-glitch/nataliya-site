@@ -6,11 +6,16 @@
  * µJ × kHz gives mW.
  */
 import { close, digits, slipOf, type Judgement, type Problem } from '../kit/problem.ts'
-import { celsius, COIL_VOLTS as V, DUTY, HOT, ripple, SUPPLY, troubleOf, type Site } from './physics.ts'
+import { celsius, COIL_VOLTS as V, DUTY, FASTEST, HOT, ripple, SLOWEST, SUPPLY, troubleOf, type Site } from './physics.ts'
 
 const LAMP = SUPPLY - V
 const kilo = 1e3
 const micro = 1e-6
+
+/** The picture stops at these speeds, in kHz. A wrong answer can lie far beyond, and then the text says so. */
+export const DRAWN = { slow: SLOWEST / 2 / kilo, fast: (FASTEST * 1.2) / kilo }
+const beyond = (speed: number) =>
+  speed < DRAWN.slow ? `画面最慢只画到 ${DRAWN.slow} kHz。` : speed > DRAWN.fast ? `画面最快只画到 ${DRAWN.fast} kHz。` : ''
 
 /* —— 1: how far the current climbs —— */
 
@@ -67,8 +72,8 @@ export const CLIMB: Omit<Problem<Climb>, 'formula'> = {
       unit: 'A',
       help: [
         () => `先找 V：线圈扛着 ${SUPPLY} − ${LAMP} = ${V} V。`,
-        ({ coil, micros }) => `把数放进去：ΔI = ${V} V × ${micros} µs ÷ ${coil} µH。`,
-        ({ coil, micros }) => `${V} × ${micros} = ${digits(V * micros)}，再除以 ${coil}。`,
+        () => '接通越久，爬得越高，时间在上面。线圈越大，爬得越慢，电感在下面。',
+        () => `照样子做：12 µH，接通 2.8 µs，就是 ${V} × 2.8 ÷ 12 ≈ 1.6 A。`,
       ],
     },
   ],
@@ -108,15 +113,15 @@ export function judgeHeat(task: Heat, { speed }: Record<string, number>): Judgem
   const right = fastest(task)
   const { most, hold, cycle } = task
   if (close(speed, right, 0.02))
-    return { kind: 'right', text: `(${most} − ${hold}) ÷ ${cycle} = ${digits(right)}。管子正好 ${HOT} °C，再快就超了。` }
+    return { kind: 'right', text: `(${most} − ${hold}) ÷ ${cycle} = ${digits(right)}。管子正好 ${HOT} °C，再快就超了。真的设计要留余量。` }
   if (close(speed, right * kilo) || close(speed, right / kilo)) return { kind: 'near', text: '数字对了，单位再看一眼：1 kHz 是每秒一千次。' }
   if (close(speed, right, 0.04)) return { kind: 'near', text: '差一点点。再除一次，算准一些。' }
   const slip = slipOf(speed, heatSlips(task))
   const degrees = Math.round(celsius(speed * kilo, heatSite(task)))
   const seen =
-    degrees > 150 ? `按 ${digits(speed)} kHz，管子早就烧坏了。`
-    : degrees > HOT ? `按 ${digits(speed)} kHz，管子到了 ${degrees} °C，太热了。`
-    : `按 ${digits(speed)} kHz，管子才 ${degrees} °C，还能更快。`
+    (degrees > 150 ? `按 ${digits(speed)} kHz，管子早就烧坏了。`
+    : degrees > HOT ? `按 ${digits(speed)} kHz，管子到了 ${degrees} °C，太热了，真的会慢慢烧坏。`
+    : `按 ${digits(speed)} kHz，管子才 ${degrees} °C，还能更快。`) + beyond(speed)
   return {
     kind: 'wrong',
     ask: 'speed',
@@ -139,9 +144,9 @@ export const HEAT: Omit<Problem<Heat>, 'formula'> = {
       label: '频率 f',
       unit: 'kHz',
       help: [
-        ({ most, hold }) => `先减掉通着的热：${most} − ${hold} = ${most - hold} mW，留给切换。`,
-        ({ most, hold, cycle }) => `反过来算：f = P ÷ E = ${most - hold} mW ÷ ${cycle} µJ。`,
-        ({ most, hold, cycle }) => `上下都乘 100：${(most - hold) * 100} ÷ ${Math.round(cycle * 100)}。`,
+        () => '管子通着也在热。先减掉这一份，剩下的 P 才留给切换。',
+        () => 'P = E × f，反过来就是 f = P ÷ E。mW ÷ µJ 正好是 kHz。',
+        () => '照样子做：(125 − 33) mW ÷ 0.124 µJ ≈ 742 kHz。',
       ],
     },
   ],
@@ -154,7 +159,7 @@ export const HEAT: Omit<Problem<Heat>, 'formula'> = {
 /** `limit` in A. The box is so warm that a speed a quarter above the slowest still passes. */
 export type Design = { coil: number; limit: number; room: number }
 export const DESIGNS: Design[] = [
-  { coil: 14, limit: 0.5, room: 45 },
+  { coil: 21, limit: 0.6, room: 51 },
   { coil: 21, limit: 0.4, room: 47 },
   { coil: 28, limit: 0.5, room: 52 },
   { coil: 7, limit: 0.6, room: 36 },
@@ -196,9 +201,9 @@ export function judgeDesign(task: Design, { on, speed }: Record<string, number>)
   const degrees = Math.round(celsius(f, site))
   const trouble = troubleOf(f, site)
   const seen =
-    trouble === 'ripple' ? `按 ${digits(speed)} kHz，电流爬高 ${climb} A，超过 ${task.limit} A。`
-    : trouble === 'hot' ? (degrees > 150 ? `按 ${digits(speed)} kHz，管子早就烧坏了。` : `按 ${digits(speed)} kHz，管子到了 ${degrees} °C，太热了。`)
-    : ''
+    (trouble === 'ripple' ? `按 ${digits(speed)} kHz，电流爬高 ${climb} A，超过 ${task.limit} A，真的线圈可能饱和，把管子烧坏。`
+    : trouble === 'hot' ? (degrees > 150 ? `按 ${digits(speed)} kHz，管子早就烧坏了。` : `按 ${digits(speed)} kHz，管子到了 ${degrees} °C，太热了，真的会慢慢烧坏。`)
+    : '') + beyond(speed)
 
   if (!close(on, longest)) {
     if (close(on, longest * kilo) || close(on, longest / kilo)) return { kind: 'near', text: '接通时间的数字对了，单位是 µs，再看一眼。' }
@@ -216,7 +221,7 @@ export function judgeDesign(task: Design, { on, speed }: Record<string, number>)
   if (!trouble) {
     return {
       kind: 'right',
-      text: `起伏 ${climb} A，管子 ${degrees} °C，都没超。最慢约 ${digits(slowest)} kHz，最快约 ${hottestSpeed(task)} kHz，你选了 ${digits(speed)} kHz。`,
+      text: `起伏 ${climb} A，管子 ${degrees} °C，都没超。最慢约 ${digits(slowest)} kHz，最快约 ${hottestSpeed(task)} kHz，你选了 ${digits(speed)} kHz。${speed < slowest * 1.1 ? '刚好压线，真的设计要留余量。' : ''}`,
     }
   }
   const slip = slipOf(speed, speedSlips(longest))
@@ -242,9 +247,9 @@ export const DESIGN: Omit<Problem<Design>, 'formula'> = {
       label: '最多接通 t',
       unit: 'µs',
       help: [
-        ({ limit }) => `最多爬 ${limit} A。反过来算：t = ΔI × L ÷ V，线圈扛着 ${V} V。`,
-        ({ coil, limit }) => `t = ${limit} A × ${coil} µH ÷ ${V} V。`,
-        ({ coil, limit }) => `${limit} × ${coil} = ${digits(limit * coil)}，再除以 ${V}，就是 t。`,
+        () => `ΔI、L 都给了，线圈扛着 ${V} V。从 ΔI = V × t ÷ L 反过来算 t。`,
+        () => '反过来就是 t = ΔI × L ÷ V。',
+        () => `照样子做：12 µH，最多 0.5 A，t = 0.5 × 12 ÷ ${V} ≈ 0.86 µs。`,
       ],
     },
     {
@@ -252,9 +257,9 @@ export const DESIGN: Omit<Problem<Design>, 'formula'> = {
       label: '频率 f',
       unit: 'kHz',
       help: [
-        () => '接通只占一个周期的 5/12。所以周期 = t ÷ 5 × 12，f = 1 ÷ 周期。',
-        (task) => `周期 = ${digits(longestOn(task))} ÷ 5 × 12 = ${digits(cycleOf(longestOn(task)))} µs。`,
-        (task) => `f = 1 ÷ ${digits(cycleOf(longestOn(task)))} µs = 1000 ÷ ${digits(cycleOf(longestOn(task)))} kHz。往快的那边取整。`,
+        () => '接通只占一个周期的 5/12，整个周期更长。先算周期，再算频率。',
+        () => '周期 = t ÷ 5 × 12，f = 1 ÷ 周期。1 ÷ 1 µs = 1000 kHz。',
+        () => '照样子做：0.86 ÷ 5 × 12 ≈ 2.06 µs，1000 ÷ 2.06 ≈ 485 kHz，往快的那边取整。',
       ],
     },
   ],

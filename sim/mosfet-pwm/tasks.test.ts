@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cleanEntry, numberIn } from '../../src/games/kit/numbers.ts'
-import { close, type Judgement, type Problem } from '../../src/games/kit/problem.ts'
+import { type Judgement, type Problem } from '../../src/games/kit/problem.ts'
 import { celsius, DUTY, FASTEST, HOT, onTime, ripple, SLOWEST, troubleOf } from '../../src/games/mosfet-pwm/physics.ts'
 import {
   CLIMB, climbSpeed, DESIGN, designSite, HEAT, heatSite, type Climb, type Design, type Heat,
@@ -90,7 +90,7 @@ test('every usual slip is caught and named', () => {
     time((limit * coil) / 5, /5 V/)
     time(coil / 7, /上限/)
     time(limit * coil * 7, /不是乘/)
-    if (!close(7 / (limit * coil), on)) time(7 / (limit * coil), /反/)
+    time(7 / (limit * coil), /反/)
     const fast = (v: number, title: RegExp) => wrong(DESIGN.judge(t, { on, speed: v }), title, 'speed')
     fast(1000 / on, /整个周期/)
     fast((1000 * 7) / 12 / on, /7\/12/)
@@ -115,24 +115,33 @@ test('the answer of one task does not solve another', () => {
   repeats(DESIGN, design)
 })
 
-test('the help says more each time, and its last line leaves one sum', () => {
-  const value = (sum: string) => {
-    const [a, op, b] = /([\d.]+) (÷) ([\d.]+)/.exec(sum)!.slice(1)
-    assert.equal(op, '÷')
-    return Number(a) / Number(b)
+test('the last line of help is a worked example with other numbers, and never the answer', () => {
+  const example = <T>({ tasks, asks }: Omit<Problem<T>, 'formula'>, no: number) => {
+    const lines = new Set(tasks.map((t) => asks[no].help[2](t)))
+    assert.equal(lines.size, 1, 'the same for every task')
+    return [...lines][0]
   }
-  for (const t of CLIMB.tasks) {
-    const [, , last] = CLIMB.asks[0].help.map((h) => h(t))
-    const [, product, by] = /= ([\d.]+)，再除以 (\d+)/.exec(last)!
-    assert.ok(close(Number(product) / Number(by), climb(t), 0.005))
+  assert.match(example(CLIMB, 0), /12 µH，接通 2\.8 µs，就是 7 × 2\.8 ÷ 12 ≈ 1\.6 A/)
+  assert.equal(((7 * 2.8) / 12).toFixed(1), '1.6')
+  assert.match(example(HEAT, 0), /\(125 − 33\) mW ÷ 0\.124 µJ ≈ 742 kHz/)
+  assert.equal(((125 - 33) / 0.124).toFixed(0), '742')
+  assert.match(example(DESIGN, 0), /0\.5 × 12 ÷ 7 ≈ 0\.86 µs/)
+  assert.equal(((0.5 * 12) / 7).toFixed(2), '0.86')
+  assert.match(example(DESIGN, 1), /0\.86 ÷ 5 × 12 ≈ 2\.06 µs，1000 ÷ 2\.06 ≈ 485 kHz/)
+  assert.deepEqual([((0.86 / 5) * 12).toFixed(2), (1000 / 2.06).toFixed(0)], ['2.06', '485'])
+  for (const t of CLIMB.tasks) assert.equal(kind(CLIMB.judge(t, { climb: 1.6 })), 'wrong')
+  for (const t of HEAT.tasks) assert.equal(kind(HEAT.judge(t, { speed: 742 })), 'wrong')
+  for (const t of DESIGN.tasks) assert.notEqual(kind(DESIGN.judge(t, { on: 0.86, speed: 485 })), 'right')
+})
+
+test('a wrong answer beyond the picture says where the picture stops', () => {
+  const text = (j: Judgement) => j.text
+  for (const t of HEAT.tasks) {
+    assert.match(text(HEAT.judge(t, { speed: 10 })), /只画到 75 kHz/)
+    assert.match(text(HEAT.judge(t, { speed: 2400 })), /只画到 1200 kHz/)
+    assert.doesNotMatch(text(HEAT.judge(t, { speed: speed(t) * 1.1 })), /只画到/)
   }
-  for (const t of HEAT.tasks) assert.ok(close(value(HEAT.asks[0].help[2](t)), speed(t), 1e-6))
-  for (const t of DESIGN.tasks) {
-    const { on, speed: f } = design(t)
-    const [, product, by] = /= ([\d.]+)，再除以 (\d+)/.exec(DESIGN.asks[0].help[2](t))!
-    assert.ok(close(Number(product) / Number(by), on, 0.005))
-    assert.ok(close(value(DESIGN.asks[1].help[2](t).split('= ')[2]), f, 0.005))
-  }
+  for (const t of DESIGN.tasks) assert.match(text(DESIGN.judge(t, { on: t.limit * t.coil * 7, speed: 8.5 })), /只画到 75 kHz/)
 })
 
 /* —— Luck —— */
