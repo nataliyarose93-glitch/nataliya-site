@@ -224,7 +224,7 @@ Where the distances come from. The numbers of the standard were taken from publi
 |---|---|
 | 8 mm along the surface | Table 17: 400 V RMS, up to 30 kHz, pollution degree 2, material group III: 4.0 mm basic, doubled for reinforced. The RMS value of the bus against earth is 324 V; the game takes the 400 V row |
 | 5 mm through air | Game value. The standard gives 3 to 4 mm by its different procedures: overvoltage category II, mains up to 300 V, so 2500 V transients, pollution degree 2, reinforced, up to 2000 m |
-| 6.5 mm at 4000 m | 5 mm times the altitude factor 1.29, rounded up. In China the standard assumes 5000 m (factor 1.48) unless the product says otherwise |
+| 6.5 mm at 4000 m | 5 mm times the altitude factor of IEC 62368-1 for 4000 m, 1.29, rounded up. GB 4943.1-2022 changes this: it assumes 5000 m unless the product says otherwise, and anything used above 2000 m takes the 5000 m factor, 1.48. That would be 7.4 mm. The page says so |
 | 1 mm for a slot that counts | Table O.1: pollution degree 2 |
 | 0.5 mm to spare, 0.5 mm between slot and copper | Game values; the board maker gives the real one |
 

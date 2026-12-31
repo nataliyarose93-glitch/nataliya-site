@@ -18,7 +18,7 @@ export const BOARD = { width: 34, height: 24 }
  * material group III. `air` is a game value above the table: see the page. Neither is for design use.
  */
 export const NEED = { air: 5, surface: 8 }
-/** At 4000 m the standard multiplies the distance through air by 1.29. Creepage stays. */
+/** IEC 62368-1 multiplies the distance through air by 1.29 at 4000 m. GB 4943.1-2022 asks for 1.48 anywhere above 2000 m: see the page. Creepage stays. */
 export const ALTITUDE = 1.29
 export const HIGHLAND_AIR = Math.ceil(NEED.air * ALTITUDE * 10) / 10
 /** A design has to beat the requirement by this much, for the tolerances of making the board. */

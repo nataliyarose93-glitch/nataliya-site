@@ -54,7 +54,7 @@ export function FindBorder({ kept, live, win, fail }: RoundProps) {
     return [
       {
         id: 'volts', title: <>每根线对大地的电压</>, share: 1, y: [-380, 450], traces: [],
-        note: edge === undefined ? undefined : touched.some((w) => w.id !== 'out') ? <>人会碰到 <em className="is-bad">最高 400 V</em></> : touched.length ? `人会碰到 ${OUTPUT} V` : '48 V 也不能碰了',
+        note: edge === undefined ? undefined : touched.some((w) => w.id !== 'out') ? <>人会碰到 <em className="is-bad">最高约 400 V</em></> : touched.length ? `人会碰到 ${OUTPUT} V` : '48 V 也不能碰了',
         draw: (px, py) => (
           <>
             <path className="pfc-base" d={`M${px(0)} ${py(0)}H${px(SPAN)}`} />
