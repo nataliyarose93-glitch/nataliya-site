@@ -27,34 +27,43 @@ What the game leaves out:
 
 ## capacitor
 
-A capacitor feeding a constant-current load through gaps in its supply, charged through a resistor.
+A 6 V supply that fails for a moment, over and over, an 8 Ω charging resistor, and a capacitor in parallel with a constant-current load.
 
 | Quantity | Largest error against ngspice |
 |---|---|
-| Voltage along a ride over one gap | 0.03 V |
-| Lowest and highest voltage on the stripes | 0.02 V |
+| Lowest and highest voltage, 0.9 to 10 mF, 0.05 and 0.1 A, 30 to 120 ms without supply | 0.01 V |
+| Voltage at any moment | 0.02 V |
+| Capacitor current at any moment | 0.003 A |
+
+`board.test.ts` joins up the drawn wires, compares them with the netlist, and checks which way the current goes through which parts.
 
 What the game leaves out:
 
-- A real computer behind a regulator draws more current as the voltage falls. Here the current is constant.
+- A real computer behind a regulator draws more current as the voltage falls, and none while it is off. Here the current is constant until the capacitor is empty. ngspice would pull the voltage below zero, so those cases are not compared.
 - Capacitor ESR and leakage, and the loss of capacitance with voltage in ceramic parts.
-- The drawn can grows with the cube root of the capacitance. That holds for one type at one voltage.
-- Everything runs in slow motion: the whole first ride lasts 0.24 s in reality.
+- The plates grow with the square root of the capacitance. That stands for the footprint of one type at one voltage and one height.
+- About 20 times slower than real. 3 V, 3.3 V, the outages and the box are game values.
 
 ## inductor
 
-12 V, a switch, a coil with 4 Ω, and one diode in any of six positions.
+12 V, a switch, a coil, a 4 Ω lamp in series, and one diode in any of six positions.
 
 | Quantity | Largest error against ngspice |
 |---|---|
 | Coil current while the switch opens and closes | 0.06 A of 3 A |
+| Coil current in rounds 2 and 3, 0.2 to 1.5 mH, 25 to 100 µs | 0.05 A |
 | What happens with the diode in each position, and with none | all seven the same |
+| Voltage across the open switch, with a path | 0.15 V |
+
+`board.test.ts` joins up the drawn wires for every place of the diode, compares them with the netlist, and checks which way each current path goes through which parts.
 
 What the game leaves out:
 
 - Saturation. The inductance stays the same at any current.
 - The breakdown of the switch. ngspice has none either, so the voltage spike is only shown as "several hundred volts", without a number to rely on.
-- Slow motion: 1 s in the game is 50 µs in the flying rounds and 140 µs in the last one.
+- The lamp has the same resistance hot and cold, and includes the wire of the coil.
+- The time and the heat of switching.
+- Slow motion: the page says how many times slower each round runs. The band of 1 to 1.9 A and the time limits are game values.
 
 ## mosfet-pwm
 

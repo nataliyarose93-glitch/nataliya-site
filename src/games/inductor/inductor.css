@@ -1,156 +1,70 @@
-.air-corridor {
-  fill: var(--g-surface);
-}
-
-.air-edge {
-  fill: none;
-  stroke: var(--g-tint-border);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.air-high {
-  fill: color-mix(in srgb, var(--g-warn-fill) 34%, var(--g-tint));
-}
-
-.air-low {
-  fill: color-mix(in srgb, var(--g-ok-fill) 38%, var(--g-tint));
-}
-
-.air-scene {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: pointer;
-}
-
-.air-hold {
-  width: 100%;
-  min-height: 64px;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.air-hold.is-down {
-  box-shadow: 0 1px 0 var(--g-yellow-deep);
-  transform: translateY(3px);
-}
-
-.g-dock-row > .air-hold {
-  flex: 0 1 360px;
-  width: auto;
-  margin-inline: auto;
-}
-
-@media (max-width: 720px) {
-  .g-dock-row > .air-hold {
-    flex: none;
-    width: 100%;
-    height: 84px;
-  }
-}
-
-/* —— Path round —— */
-.path-wire {
-  fill: none;
-  stroke: var(--g-ink-2);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.path-flow {
-  fill: none;
-  stroke: var(--g-second);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 2 13;
-  animation: path-flow 0.5s linear infinite;
-}
-
-.path-flow.is-short {
-  stroke-width: 8;
-  animation-duration: 0.18s;
-}
-
-@keyframes path-flow {
-  to {
-    stroke-dashoffset: -15;
-  }
-}
-
-.path-part {
-  fill: var(--g-surface);
+.coil-lamp {
   stroke: var(--g-ink);
   stroke-width: 3;
+}
+
+.coil-valve {
+  fill: #13233c;
+  stroke: #13233c;
+  stroke-width: 3;
   stroke-linejoin: round;
-  stroke-linecap: round;
+  pointer-events: none;
 }
 
-.path-coil {
-  fill: none;
-  stroke: var(--g-main);
-  stroke-width: 5;
+.coil-tip {
+  flex: 1;
+  margin: 0;
+  line-height: 1.5;
+  color: var(--g-ink-2);
 }
 
-.path-node {
-  fill: var(--g-ink-2);
-}
-
-.path-text {
-  font-size: 12px;
-  font-weight: 700;
-  fill: var(--g-ink);
-  stroke: var(--g-tint);
-  stroke-width: 4;
-  paint-order: stroke;
-}
-
-.path-slot {
+.coil-slot {
   cursor: pointer;
 }
 
-.path-slot circle {
+.coil-slot.is-off {
+  cursor: default;
+}
+
+.coil-slot circle {
   fill: var(--g-surface);
   stroke: var(--g-main);
   stroke-width: 2.5;
   stroke-dasharray: 5 4;
 }
 
-.path-slot.is-used circle {
-  fill: #ffc62e;
+.coil-slot.is-used circle {
+  fill: var(--g-yellow);
   stroke: #13233c;
   stroke-dasharray: none;
 }
 
-.path-slot path {
-  fill: #13233c;
-  stroke: #13233c;
+.coil-maybe {
+  fill: none;
+  stroke: var(--g-ink-2);
   stroke-width: 3;
-  stroke-linejoin: round;
+  stroke-dasharray: 3 6;
+  opacity: 0.6;
 }
 
-.path-slot .path-plus {
+.coil-plus {
+  fill: none;
   stroke: var(--g-main);
+  stroke-width: 3;
 }
 
-.path-slot:focus-visible {
+.coil-slot:focus-visible {
   outline: none;
 }
 
-.path-slot:focus-visible circle {
+.coil-slot:focus-visible circle {
   stroke: var(--g-ink);
   stroke-width: 5;
   stroke-dasharray: none;
 }
 
-.path-slot.is-off {
-  cursor: default;
-}
-
-.path-bang {
-  fill: #ffc62e;
+.coil-bang {
+  fill: var(--g-yellow);
   stroke: #d97706;
   stroke-width: 3;
   stroke-linejoin: round;
@@ -159,16 +73,56 @@
   animation: g-pop 0.25s backwards;
 }
 
-.path-scene svg {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
+/* High voltage, the one use of red. */
+.coil-spike {
+  fill: none;
+  stroke: #d92d20;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
 }
 
-.path-tip {
-  flex: 1;
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--g-ink-2);
+/* The voltage is back to normal, so it is not red. */
+.coil-after {
+  stroke: var(--g-off);
+  stroke-width: 3;
+}
+
+.s-text.is-danger {
+  fill: #c0261b;
+}
+
+:root[data-theme='dark'] .s-text.is-danger {
+  fill: #ff9d94;
+}
+
+.coil-path {
+  fill: var(--g-ok-fill);
+  opacity: 0.2;
+}
+
+.coil-deadline {
+  stroke: var(--g-ok);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.coil-hands {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.coil-hold {
+  width: 100%;
+  min-height: 64px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.coil-hold.is-down {
+  box-shadow: 0 1px 0 var(--g-yellow-deep);
+  transform: translateY(3px);
 }
