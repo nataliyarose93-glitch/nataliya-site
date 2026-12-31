@@ -71,7 +71,7 @@ Rg g gate 100
 Cg gate 0 100p
 .model smod SW(Ron=20m Roff=10meg Vt=0.5 Vh=0.01)
 .model dmod D(Is=1e-6 N=0.5 Rs=5m)
-.options reltol=2e-3 abstol=1e-6 vntol=1e-4 chgtol=1e-12 method=gear
+.options reltol=2e-3 abstol=1e-6 vntol=1e-4 chgtol=1e-12 method=gear cshunt=1e-12
 .tran 50n {HALF} 0 50n UIC
 .control
 run
@@ -80,6 +80,8 @@ quit
 .endc
 .end
 """, 5)
+    if t[-1] < 0.999 * HALF:
+        raise RuntimeError(f"{job} stopped at {t[-1] * 1e3:.2f} ms")
     cycles = []
     for share in (0.1, 0.2, 0.3, 0.4, 0.5):
         # Six cycles round that moment: enough to even out what the loop still corrects.

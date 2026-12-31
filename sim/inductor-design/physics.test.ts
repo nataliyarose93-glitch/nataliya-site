@@ -6,7 +6,7 @@ import {
   tooHot, troubleOf, TURNS, TWISTS, USUAL, WIRE, type Choice, type Job, type Trouble,
 } from '../../src/games/inductor-design/level.ts'
 import { BUS, EFFICIENCY, instant, look, LOW, TALL } from '../../src/games/inductor-design/physics.ts'
-import { acFactor, copperArea, fullAt, resistivity, thermalResistance, windingOhms } from '../../src/games/magnetics/physics.ts'
+import { acFactor, copperArea, fluxAt, fullAt, resistivity, thermalResistance, windingOhms } from '../../src/games/magnetics/physics.ts'
 import { dotSize } from '../../src/games/pfc/board.ts'
 
 type Run = {
@@ -225,6 +225,7 @@ test('the worked example on the page', () => {
   // Why it is enough
   assert.equal(fullAt(TALL, 2.8e-3, end).toFixed(2), '0.39')
   assert.equal((l.fill * 100).toFixed(0), '76')
+  assert.equal(((fluxAt(TALL, 27, 2.8e-3, 20, end) / fullAt(TALL, 2.8e-3, end)) * 100).toFixed(0), '87')
   assert.deepEqual([packed(SAGGED, KNOWN).layers, packed(SAGGED, KNOWN).room], [3, 3])
   const more: Job = { ...SAGGED, watts: 1650 }
   const strained = lookAt(more, KNOWN, settledAt(more, KNOWN))

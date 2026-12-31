@@ -86,7 +86,7 @@ function useSwitchOn(live: boolean, job: Job, choice: Choice, onEnd: (trouble: T
 
 /* —— What goes wrong —— */
 
-const BLAST = '真机上，管子可能当场炸裂。'
+const BLAST = '真机上，管子可能当场炸裂，碎片会伤人；它坏了往往变成短路，电网也跟着短路，只能靠保险丝断开。'
 const AGES = '绝缘长期过热会变脆，一旦短路，真机可能起火。'
 
 type Advice = { ripple: string; full: string; hot: string }
