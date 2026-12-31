@@ -22,7 +22,7 @@ Each folder is the game of one level. Register it in `src/levels/index.ts` under
 | `kit/Meter.tsx` | A value against its allowed range |
 | `kit/hooks.ts` | `useSim` is the clock of a round. It ticks at most once per redraw, so a slow device never runs a tick with the last step or old settings. `useKept` is a setting that survives a retry, `useHandOn` moves the keyboard focus on after a guess, `useReducedMotion`, `useSize`, `ease` |
 | `kit/useHold.ts` | A button that counts while it is held, by finger, mouse or Space |
-| `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead, or at a moment the round sets with `at`. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers |
+| `kit/Scope.tsx` | Waveforms under each other on one time axis, with a playhead, or at a moment the round sets with `at`. Lanes carry the number of the part that causes them; `note` says cause and effect in numbers. `kit/lanes.ts` has its layout, so that a drawing beside it can use the same scale, as the core's curve in level 16 does |
 | `kit/parts.tsx`, `kit/board.ts` | Circuit symbols, wires, lit loops and moving dots. A level keeps its own `board.ts` with pins and wires, and `sim/drawing.ts` compares it with the netlist |
 | `kit/Bench.tsx` | The panel with the circuit beside a `Scope`, a line that says what happens now, and the pause button |
 | `kit/usePlayhead.ts`, `kit/Pause.tsx` | The moment a `Scope` and the circuit beside it both show. Plays in slow motion, stops while held or paused |
@@ -41,7 +41,7 @@ A round is a goal per step, a `View` and the `won` text. The view calls `nextSte
 
 ## See, guess, use
 
-Levels 1 and 4 are the samples of this order:
+Levels 1, 4 and 16 are samples of this order:
 
 1. The circuit and its waveforms are on screen from the first second and move together. Colour, number and playhead tie each waveform to the part that causes it.
 2. A guess, then the control unlocks and the picture answers.
@@ -58,5 +58,6 @@ What a copy also has to do:
 - Dot size shows more or less current, not a measured value. In level 4 the capacitor's dots and the main dots use different formulas, chosen for a 1 A lamp. With other currents, choose the numbers again and check that a larger current never gets clearly smaller dots. `dotSize` in `buck/board.ts` and `pfc/board.ts` is one formula for every branch, tested over the whole range of that level.
 - Where a picture is too slow to show the switching, as over a few mains cycles, draw the switch as a blur and the currents as averages, and say what blue and green stand for there.
 - Check that the setting that solved the last round does not solve the new conditions as well.
+- 想深入再看 says where each formula comes from in a few steps the player already knows, checks the units, says when it holds, and ends its example with why the result is enough. A test compares the numbers with the game.
 
 Stars count the misses of the whole game: none earns 3, one or two 2, more 1. `onComplete({ stars })` runs once, after the last round. The page shows the stars, saves them, and has the discoveries, replay, next level and safety notes, so a game has none of these.

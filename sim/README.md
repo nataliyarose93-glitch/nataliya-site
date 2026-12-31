@@ -231,7 +231,26 @@ What the games leave out:
 - Temperature is one number for the whole part, from a rule of thumb for its volume, and settles in seconds instead of many minutes.
 - The limits of 0.6 A, 6 A and 20 A and the core sizes are made up, and so is the rule that the core stays at or below 85 % of full. The 100 °C is the average winding limit for the lowest insulation class.
 - The wire of `inductor-design` is a bundle of 0.1 mm strands. A solid wire of the same width would run far hotter.
-- `magnetics-basics` leaves out winding resistance and loss, and draws its gap wider than it is.
+
+## magnetics-basics
+
+The whole circuit of the winch: 12 V in, 5 V out at 100 kHz, two made-up MOSFETs, the coil on its saturating core, 47 µF and a resistor for the motor. The core is the one of `magnetics`, at 100 °C. The game is compared at the average current that ngspice finds, because the switches take a little voltage and a motor drawn as a resistor then takes less current.
+
+| Quantity | Largest error against ngspice |
+|---|---|
+| Highest current, saturated or not | 0.6 % |
+| How full the core gets | 0.4 points of 100 |
+| Motor voltage, which the game takes as 5 V | 3.5 % |
+
+Within a cycle the motor's voltage moves by less than 1 %, so its current is drawn as steady. The test also joins up the drawn wires and compares them with the netlist.
+
+What the game leaves out:
+
+- Winding resistance, core loss and the heat of both. The core is always at 100 °C.
+- The 15 ns when both switches are off, the swing of the load, and the extra current a motor takes to start.
+- The gap is drawn wider than it is.
+- A burnt switch stops the current. A real one often fails as a short circuit, and the loss card says so.
+- The dots show more or less current with one formula for all paths, 9·√(current ÷ limit), so a larger current never has smaller dots.
 
 ## transformer-design
 
