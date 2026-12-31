@@ -16,10 +16,10 @@ type Props = Options & {
   /** The halves of the secondary that carry the coil current. */
   secondary?: Half[]
   /**
-   * In the primary, in the load, and what the coil has above (+) or below (−) the load's. The capacitor takes
+   * Into the primary, `magnet` of it through the magnetising coil where that is drawn, in the load, and what the coil has above (+) or below (−) the load's. The capacitor takes
    * what is too much and returns it, so the load's current stays the same.
    */
-  amps: { primary: number; load: number; spare: number }
+  amps: { primary: number; load: number; spare: number; magnet?: number }
   /** Legs that connect bus to bus. */
   short?: Leg[]
   /** Moves the dots along, in dot spacings. */
@@ -41,6 +41,8 @@ type Props = Options & {
 }
 
 const GAP = 16
+/** Amps that are not worth a dot. */
+const FAINT = 0.15
 const NAMES: Record<SwitchName, string> = { s1: '左上', s2: '左下', s3: '右上', s4: '右下' }
 const PAIR: Record<SwitchName, 'a' | 'b'> = { s1: 'a', s4: 'a', s2: 'b', s3: 'b' }
 
@@ -58,11 +60,13 @@ const lineOver = (hops: Place[]) => (points: Place[]) =>
     .join('')
 const middle = ([[ax, ay], [bx, by]]: [Place, Place]): Place => [(ax + bx) / 2, (ay + by) / 2]
 
-/** Half circles down from `from` to `to`, bulging to one side. */
-export const winding = ([[x, from], [, to]]: [Place, Place], turns: number, side: 1 | -1) => {
-  const n = Math.max(1, Math.round(turns))
-  const r = (to - from) / n / 2
-  return `M${x} ${from}${`a${Math.min(11, Math.max(r, 7))} ${r} 0 0 ${side > 0 ? 1 : 0} 0 ${2 * r}`.repeat(n)}`
+/** Half circles down from `from` to `to`, bulging to one side. With `halves` the last one can be half a turn. */
+export const winding = ([[x, from], [, to]]: [Place, Place], turns: number, side: 1 | -1, halves = false) => {
+  const n = Math.max(1, halves ? Math.floor(turns) : Math.round(turns))
+  const half = halves && turns % 1 >= 0.5
+  const r = (to - from) / (half ? n + 0.5 : n) / 2
+  const loop = (up: number) => `a${Math.min(11, Math.max(r, 7))} ${up} 0 0 ${side > 0 ? 1 : 0} 0 ${2 * up}`
+  return `M${x} ${from}${loop(r).repeat(n)}${half ? loop(r / 2) : ''}`
 }
 
 export const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
@@ -78,12 +82,15 @@ export const No = ({ x, y, n }: { x: number; y: number; n: number }) => (
  * unless `bodies` is set.
  */
 export function FullBridge({
-  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, bodies, outputCoil = true, coilName = '线圈', children, label,
+  switches, push, primary, secondary = [], amps, short = [], charge, bus, turns, volts, mood, load = 'lamp', numbered, room = 0, bodies, outputCoil = true, magnet = false, coilName = '线圈', children, label,
 }: Props) {
-  const b = board(room, { bodies, outputCoil })
+  const b = board(room, { bodies, outputCoil, magnet })
   const { pins } = b
   const line = lineOver(b.hops)
   const moved = (charge % 1) * GAP
+  /** Where the primary current goes when the magnetising coil is drawn, counted downwards. Too little is left out. */
+  const own = amps.magnet ?? 0
+  const split = ([{ branch: 'magnet', amps: own }, { branch: 'winding', amps: amps.primary - own }] as const).filter((x) => Math.abs(x.amps) >= FAINT)
   const flow = (path: Place[], width: number, end = 0) => (
     <>
       <path className="fb-lit" d={line(path)} />
@@ -106,7 +113,15 @@ export function FullBridge({
       {short.map((leg) => (
         <g key={leg} className="fb-short">{flow(b.shortLoop(leg, openArm(leg)), 9)}</g>
       ))}
-      {primary ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse, primary.diodes), dotWidth(amps.primary)) : null}
+      {primary && !magnet ? flow(b.primaryLoop(primary.left, primary.right, primary.reverse, primary.diodes), dotWidth(amps.primary)) : null}
+      {primary && magnet ? (
+        <>
+          {flow(b.outerPath(primary.left, primary.right, primary.reverse, primary.diodes), dotWidth(amps.primary))}
+          {split.map(({ branch, amps: part }) => (
+            <g key={branch}>{flow(part > 0 ? b.branches[branch] : [...b.branches[branch]].reverse(), dotWidth(part))}</g>
+          ))}
+        </>
+      ) : null}
       {secondary.map((half) => (
         <g key={half}>{flow(b.halfPath(half), dotWidth((amps.load + amps.spare) / secondary.length), lengthOf(b.halfPath(half)) % GAP)}</g>
       ))}
@@ -157,7 +172,15 @@ export function FullBridge({
 
       <path className="fb-back is-coil" d={line(pins.primary)} />
       <path className="fb-back is-coil" d={line([pins.upperHalf[0], pins.lowerHalf[1]])} />
-      <path className={`fb-coil${primary ? ' is-live' : ''}`} d={winding(pins.primary, turns, 1)} />
+      <path className={`fb-coil${(magnet ? split.some((x) => x.branch === 'winding') : primary) ? ' is-live' : ''}`} d={winding(pins.primary, turns, 1, magnet)} />
+      {pins.magnet ? (
+        <>
+          <rect className="fb-inside" x={pins.magnet[0][0] - 9} width={sx - pins.magnet[0][0] + 21} y="36" height="155" rx="8" />
+          <path className="fb-back is-coil" d={line(pins.magnet)} />
+          <path className={`fb-coil${split.some((x) => x.branch === 'magnet') ? ' is-live' : ''}`} d={winding(pins.magnet, 6, 1)} />
+          <text className="fb-text" x={pins.magnet[0][0] + 6} y="50" textAnchor="middle">励磁</text>
+        </>
+      ) : null}
       <path className={`fb-coil${secondary.includes('upper') ? ' is-live' : ''}`} d={winding(pins.upperHalf, 1, -1)} />
       <path className={`fb-coil${secondary.includes('lower') ? ' is-live' : ''}`} d={winding(pins.lowerHalf, 1, -1)} />
       <path className="fb-core" d={`M${b.core - 2} ${top - 4}V${low + 4}M${b.core + 3} ${top - 4}V${low + 4}`} />

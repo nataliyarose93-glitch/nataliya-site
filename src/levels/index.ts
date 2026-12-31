@@ -11,6 +11,7 @@ import { MAGNETICS_BASICS } from './magneticsBasics'
 import { MOSFET_PWM } from './mosfetPwm'
 import { PFC } from './pfc'
 import { PHASE_SHIFT } from './phaseShift'
+import { POWER_STAGE } from './powerStage'
 import { POWER_DEVICES } from './powerDevices'
 import { SPEC } from './spec'
 import { TRANSFORMER_DESIGN } from './transformerDesign'
@@ -29,6 +30,7 @@ export const LEVELS: Record<string, LevelContent> = {
   bridge: BRIDGE,
   llc: LLC,
   'phase-shift': PHASE_SHIFT,
+  'power-stage': POWER_STAGE,
   spec: SPEC,
   'power-devices': POWER_DEVICES,
   'magnetics-basics': MAGNETICS_BASICS,

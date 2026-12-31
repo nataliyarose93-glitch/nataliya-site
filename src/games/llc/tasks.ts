@@ -1,5 +1,5 @@
 /** What the player has to reach in level 9, and what goes wrong first. Limits are those of this example. */
-import { curveOf, tankOf, type Setting } from './cycle.ts'
+import { curveOf, tankOf, type Parts, type Setting } from './cycle.ts'
 import { neededGain, readCurve, regulate, SOFT_VOLTS, softEdge, TURNS, voltsAtTurnOn, type Condition } from './physics.ts'
 
 export const LOW = 46
@@ -16,7 +16,7 @@ export const FALLEN: Setting = { vbus: 250, load: 1, f: 110e3, cr: 100e-9 }
 /** Lowest frequency at which the switch voltage still reaches zero in time. */
 export function edgeOf(s: Omit<Setting, 'f'>) {
   const curve = curveOf(s)
-  const tank = tankOf(s.cr)
+  const tank = tankOf(s.cr, s.lm)
   let soft = softEdge(tank, curve, s.vbus)
   let hard = Math.max(curve.f[0], soft - (curve.f[1] - curve.f[0]))
   for (let n = 0; n < 8; n++) {
@@ -26,7 +26,7 @@ export function edgeOf(s: Omit<Setting, 'f'>) {
   }
   return soft
 }
-export const voltsAt = (s: Setting) => (readCurve(curveOf(s), s.f).gain * s.vbus) / TURNS
+export const voltsAt = (s: Setting) => (readCurve(curveOf(s), s.f).gain * s.vbus) / (s.ratio ?? TURNS)
 
 /* —— Round 2: the player is the controller —— */
 
@@ -58,9 +58,9 @@ export const NEW_JOBS: Job[][] = [
 export const outageOf = (job: Job): Condition => ({ vbus: job.outage, load: 1 })
 
 /** Where a controller ends that comes down from the highest frequency until the output is right. */
-export function steer(cr: number, world: Condition, { fMin, fMax }: Job) {
-  const curve = curveOf({ cr, load: world.load })
-  const need = neededGain(world.vbus)
+export function steer(parts: Parts, world: Condition, { fMin, fMax }: Pick<Job, 'fMin' | 'fMax'>) {
+  const curve = curveOf({ ...parts, load: world.load })
+  const need = neededGain(world.vbus, parts.ratio)
   if (readCurve(curve, fMax).gain > need) return fMax
   return Math.max(fMin, regulate(curve, need) ?? fMin)
 }
@@ -68,7 +68,7 @@ export function steer(cr: number, world: Condition, { fMin, fMax }: Job) {
 export type Trouble = 'over' | 'low' | 'near' | 'high'
 export type Outcome = { trouble?: Trouble; edge: number; outage: Setting; night: Setting }
 export function outcomeOf(cr: number, job: Job): Outcome {
-  const at = (world: Condition): Setting => ({ ...world, cr, f: steer(cr, world, job) })
+  const at = (world: Condition): Setting => ({ ...world, cr, f: steer({ cr }, world, job) })
   const outage = at(outageOf(job))
   const night = at(NIGHT)
   const edge = edgeOf(outage)

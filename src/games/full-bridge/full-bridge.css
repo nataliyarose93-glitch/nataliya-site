@@ -220,3 +220,11 @@
 .fb-diode.is-body {
   stroke-width: 2;
 }
+
+/* What belongs to one part of the real thing although it is drawn as two. */
+.fb-inside {
+  fill: none;
+  stroke: var(--g-ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}

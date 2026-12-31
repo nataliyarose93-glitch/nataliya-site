@@ -24,7 +24,7 @@ export const TANK: Tank = { lr: 25e-6, cr: 100e-9, lm: 125e-6 }
 export const resonance = (t: Tank) => 1 / (2 * Math.PI * Math.sqrt(t.lr * t.cr))
 
 /** The gain, n·Vout / Vbus, that gives 48 V from this bus voltage. */
-export const neededGain = (vbus: number) => (TURNS * VOUT) / vbus
+export const neededGain = (vbus: number, ratio = TURNS) => (ratio * VOUT) / vbus
 
 /* —— Steady state —— */
 

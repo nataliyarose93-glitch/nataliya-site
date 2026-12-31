@@ -24,6 +24,8 @@ type Props = {
   half?: boolean
   /** Before the start: the screen keeps the waveforms of the last design, and the bus is charged already. */
   idle?: { setting: Setting; name: string; bus: number }
+  /** The most that may only run round on the left, in amps. */
+  limit?: number
 }
 
 const TONES: Record<Phase, Tone> = { a: 'on', b: 'off', gapA: 'guide', gapB: 'guide' }
@@ -33,11 +35,14 @@ const PUSHES = { a: '左上、右下通：从左往右推', b: '右上、左下�
 const NONE = 0.15
 
 /** The bridge with its tank, the curve, and the waveforms at the same moment. */
-export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
+export function Scene({ setting, live, load, hill, trial, half, idle, limit }: Props) {
   const still = useReducedMotion()
   const s = idle?.setting ?? setting
-  const { vbus, f, cr, load: share } = s
-  const cycle = useMemo(() => cycleOf({ vbus, f, cr, load: share }), [vbus, f, cr, share])
+  const { vbus, f, cr, lm, ratio, load: share } = s
+  const cycle = useMemo(() => cycleOf({ vbus, f, cr, lm, ratio, load: share }), [vbus, f, cr, lm, ratio, share])
+  const turns = ratio ?? TURNS
+  /** Where the player chooses the magnetising inductance, it is a part of its own. */
+  const magnet = lm !== undefined
   const kind = switching(cycle)
   const until = half ? PARTS[0].to : 1
   const from = trial && kind !== 'soft' ? (still ? PARTS[2].from + 0.02 : PARTS[1].from - 0.04) : half ? 0.06 : 0.33
@@ -59,7 +64,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
     : waiting > SOFT_VOLTS ? '空档：剩下的电流，把电压往下拉'
     : '空档：已经到 0，可以接通了'
 
-  const { lanes, columns } = useMemo(() => waves(cycle, vbus, until), [cycle, vbus, until])
+  const { lanes, columns } = useMemo(() => waves(cycle, vbus, until, limit), [cycle, vbus, until, limit])
   const notes: Record<string, ReactNode> =
     idle || half ? {}
     : {
@@ -78,7 +83,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
     : { left: forward ? 'lower' as const : 'upper' as const, right: forward ? 'upper' as const : 'lower' as const, reverse: true, diodes: ['left' as const, 'right' as const] }
   const [a, b]: SwitchState[] = idle ? ['off', 'off'] : [phase === 'a' ? 'on' : 'off', phase === 'b' ? 'on' : 'off']
   const amps = loadAmps(s, cycle.volts)
-  const sent = rectified(now)
+  const sent = rectified(now, turns)
   const good = cycle.volts >= LOW && cycle.volts <= HIGH && kind === 'soft'
 
   return (
@@ -93,12 +98,13 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
             switches={{ s1: a, s4: a, s2: b, s3: b }}
             push={idle || isGap(phase) ? 'idle' : (phase as 'a' | 'b')}
             primary={short ? undefined : primary}
-            secondary={idle || sent < TURNS * NONE ? [] : [now.ir > now.im ? 'upper' : 'lower']}
-            amps={idle ? { primary: 0, load: 0, spare: 0 } : { primary: now.ir, load: amps, spare: sent < TURNS * NONE ? -amps : sent - amps }}
+            secondary={idle || sent < turns * NONE ? [] : [now.ir > now.im ? 'upper' : 'lower']}
+            amps={idle ? { primary: 0, load: 0, spare: 0 } : { primary: now.ir, load: amps, spare: sent < turns * NONE ? -amps : sent - amps, ...(magnet ? { magnet: now.im } : {}) }}
             short={short ? ['left', 'right'] : []}
             charge={u * SECONDS * 2}
             bus={idle?.bus ?? vbus}
-            turns={TURNS}
+            turns={turns}
+            magnet={magnet}
             volts={idle ? undefined : cycle.volts}
             mood={idle ? 'sleepy' : good ? 'happy' : 'worried'}
             load={load}
@@ -134,7 +140,7 @@ export function Scene({ setting, live, load, hill, trial, half, idle }: Props) {
 const STEPS = 48
 type Dot = [number, number]
 
-function waves(cycle: Cycle, vbus: number, until: number): { lanes: Lane[]; columns: { from: number; to: number }[] } {
+function waves(cycle: Cycle, vbus: number, until: number, limit?: number): { lanes: Lane[]; columns: { from: number; to: number }[] } {
   const parts = PARTS.filter((p) => p.from < until)
   const curve = (p: (typeof PARTS)[number], y: (now: ReturnType<Cycle['at']>) => number): Dot[] =>
     Array.from({ length: STEPS + 1 }, (_, i) => {
@@ -150,7 +156,10 @@ function waves(cycle: Cycle, vbus: number, until: number): { lanes: Lane[]; colu
     { tone: 'off' as const, lines: of(['b'], y) },
   ]
   const coil = each((n) => n.ir)
-  const peak = Math.max(...coil.flatMap((t) => t.lines.flat().map(([, v]) => Math.abs(v))))
+  const highest = (lines: Dot[][]) => Math.max(...lines.flat().map(([, v]) => Math.abs(v)))
+  const peak = highest(coil.flatMap((t) => t.lines))
+  const own = parts.map((p) => curve(p, (n) => n.im))
+  const tooMuch = limit !== undefined && highest(own) > limit
   const kind = switching(cycle)
   /** Where a switch closes although there is voltage across it. */
   const jumps = kind === 'soft' ? [] : [PARTS[2].from, PARTS[0].from].filter((u) => u < until && until === 1)
@@ -165,7 +174,7 @@ function waves(cycle: Cycle, vbus: number, until: number): { lanes: Lane[]; colu
       traces: [
         { tone: 'guide', lines: [[[0, 0], [1, 0]]] },
         ...coil,
-        { tone: 'guide', dashed: true, lines: parts.map((p) => curve(p, (n) => n.im)) },
+        { tone: 'guide', dashed: true, lines: own },
       ],
       draw: (px, py) => (
         <>
@@ -174,9 +183,15 @@ function waves(cycle: Cycle, vbus: number, until: number): { lanes: Lane[]; colu
             const back = curve(p, (n) => n.im).reverse()
             return <path key={p.phase} className={`llc-share is-${p.phase}`} d={`${[...there, ...back].map(([t, v], i) => `${i ? 'L' : 'M'}${px(t).toFixed(1)} ${py(v).toFixed(1)}`).join('')}Z`} />
           })}
+          {limit === undefined ? null : (
+            <>
+              <path className={`llc-most${tooMuch ? ' is-bad' : ''}`} d={`M${px(0)} ${py(limit)}H${px(1)}M${px(0)} ${py(-limit)}H${px(1)}`} />
+              <text className="s-text is-limit" x={px(0.09)} y={py(-limit) - 5}>虚线是空跑，本例最多 {limit} A</text>
+            </>
+          )}
           <text className="s-text" x={px(0.1)} y={py(-peak) + 4}>最高 {peak.toFixed(0)} A</text>
           <text className="s-text" x={px(PARTS[2].from) + 6} y={py(peak) + 8}>涂色：送到右边</text>
-          <text className="s-text" x={px(PARTS[2].from) + 6} y={py(peak) + 23}>虚线：留在左边</text>
+          {limit === undefined ? <text className="s-text" x={px(PARTS[2].from) + 6} y={py(peak) + 23}>虚线：留在左边</text> : null}
           {until < 1 ? null : <circle className={`llc-left-over${kind === 'soft' ? '' : ' is-bad'}`} cx={px(PARTS[0].to)} cy={py(cycle.amps)} r="6" />}
         </>
       ),

@@ -8,8 +8,8 @@ import { COIL_ROOM, coilIn, TANK_ROOM, tankIn } from '../../src/games/full-bridg
 const netlistOf = (folder: string): [string, string, string][] =>
   JSON.parse(readFileSync(new URL(`../${folder}/reference.json`, import.meta.url), 'utf8')).netlist
 
-const withTank = () => {
-  const b = board(TANK_ROOM, { bodies: true, outputCoil: false })
+const withTank = (magnet = false) => {
+  const b = board(TANK_ROOM, { bodies: true, outputCoil: false, magnet })
   const tank = tankIn(b.link)
   return { ...b, pins: { ...b.pins, ...tank.pins }, wires: [...b.wires.filter((w) => w !== b.link), ...tank.wires] }
 }
@@ -22,6 +22,7 @@ const drawings = [
   { name: 'the bridge', netlist: netlistOf('bridge'), b: board(), coil: true },
   { name: 'the bridge with 90 extra', netlist: netlistOf('bridge'), b: board(90), coil: true },
   { name: 'the bridge with a tank', netlist: netlistOf('llc'), b: withTank(), coil: false },
+  { name: 'the bridge with a tank and a magnetising coil', netlist: netlistOf('power-stage'), b: withTank(true), coil: false },
   { name: 'the bridge with a series coil', netlist: netlistOf('phase-shift'), b: withCoil(), coil: true },
 ]
 
@@ -147,6 +148,23 @@ for (const { name, netlist, b, coil } of drawings) {
     assert.deepEqual(through(b.outputFlows.load), { load: true })
   })
 
+  if (pins.magnet)
+    test(`the current splits between the magnetising coil and the winding, and joins again: ${name}`, () => {
+      const [from, to] = pins.magnet
+      const outside = { ...tank }
+      // Everything of the loop but the transformer, the same way round.
+      assert.deepEqual(through(b.outerPath('upper', 'lower')), { bus: false, s1: true, s4: true, ...outside })
+      assert.deepEqual(through(b.outerPath('lower', 'upper')), { bus: false, s2: true, s3: true, ...reversed(outside) })
+      assert.deepEqual(through(b.outerPath('lower', 'upper', true, ['left', 'right'])), { bus: true, d2: true, d3: true, ...outside })
+      assert.deepEqual(through(b.branches.magnet), { magnet: true })
+      assert.deepEqual(through(b.branches.winding), { primary: true })
+      for (const path of Object.values(b.branches)) assert.deepEqual(ends(path), [from, to])
+      // Down through the branches means in at the top from outside, and the other way round.
+      assert.deepEqual(ends(b.outerPath('upper', 'lower')), [to, from])
+      assert.deepEqual(ends(b.outerPath('lower', 'upper')), [from, to])
+      assert.deepEqual(ends(b.outerPath('upper', 'lower', true)), [from, to])
+    })
+
   test(`current is drawn only where there is a wire or a part: ${name}`, () => {
     const arms: Arm[] = ['upper', 'lower']
     const paths = [
@@ -154,6 +172,7 @@ for (const { name, netlist, b, coil } of drawings) {
       ...(pins.d1 ? arms.flatMap((l) => arms.map((r) => b.primaryLoop(l, r, false, ['left', 'right']))) : []),
       ...(pins.d1 ? arms.flatMap((arm) => [b.shortLoop('left', arm), b.shortLoop('right', arm)]) : []),
       b.shortLoop('left'), b.shortLoop('right'), b.halfPath('upper'), b.halfPath('lower'), ...Object.values(b.outputFlows),
+      ...(pins.magnet ? [...Object.values(b.branches), ...arms.flatMap((l) => arms.map((r) => b.outerPath(l, r, false, ['left', 'right'])))] : []),
     ]
     const drawn = [...b.wires.flatMap(steps), ...Object.values(pins)]
     for (const [[x, y], to] of paths.flatMap(steps)) {
