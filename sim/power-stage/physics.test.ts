@@ -171,7 +171,7 @@ test('every loss says what really goes wrong, on the condition that is on the sc
     assert.ok(o.trouble !== 'weak' || LEG_OF.weak === 'night')
     assert.ok(/一点|几圈/.test(hint))
   })
-  assert.deepEqual([...seen].sort(), ['停电时离危险区太近', '山太矮，电压没拉到 0', '平时太费电', '深夜输出太高', '深夜电压拉不到 0', '翻过山顶，管子炸了', '输出撑不住，基站断电'].sort())
+  assert.deepEqual([...seen].sort(), ['停电时离危险区太近', '山太矮，电压没拉到 0', '电压没拉到 0', '平时太费电', '深夜输出太高', '深夜电压拉不到 0', '翻过山顶，管子炸了', '输出撑不住，基站断电'].sort())
 })
 
 test('no card shows the same number for the limit and for what missed it', () => {

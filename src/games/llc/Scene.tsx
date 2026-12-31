@@ -185,7 +185,7 @@ function waves(cycle: Cycle, vbus: number, until: number, limit?: number): { lan
           {limit === undefined ? null : (
             <>
               <path className={`llc-most${tooMuch ? ' is-bad' : ''}`} d={`M${px(0)} ${py(limit)}H${px(1)}M${px(0)} ${py(-limit)}H${px(1)}`} />
-              <text className="s-text is-limit" x={px(0.09)} y={py(-limit) - 5}>空跑，本例最多 {limit} A</text>
+              <text className="s-text is-limit" x={px(0.09)} y={py(-limit) - 5}>虚线是空跑，本例最多 {limit} A</text>
             </>
           )}
           <text className="s-text" x={px(0.1)} y={py(-peak) + 4}>最高 {peak.toFixed(0)} A</text>

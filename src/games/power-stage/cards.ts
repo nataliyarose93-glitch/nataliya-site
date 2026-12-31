@@ -47,8 +47,8 @@ export function failureOf(trouble: Trouble, o: Outcome, design: Design, job: Job
       }
       const volts = voltsAt(outage)
       return {
-        title: '山太矮，电压没拉到 0',
-        hint: `停电时${volts < LOW ? `，芯片降到了最低 ${kilo(CHIP.fMin)} kHz，输出还是只有 ${down(volts)} V` : `，${tooLow(outage.f, edge)}`}。开关还有 ${cycleOf(outage).left.toFixed(0)} V 就接通，每次都白白发热。再往左一点就翻过山顶，真机上管子可能当场炸裂伤人。${fix}`,
+        title: `${volts < LOW ? '山太矮，' : ''}电压没拉到 0`,
+        hint: `停电时${volts < LOW ? `，芯片降到了最低 ${kilo(CHIP.fMin)} kHz，输出还是只有 ${down(volts)} V` : `，${tooLow(outage.f, edge)}`}。断开时线圈里的电流不够，开关还有 ${cycleOf(outage).left.toFixed(0)} V 就接通，每次都白白发热。再往左还会翻过山顶，真机上管子可能当场炸裂伤人。${fix}`,
       }
     },
     low: () => ({
