@@ -12,10 +12,10 @@ function carry(order: Layer[], from: number, to: number) {
   return next
 }
 
-type Props = { value: Layer[]; onChange: (order: Layer[]) => void; disabled?: boolean }
+type Props = { value: Layer[]; onChange: (order: Layer[]) => void; disabled?: boolean; /** Shown instead of how the tiles work. */ todo?: string }
 
 /** The winding as a row of tiles: tap two to swap them, drag one, or pick it up and use the arrow keys. */
-export function Order({ value, onChange, disabled }: Props) {
+export function Order({ value, onChange, disabled, todo }: Props) {
   const row = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<number | null>(null)
   const [at, setAt] = useState(0)
@@ -102,8 +102,8 @@ export function Order({ value, onChange, disabled }: Props) {
         ))}
       </div>
       <p className="sand-ends">
-        <span>靠中柱的缝</span>
-        <b>{picked === null ? '点两层互换，也可以拖' : '再点一层，和它互换'}</b>
+        <span>靠中柱</span>
+        <b>{picked === null ? (todo ? `${todo}（点两层互换，也可以拖）` : '点两层互换，也可以拖') : '再点一层，和它互换'}</b>
         <span>靠外壁</span>
       </p>
     </div>

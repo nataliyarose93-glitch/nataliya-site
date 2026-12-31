@@ -4,13 +4,13 @@ import { CORE } from './physics'
 export type Layout = ReturnType<typeof layout>
 
 export function layout(width: number, height: number) {
-  const small = width < 560
-  const leg = small ? 26 : 64
-  const room = Math.min(width - 2 * leg - 20, 820)
+  const small = width < 420
+  const leg = small ? 26 : 40
+  const room = width - 2 * leg - 6
   const left = (width - room) / 2
-  const top = 34
-  const inside = top + (small ? 48 : 58)
-  const end = Math.round(height * (small ? 0.64 : 0.66))
+  const top = 3
+  const inside = top + (small ? 44 : 50)
+  const end = Math.round(height * (small ? 0.5 : 0.58))
   return {
     width, height, small, leg, top, left,
     right: left + room,
@@ -21,7 +21,7 @@ export function layout(width: number, height: number) {
     bare: small ? 11 : 15,
     /** Pixels per metre across the window. */
     scale: room / CORE.window.depth,
-    base: height - 10,
-    peak: end + 14 + (small ? 28 : 30),
+    base: height - 6,
+    peak: end + 14 + 34,
   }
 }

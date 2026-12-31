@@ -1,10 +1,84 @@
+/* —— The three panels —— */
+.sand-stage {
+  grid-template: 'bench cut' 278px 'waves cut' auto / minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.sand-bench {
+  grid-area: bench;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.45rem 0.7rem 0.4rem;
+}
+
+.sand-bench .fb {
+  flex: 1;
+  min-height: 0;
+}
+
+.sand-bench .fb-text {
+  stroke: var(--g-tint);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.sand-stage .s-scope {
+  grid-area: waves;
+  height: 316px;
+}
+
+.sand-cut {
+  grid-area: cut;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.45rem 0.7rem 0.6rem;
+}
+
+.sand-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.sand-scene > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.sand-state,
 .sand-title {
   display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.sand-state.is-a {
+  color: var(--g-on);
+}
+
+.sand-state.is-b {
+  color: var(--g-off);
+}
+
+.sand-state.is-full span {
+  padding: 0 0.5em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.sand-title {
   flex-wrap: wrap;
-  gap: 0.2rem 0.5rem;
+  gap: 0.1rem 0.5rem;
 }
 
 .sand-title i {
+  font-size: 0.85rem;
   font-style: normal;
 }
 
@@ -13,7 +87,53 @@
 }
 
 .sand-title .is-bad {
-  color: var(--g-second);
+  padding: 0 0.35em;
+  border-radius: 6px;
+  background: var(--g-warn-fill);
+  color: var(--g-on-art);
+}
+
+.sand-safe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  color: var(--g-ink-2);
+}
+
+.sand-safe strong {
+  padding: 0.05rem 0.5rem;
+  border-radius: 6px;
+  background: #d92d20;
+  font-size: 0.78rem;
+  color: #ffffff;
+}
+
+.sand-mark {
+  fill: var(--g-yellow);
+  fill-opacity: 0.16;
+  stroke: var(--g-yellow-deep);
+  stroke-width: 2;
+}
+
+.sand-share {
+  fill: var(--g-on);
+  opacity: 0.26;
+}
+
+.sand-share.is-b {
+  fill: var(--g-off);
+}
+
+.sand-tip-dot {
+  fill: var(--g-surface);
+  stroke: var(--g-ok-fill);
+  stroke-width: 3.5;
+}
+
+.sand-tip-dot.is-bad {
+  stroke: #d97706;
 }
 
 /* The drawing keeps its colours in both themes. */
@@ -56,7 +176,7 @@
 }
 
 .sand-metal.is-s {
-  fill: #8b5cf6;
+  fill: #50617a;
 }
 
 .sand-turns {
@@ -119,11 +239,52 @@
   stroke-linejoin: round;
 }
 
+/* The current of this moment makes the hill, so it has the colour of the push. */
 .sand-hill {
-  fill: color-mix(in srgb, var(--g-second) 30%, transparent);
-  stroke: var(--g-second);
+  fill: var(--g-on);
+  opacity: 0.4;
+}
+
+.sand-cut.is-b .sand-hill {
+  fill: var(--g-off);
+}
+
+.sand-edge,
+.sand-old {
+  fill: none;
+  stroke: var(--g-ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
+}
+
+.sand-old {
+  stroke: var(--g-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.sand-level {
+  stroke: var(--g-border-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.sand-count {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--g-ink-2);
+}
+
+.sand-flux {
+  fill: none;
+  stroke: #0b5563;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.sand-flux .sand-tip {
+  fill: #0b5563;
+  stroke: none;
 }
 
 .sand-ground {
@@ -140,7 +301,6 @@
 .sand-meters {
   display: flex;
   gap: 1rem;
-  margin-bottom: 0.7rem;
 }
 
 .sand-meters > .g-meter {
@@ -175,7 +335,7 @@
 }
 
 .sand-tile.is-s {
-  background: #7444dd;
+  background: #50617a;
 }
 
 .sand-tile.is-picked {
@@ -195,14 +355,64 @@
   color: var(--g-ink-2);
 }
 
+.sand-dock {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sand-tried {
+  margin: 0;
+}
+
 @media (max-width: 720px) {
-  .sand-scene {
+  .sand-stage {
+    grid-template: 'bench' auto 'waves' auto 'cut' auto / minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .sand-bench {
+    padding: 0.2rem 0.4rem 0.35rem;
+  }
+
+  .sand-bench .fb {
+    flex: none;
+  }
+
+  .sand-state,
+  .sand-title {
+    font-size: 0.9rem;
+  }
+
+  .sand-bench .fb-text,
+  .sand-bench .fb-hv text {
+    font-size: 16.5px;
+  }
+
+  .sand-stage .s-scope {
     height: 262px;
   }
 
-  .sand-meters {
-    gap: 0.75rem;
-    margin-bottom: 0.45rem;
+  .sand-stage.is-winding .s-scope {
+    height: 150px;
+  }
+
+  .sand-scene {
+    flex: none;
+    height: 264px;
+  }
+
+  .sand-cut {
+    padding: 0.3rem 0.5rem 0.5rem;
+  }
+
+  .sand-meters.has-leak {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 0.7rem;
+  }
+
+  .sand-tried {
+    font-size: 0.9rem;
   }
 }
 
